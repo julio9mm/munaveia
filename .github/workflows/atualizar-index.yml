@@ -1,0 +1,18 @@
+name: Atualizar index
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  atualizar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Substituir index.html
+        run: |
+          mv -f mu-na-veia.html index.html
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A index.html mu-na-veia.html
+          git commit -m "Substitui index.html pela versão com catálogo de 300 animes"
+          git push
