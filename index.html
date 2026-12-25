@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="dark">
 <link rel="icon" href="data:,">
 <title>Mu na Veia — Animes &amp; Mu Online | munaveia.com.br</title>
-<meta name="description" content="Mu na Veia: top melhores animes, lançamentos de 2027, votação dos visitantes, notícias, curiosidades, cadastro no site e o futuro servidor de Mu Online do munaveia.com.br.">
+<meta name="description" content="Mu na Veia: top melhores animes, catálogo com 300 animes pra pesquisar, lançamentos de 2027, votação dos visitantes, notícias, curiosidades, cadastro no site e o futuro servidor de Mu Online do munaveia.com.br.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&family=Archivo:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -69,7 +69,7 @@ nav.main a.mu-link{color:var(--gold)}
 .hero-stats{display:flex;gap:14px;flex-wrap:wrap;margin-top:40px}
 .stat{background:rgba(11,13,22,.82);border:1px solid var(--line);border-radius:14px;padding:14px 20px;min-width:160px}
 .stat .n{font-family:Montserrat,sans-serif;font-weight:900;font-size:28px;line-height:1}
-.stat .n.red{color:var(--red)} .stat .n.gold{color:var(--gold)} .stat .n.cyan{color:var(--cyan)}
+.stat .n.red{color:var(--red)} .stat .n.gold{color:var(--gold)} .stat .n.cyan{color:var(--cyan)} .stat .n.green{color:var(--green)}
 .stat .l{color:var(--muted);font-size:13px;margin-top:5px}
 
 /* countdown */
@@ -134,6 +134,40 @@ section{padding:58px 0 10px}
 .rank-row .add-btn{width:auto;margin:0;padding:9px 16px}
 .empty{display:none;text-align:center;color:var(--muted);padding:36px 10px;border:1px dashed var(--line);border-radius:var(--radius);margin-top:18px}
 .empty.show{display:block}
+
+/* catálogo com 300 animes */
+.cat-toolbar{display:flex;gap:12px;flex-wrap:wrap;margin:0 0 18px}
+.cat-search{flex:1;min-width:min(320px,100%);display:flex}
+.cat-search input{width:100%;background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:14px;
+  padding:14px 18px;font:inherit;font-size:16px;min-height:52px}
+.cat-search input:focus{outline:2px solid var(--red);outline-offset:1px}
+.cat-sort{background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:14px;
+  padding:12px 14px;font:inherit;font-weight:600;min-height:52px}
+.cat-sort:focus{outline:2px solid var(--red);outline-offset:1px}
+.cat-count{color:var(--muted);margin:0 0 18px}
+.cat-count b{color:var(--gold)}
+.cat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:18px}
+.cat-card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;display:flex;flex-direction:column}
+.cat-card:hover{border-color:#3a4066}
+.cat-tile{position:relative;height:112px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.cat-tile::after{content:"";position:absolute;inset:0;
+  background:radial-gradient(circle at 82% 12%,rgba(255,255,255,.35),transparent 46%),linear-gradient(0deg,rgba(0,0,0,.38),transparent 55%)}
+.cat-initials{font-family:Montserrat,sans-serif;font-weight:900;font-size:52px;letter-spacing:1px;
+  color:rgba(255,255,255,.94);text-shadow:0 4px 22px rgba(0,0,0,.45);position:relative;z-index:1}
+.cat-year{position:absolute;top:10px;left:10px;z-index:1;background:rgba(7,8,13,.85);color:#fff;
+  font-weight:800;font-size:13px;border-radius:999px;padding:3px 11px}
+.cat-format{position:absolute;bottom:10px;right:10px;z-index:1;background:rgba(7,8,13,.85);color:#fff;
+  font-weight:700;font-size:12.5px;border-radius:999px;padding:3px 11px}
+.cat-card .card-body h3{font-size:17.5px}
+.cat-card .genre-tag{margin-bottom:12px;border-radius:12px;line-height:1.4}
+.cat-card .add-btn{margin-top:auto}
+.cat-more-wrap{text-align:center;margin-top:26px}
+@media (max-width:640px){
+  .cat-grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+  .cat-tile{height:92px}
+  .cat-initials{font-size:33px}
+  .cat-sort{width:100%}
+}
 
 /* launches */
 .grid-launch{display:grid;grid-template-columns:repeat(auto-fill,minmax(255px,1fr));gap:18px}
@@ -377,6 +411,7 @@ section[id],div[id]{scroll-margin-top:96px}
     <nav class="main" aria-label="Menu principal">
       <a href="#inicio">Início</a>
       <a href="#top">Top Animes</a>
+      <a href="#catalogo">Catálogo (300)</a>
       <a href="#lancamentos">Lançamentos</a>
       <a href="#votacao">Votação</a>
       <a href="#noticias">Notícias</a>
@@ -387,7 +422,7 @@ section[id],div[id]{scroll-margin-top:96px}
       <a href="#sobre">Sobre</a>
     </nav>
     <div class="search">
-      <input id="searchInput" type="search" placeholder="Buscar anime…" aria-label="Buscar anime pelo nome">
+      <input id="searchInput" type="search" placeholder="Buscar entre 300 animes…" aria-label="Buscar anime pelo nome entre os 300 do catálogo">
       <button class="list-btn" id="openList" type="button">Minha lista<span class="count" id="listCount">0</span></button>
     </div>
   </div>
@@ -400,15 +435,17 @@ section[id],div[id]{scroll-margin-top:96px}
   <div class="wrap hero-in">
     <span class="kicker">🎌 Animes + ⚔️ Mu Online</span>
     <h1><span class="mu">MU</span> NA<br><span class="veia">VEIA</span></h1>
-    <p class="lead">Anime no sangue e Mu na veia. Aqui tem o <b>top dos melhores animes</b>, os <b>lançamentos que vêm aí</b> — e o espaço já reservado pro nosso <b>servidor de Mu Online</b>.</p>
+    <p class="lead">Anime no sangue e Mu na veia. Aqui tem o <b>top dos melhores animes</b>, um <b>catálogo com 300 animes pra pesquisar</b>, os <b>lançamentos que vêm aí</b> — e o espaço já reservado pro nosso <b>servidor de Mu Online</b>.</p>
     <div class="hero-ctas">
       <a class="btn btn-red" href="#top">🏆 Ver o Top 10</a>
+      <a class="btn btn-ghost" href="#catalogo">🔎 Catálogo com 300 animes</a>
       <a class="btn btn-ghost" href="#lancamentos">📅 Lançamentos 2027</a>
       <a class="btn btn-ghost" href="#votacao">🗳️ Votar no meu favorito</a>
       <a class="btn btn-ghost" href="#cadastro">✍️ Fazer cadastro</a>
     </div>
     <div class="hero-stats">
       <div class="stat"><div class="n red">Top 10</div><div class="l">melhores de todos os tempos (MyAnimeList)</div></div>
+      <div class="stat"><div class="n green">300</div><div class="l">animes no catálogo pra pesquisar</div></div>
       <div class="stat"><div class="n cyan">Jan–Fev 2027</div><div class="l">próximas estreias da temporada</div></div>
       <div class="stat"><div class="n gold">1 servidor</div><div class="l">de Mu Online em preparação</div></div>
     </div>
@@ -433,7 +470,7 @@ section[id],div[id]{scroll-margin-top:96px}
 <section id="top">
   <div class="wrap">
     <div class="sec-head"><h2>🏆 Top 10 <span class="accent">melhores animes</span> de todos os tempos</h2></div>
-    <p class="sec-sub">Ranking pela nota do <b>MyAnimeList</b> (consultado em 21/12/2026), uma obra por franquia. Frieren destronou Fullmetal Alchemist: Brotherhood, que liderou por mais de uma década. Use os filtros ou a busca no topo — e monte sua lista com o botão <b>+ Minha lista</b>.</p>
+    <p class="sec-sub">Ranking pela nota do <b>MyAnimeList</b> (consultado em 21/12/2026), uma obra por franquia. Frieren destronou Fullmetal Alchemist: Brotherhood, que liderou por mais de uma década. Use os filtros ou a busca no topo — e monte sua lista com o botão <b>+ Minha lista</b>. Quer mais opções pra pesquisar? Logo abaixo tem o <a href="#catalogo"><b>catálogo com 300 animes</b></a>.</p>
 
     <div class="chips" id="genreChips" role="group" aria-label="Filtrar por gênero">
       <button class="chip on" type="button" data-genre="todos">Todos</button>
@@ -539,6 +576,53 @@ section[id],div[id]{scroll-margin-top:96px}
       </div>
     </div>
     <div class="empty" id="topEmpty">Nenhum anime do Top 10 bate com essa busca/filtro. Tenta outro nome ou limpa o filtro. 🎌</div>
+  </div>
+</section>
+
+<!-- ================= CATÁLOGO 300 ANIMES ================= -->
+<section id="catalogo">
+  <div class="wrap">
+    <div class="sec-head"><h2>🔎 Catálogo com <span class="accent">300 animes</span> pra pesquisar</h2></div>
+    <p class="sec-sub">Do clássico <b>Astro Boy</b> (1963) aos sucessos de 2024 e 2025: são <b>300 séries e filmes</b> pra você pesquisar pelo nome — vale nome em japonês ou apelido, tipo <b>“Kimetsu”</b>, <b>“Shingeki”</b>, <b>“Cavaleiros do Zodíaco”</b> ou <b>“Super Campeões”</b> — filtrar por gênero, ordenar do seu jeito e montar sua lista.</p>
+
+    <div class="cat-toolbar">
+      <div class="cat-search">
+        <input id="catalogSearch" type="search" placeholder="Pesquisa aqui: Naruto, Kimetsu, romance, filme…" aria-label="Pesquisar no catálogo de 300 animes">
+      </div>
+      <select class="cat-sort" id="catalogSort" aria-label="Ordenar o catálogo">
+        <option value="conhecidos">Ordenar: mais conhecidos</option>
+        <option value="az">Ordenar: nome (A–Z)</option>
+        <option value="recentes">Ordenar: mais recentes</option>
+        <option value="antigos">Ordenar: mais antigos</option>
+      </select>
+    </div>
+
+    <div class="chips" id="catalogChips" role="group" aria-label="Filtrar o catálogo por gênero">
+      <button class="chip on" type="button" data-genre="todos">Todos · 300</button>
+      <button class="chip" type="button" data-genre="acao">Ação · 134</button>
+      <button class="chip" type="button" data-genre="aventura">Aventura · 87</button>
+      <button class="chip" type="button" data-genre="fantasia">Fantasia · 116</button>
+      <button class="chip" type="button" data-genre="drama">Drama · 217</button>
+      <button class="chip" type="button" data-genre="comedia">Comédia · 126</button>
+      <button class="chip" type="button" data-genre="romance">Romance · 97</button>
+      <button class="chip" type="button" data-genre="ficcao">Ficção científica · 70</button>
+      <button class="chip" type="button" data-genre="misterio">Mistério · 51</button>
+      <button class="chip" type="button" data-genre="terror">Terror · 26</button>
+      <button class="chip" type="button" data-genre="esporte">Esporte · 22</button>
+      <button class="chip" type="button" data-genre="cotidiano">Cotidiano · 83</button>
+      <button class="chip" type="button" data-genre="musica">Música · 13</button>
+    </div>
+
+    <p class="cat-count" id="catalogCount" aria-live="polite"></p>
+    <div class="cat-grid" id="catalogGrid"></div>
+    <div class="empty" id="catalogEmpty">
+      Nenhum anime dos 300 bate com essa pesquisa. 🎌<br>
+      Tenta outro nome (vale em japonês ou apelido) ou limpa a pesquisa pra ver o catálogo inteiro.<br><br>
+      <button class="small-btn" id="catalogClear" type="button">Limpar pesquisa e ver os 300</button>
+    </div>
+    <div class="cat-more-wrap" id="catalogMoreWrap">
+      <button class="btn btn-ghost" id="catalogMore" type="button">Mostrar mais animes ↓</button>
+    </div>
   </div>
 </section>
 
@@ -1027,7 +1111,7 @@ section[id],div[id]{scroll-margin-top:96px}
     <div class="about">
       <div>
         <p>O <b>Mu na Veia</b> (<b>munaveia.com.br</b>) nasceu da mistura de duas paixões: <b>anime</b> e <b>Mu Online</b>. A ideia é simples — um lugar só pra acompanhar os melhores animes de todos os tempos, ficar por dentro dos lançamentos de cada temporada e, em breve, jogar no nosso próprio servidor de Mu.</p>
-        <p>Esta é a <b>primeira versão</b> do site, feita pra mostrar como ele vai ficar. O visual, as seções e o espaço do servidor já estão aqui — e a comunidade já começou: tem <b>votação dos visitantes</b>, <b>notícias</b>, <b>curiosidades</b> e <b>cadastro de membro</b>. Quando o servidor estiver pronto, a ligação completa com o jogo entra aqui também.</p>
+        <p>Esta é a <b>primeira versão</b> do site, feita pra mostrar como ele vai ficar. O visual, as seções e o espaço do servidor já estão aqui — e a comunidade já começou: tem <b>catálogo com 300 animes pra pesquisar</b>, <b>votação dos visitantes</b>, <b>notícias</b>, <b>curiosidades</b> e <b>cadastro de membro</b>. Quando o servidor estiver pronto, a ligação completa com o jogo entra aqui também.</p>
         <p>Curtiu? Guarda o endereço: <b>munaveia.com.br</b> 🎌⚔️</p>
       </div>
       <div class="sources">
@@ -1168,6 +1252,432 @@ section[id],div[id]{scroll-margin-top:96px}
       applyFilters();
     });
   });
+
+  /* ---------- catálogo com 300 animes ---------- */
+  var CATALOG=[
+["Naruto",2002,"acao aventura",""],
+["Naruto Shippuden",2007,"acao aventura drama",""],
+["Boruto: Naruto Next Generations",2017,"acao aventura","boruto"],
+["One Piece",1999,"acao aventura comedia fantasia","luffy"],
+["Dragon Ball",1986,"acao aventura comedia fantasia","goku"],
+["Dragon Ball Z",1989,"acao aventura fantasia","dbz goku vegeta"],
+["Dragon Ball Super",2015,"acao aventura fantasia","goku"],
+["Dragon Ball GT",1996,"acao aventura fantasia","goku"],
+["Bleach",2004,"acao fantasia","ichigo"],
+["Bleach: Thousand-Year Blood War",2022,"acao fantasia drama","ichigo sennen kessen"],
+["Fairy Tail",2009,"acao fantasia aventura comedia","natsu"],
+["Black Clover",2017,"acao fantasia comedia","asta"],
+["My Hero Academia",2016,"acao aventura drama","boku no hero academia deku"],
+["Jujutsu Kaisen",2020,"acao fantasia terror","gojo itadori"],
+["Demon Slayer: Kimetsu no Yaiba",2019,"acao fantasia drama","kimetsu tanjiro nezuko"],
+["Chainsaw Man",2022,"acao terror comedia drama","denji pochita"],
+["Attack on Titan",2013,"acao drama terror","shingeki no kyojin ataque dos titas eren"],
+["Hunter x Hunter",2011,"acao aventura fantasia","gon killua hxh"],
+["Fullmetal Alchemist: Brotherhood",2009,"acao aventura drama fantasia","edward elric alquimista"],
+["Fullmetal Alchemist",2003,"acao aventura drama fantasia","edward elric"],
+["Death Note",2006,"misterio drama terror","kira light l"],
+["Tokyo Ghoul",2014,"acao terror drama fantasia","kaneki"],
+["One Punch Man",2015,"acao comedia ficcao","saitama"],
+["Mob Psycho 100",2016,"acao comedia drama fantasia","mob"],
+["Haikyuu!!",2014,"esporte comedia drama","volei hinata"],
+["Kuroko no Basket",2012,"esporte comedia drama","kuroko's basketball basquete"],
+["Slam Dunk",1993,"esporte comedia drama","basquete sakuragi"],
+["Captain Tsubasa",1983,"esporte drama","super campeoes tsubasa futebol"],
+["Blue Lock",2022,"esporte drama acao","futebol isagi"],
+["Free!",2013,"esporte drama comedia cotidiano","natacao"],
+["Yuri on Ice",2016,"esporte romance drama","patinacao"],
+["Hajime no Ippo",2000,"esporte drama comedia","boxe ippo"],
+["Eyeshield 21",2005,"esporte comedia","futebol americano"],
+["The Prince of Tennis",2001,"esporte comedia drama","tenis ryoma"],
+["Inazuma Eleven",2008,"esporte acao","super onze futebol"],
+["Ao Ashi",2022,"esporte drama","futebol"],
+["Run with the Wind",2018,"esporte drama cotidiano","kaze ga tsuyoku fuiteiru corrida"],
+["Ping Pong the Animation",2014,"esporte drama","tenis de mesa"],
+["Megalobox",2018,"esporte ficcao drama acao","boxe"],
+["Ashita no Joe",1970,"esporte drama","boxe joe"],
+["Cowboy Bebop",1998,"ficcao acao drama aventura","spike"],
+["Neon Genesis Evangelion",1995,"ficcao drama acao misterio","evangelion shinji eva"],
+["Code Geass: Lelouch of the Rebellion",2006,"ficcao acao drama","lelouch geass"],
+["Steins;Gate",2011,"ficcao drama misterio romance","okabe viagem no tempo"],
+["Ghost in the Shell: Stand Alone Complex",2002,"ficcao acao misterio","motoko"],
+["Psycho-Pass",2012,"ficcao misterio acao drama",""],
+["Ergo Proxy",2006,"ficcao misterio drama",""],
+["Serial Experiments Lain",1998,"ficcao misterio drama terror","lain"],
+["Trigun",1998,"acao ficcao comedia drama","vash"],
+["Trigun Stampede",2023,"acao ficcao drama","vash"],
+["Tengen Toppa Gurren Lagann",2007,"acao ficcao comedia aventura","gurren lagann simon kamina"],
+["Kill la Kill",2013,"acao comedia drama","ryuko"],
+["Darling in the Franxx",2018,"ficcao romance drama acao","zero two"],
+["Mobile Suit Gundam",1979,"ficcao acao drama","gundam amuro"],
+["Mobile Suit Gundam Wing",1995,"ficcao acao drama","gundam wing heero"],
+["Mobile Suit Gundam SEED",2002,"ficcao acao drama romance","gundam seed kira"],
+["Mobile Suit Gundam: The Witch from Mercury",2022,"ficcao acao drama","gundam suletta"],
+["Super Dimension Fortress Macross",1982,"ficcao romance acao drama","macross"],
+["Eureka Seven",2005,"ficcao romance aventura acao drama","renton eureka"],
+["SK8 the Infinity",2021,"esporte comedia drama","skate"],
+["Speed Racer",1967,"acao esporte aventura","mach gogogo corrida"],
+["Knights of Sidonia",2014,"ficcao acao terror drama","sidonia no kishi"],
+["The Case Study of Vanitas",2021,"fantasia misterio romance acao","vanitas no carte vampiro"],
+["Akira",1988,"ficcao acao drama","","filme"],
+["Perfect Blue",1997,"misterio drama terror","","filme"],
+["Paprika",2006,"ficcao misterio drama","","filme"],
+["Ghost in the Shell",1995,"ficcao acao misterio","","filme"],
+["Metropolis",2001,"ficcao drama aventura","","filme"],
+["Wonder Egg Priority",2021,"drama fantasia misterio",""],
+["Redline",2009,"ficcao acao comedia","","filme"],
+["Your Name",2016,"romance drama fantasia","kimi no na wa","filme"],
+["A Silent Voice",2016,"drama romance","koe no katachi a voz do silencio","filme"],
+["Spirited Away",2001,"fantasia aventura drama","a viagem de chihiro sen to chihiro","filme"],
+["My Neighbor Totoro",1988,"fantasia comedia aventura cotidiano","meu amigo totoro","filme"],
+["Princess Mononoke",1997,"fantasia acao drama aventura","princesa mononoke","filme"],
+["Howl's Moving Castle",2004,"fantasia romance aventura drama","o castelo animado howl","filme"],
+["Ponyo",2008,"fantasia aventura comedia cotidiano","","filme"],
+["Kiki's Delivery Service",1989,"fantasia drama cotidiano aventura","o servico de entregas da kiki","filme"],
+["Castle in the Sky",1986,"fantasia aventura acao","o castelo no ceu laputa","filme"],
+["Nausicaä of the Valley of the Wind",1984,"fantasia acao drama aventura","nausicaa","filme"],
+["Grave of the Fireflies",1988,"drama","tumulo dos vagalumes","filme"],
+["The Wind Rises",2013,"drama romance","vidas ao vento","filme"],
+["The Tale of the Princess Kaguya",2013,"drama fantasia","o conto da princesa kaguya","filme"],
+["When Marnie Was There",2014,"drama misterio cotidiano","as memorias de marnie","filme"],
+["Weathering with You",2019,"romance drama fantasia","o tempo com voce tenki no ko","filme"],
+["Suzume",2022,"aventura fantasia drama romance","suzume no tojimari","filme"],
+["Belle",2021,"ficcao drama romance musica","ryu to sobakasu no hime","filme"],
+["Wolf Children",2012,"drama fantasia cotidiano","criancas lobo ookami kodomo","filme"],
+["The Girl Who Leapt Through Time",2006,"ficcao romance drama comedia","toki wo kakeru shoujo","filme"],
+["Summer Wars",2009,"ficcao comedia drama romance","","filme"],
+["Mirai",2018,"fantasia drama comedia cotidiano","mirai no mirai","filme"],
+["Liz and the Blue Bird",2018,"drama musica cotidiano","","filme"],
+["A Whisker Away",2020,"romance fantasia drama comedia","naki tai watashi wa neko wo kaburu","filme"],
+["Josee, the Tiger and the Fish",2020,"romance drama","","filme"],
+["I Want to Eat Your Pancreas",2018,"drama romance","kimi no suizou wo tabetai","filme"],
+["5 Centimeters per Second",2007,"romance drama","byousoku 5 centimeter","filme"],
+["The Garden of Words",2013,"romance drama","kotonoha no niwa","filme"],
+["Maquia: When the Promised Flower Blooms",2018,"drama fantasia","sayonara no asa ni yakusoku no hana wo kazarou","filme"],
+["The Anthem of the Heart",2015,"drama romance musica","kokoro ga sakebitagatterunda","filme"],
+["Akudama Drive",2020,"acao ficcao drama",""],
+["Toradora!",2008,"romance comedia drama cotidiano","taiga ryuuji"],
+["Clannad",2007,"drama romance comedia cotidiano fantasia","nagisa tomoya"],
+["Clannad: After Story",2008,"drama romance cotidiano fantasia","nagisa tomoya"],
+["Anohana: The Flower We Saw That Day",2011,"drama cotidiano","ano hi mita hana menma"],
+["Your Lie in April",2014,"drama romance musica","shigatsu wa kimi no uso piano"],
+["Violet Evergarden",2018,"drama fantasia cotidiano","violet"],
+["A Place Further Than the Universe",2018,"aventura drama comedia cotidiano","sora yori mo tooi basho antartida"],
+["March Comes in Like a Lion",2016,"drama esporte cotidiano","sangatsu no lion shogi rei"],
+["Nana",2006,"drama romance musica cotidiano","nana osaki"],
+["Paradise Kiss",2005,"drama romance comedia cotidiano","moda"],
+["Honey and Clover",2005,"drama romance comedia cotidiano","hachimitsu to clover"],
+["Chihayafuru",2011,"drama romance esporte cotidiano","karuta chihaya"],
+["Sound! Euphonium",2015,"drama musica cotidiano","hibike euphonium"],
+["K-On!",2009,"comedia musica cotidiano","yui banda"],
+["Beck: Mongolian Chop Squad",2004,"drama musica comedia cotidiano","beck banda rock"],
+["Kids on the Slope",2012,"drama romance musica cotidiano","sakamichi no apollon jazz"],
+["Given",2019,"drama romance musica cotidiano","banda"],
+["Bakuman",2010,"comedia drama romance cotidiano","manga"],
+["Shirobako",2014,"comedia drama cotidiano","animacao"],
+["Barakamon",2014,"comedia drama cotidiano","caligrafia"],
+["Usagi Drop",2011,"drama cotidiano","bunny drop rin"],
+["Silver Spoon",2013,"comedia drama cotidiano","gin no saji fazenda"],
+["My Teen Romantic Comedy SNAFU",2013,"romance comedia drama cotidiano","oregairu hachiman yukino"],
+["Kaguya-sama: Love Is War",2019,"romance comedia cotidiano","kaguya shinomiya miyuki"],
+["Horimiya",2021,"romance comedia cotidiano drama","hori miyamura"],
+["Fruits Basket",2019,"drama romance fantasia comedia cotidiano","tohru sohma"],
+["Ouran High School Host Club",2006,"comedia romance cotidiano","haruhi tamaki"],
+["Maid Sama!",2010,"romance comedia cotidiano","kaichou wa maid sama misaki usui"],
+["Ao Haru Ride",2014,"romance drama cotidiano","blue spring ride futaba kou"],
+["Orange",2016,"romance drama ficcao cotidiano","naho kakeru"],
+["ReLIFE",2016,"romance comedia drama ficcao cotidiano","arata"],
+["Golden Time",2013,"romance comedia drama cotidiano","banri kouko"],
+["The Pet Girl of Sakurasou",2012,"romance comedia drama cotidiano","sakurasou no pet na kanojo mashiro"],
+["Nisekoi",2014,"romance comedia cotidiano","raku chitoge onodera"],
+["Tonikawa: Over the Moon for You",2020,"romance comedia cotidiano","tonikaku kawaii nasa tsukasa"],
+["My Dress-Up Darling",2022,"romance comedia cotidiano","sono bisque doll wa koi wo suru marin gojo cosplay"],
+["Komi Can't Communicate",2021,"comedia romance cotidiano","komi-san wa komyushou desu komi tadano"],
+["The Dangers in My Heart",2023,"romance comedia drama cotidiano","boku no kokoro no yabai yatsu anna ichikawa"],
+["Insomniacs After School",2023,"romance drama cotidiano","kimi wa houkago insomnia"],
+["Skip and Loafer",2023,"romance comedia drama cotidiano","skip to loafer mitsumi"],
+["Wotakoi: Love Is Hard for Otaku",2018,"romance comedia cotidiano","otaku narumi hirotaka"],
+["Monthly Girls' Nozaki-kun",2014,"comedia romance cotidiano","gekkan shoujo nozaki-kun chiyo"],
+["Lovely Complex",2007,"romance comedia cotidiano","risa otani"],
+["Itazura na Kiss",2008,"romance comedia drama cotidiano","kotoko naoki"],
+["Kimi ni Todoke",2009,"romance drama cotidiano","from me to you sawako kazehaya"],
+["My Love Story!!",2015,"romance comedia cotidiano","ore monogatari takeo yamato"],
+["Snow White with the Red Hair",2015,"romance fantasia drama","akagami no shirayuki-hime shirayuki zen"],
+["Yona of the Dawn",2014,"acao romance fantasia drama aventura","akatsuki no yona yona hak"],
+["Kamisama Kiss",2012,"romance comedia fantasia","kamisama hajimemashita nanami tomoe"],
+["Inuyasha",2000,"acao romance fantasia aventura comedia","kagome sesshomaru"],
+["Rurouni Kenshin",1996,"acao romance drama","samurai x kenshin"],
+["Yu Yu Hakusho",1992,"acao fantasia comedia drama","yusuke hiei kurama"],
+["Saint Seiya",1986,"acao fantasia aventura drama","os cavaleiros do zodiaco seiya"],
+["Sailor Moon",1992,"fantasia romance acao comedia drama","bishoujo senshi sailor moon usagi"],
+["Cardcaptor Sakura",1998,"fantasia romance comedia aventura","sakura card captors sakura kinomoto"],
+["Digimon Adventure",1999,"aventura acao fantasia comedia","digimon agumon tai"],
+["Pokémon",1997,"aventura comedia acao fantasia","pokemon ash pikachu"],
+["Beyblade",2001,"acao esporte aventura","bakuten shoot beyblade tyson"],
+["Shaman King",2001,"acao fantasia comedia aventura","yoh hao"],
+["Zatch Bell!",2003,"acao comedia fantasia drama","konjiki no gash bell zatch kiyo"],
+["D.Gray-man",2006,"acao fantasia drama aventura","allen walker"],
+["Katekyo Hitman Reborn!",2006,"acao comedia fantasia","tsuna reborn mafia"],
+["Soul Eater",2008,"acao comedia fantasia","maka soul"],
+["Blue Exorcist",2011,"acao fantasia drama","ao no exorcist rin"],
+["Noragami",2014,"acao comedia fantasia drama","yato hiyori"],
+["Assassination Classroom",2015,"acao comedia drama ficcao","ansatsu kyoushitsu koro sensei"],
+["The Promised Neverland",2019,"misterio drama terror fantasia","yakusoku no neverland emma norman ray"],
+["Dr. Stone",2019,"aventura ficcao comedia drama","senku ciencia"],
+["Fire Force",2019,"acao fantasia drama","enen no shouboutai shinra bombeiro"],
+["Black Lagoon",2006,"acao drama","revy roanapur"],
+["Hellsing Ultimate",2006,"acao terror fantasia drama","alucard vampiro"],
+["Berserk",1997,"acao fantasia drama terror aventura","guts griffith"],
+["Vinland Saga",2019,"acao drama aventura","thorfinn viking askeladd"],
+["Dororo",2019,"acao drama fantasia aventura terror","hyakkimaru"],
+["Samurai Champloo",2004,"acao comedia drama aventura","mugen jin fuu"],
+["Goblin Slayer",2018,"acao fantasia drama terror aventura","goblin"],
+["Sword of the Stranger",2007,"acao drama aventura","","filme"],
+["Ninja Scroll",1993,"acao fantasia drama","","filme"],
+["Black Butler",2008,"acao misterio drama fantasia comedia","kuroshitsuji ciel sebastian"],
+["Claymore",2007,"acao fantasia drama terror","clare"],
+["Elfen Lied",2004,"terror drama romance ficcao acao","lucy nyu"],
+["Parasyte: The Maxim",2014,"acao terror drama ficcao","kiseijuu sei no kakuritsu shinichi migi"],
+["Another",2012,"terror misterio drama","mei misaki"],
+["Shiki",2010,"terror misterio drama fantasia","vampiro"],
+["Higurashi: When They Cry",2006,"terror misterio drama","higurashi no naku koro ni"],
+["Medabots",1999,"acao comedia ficcao esporte aventura","medabee ikki"],
+["Death Parade",2015,"drama misterio","decim bar"],
+["Monster",2004,"misterio drama terror","tenma johan"],
+["Pluto",2023,"misterio ficcao drama","atom robo tezuka"],
+["Erased",2016,"misterio drama ficcao","boku dake ga inai machi satoru kayo"],
+["The Perfect Insider",2015,"misterio drama","subete ga f ni naru"],
+["ID: Invaded",2020,"misterio ficcao acao drama",""],
+["Tokyo Revengers",2021,"acao drama","takemichi mikey gangue"],
+["Moriarty the Patriot",2020,"misterio drama acao","yuukoku no moriarty sherlock"],
+["Bungo Stray Dogs",2016,"acao misterio comedia drama","atsushi dazai"],
+["Durarara!!",2010,"acao misterio comedia drama romance","ikebukuro celty"],
+["Baccano!",2007,"acao misterio comedia drama fantasia",""],
+["Great Pretender",2020,"comedia drama acao","golpe"],
+["Odd Taxi",2021,"misterio drama comedia","odokawa taxi"],
+["Summertime Rendering",2022,"misterio ficcao drama terror romance","summer time render shinpei ushio"],
+["Re:Zero − Starting Life in Another World",2016,"fantasia drama misterio romance","re zero subaru emilia isekai"],
+["Sword Art Online",2012,"acao aventura fantasia ficcao romance","sao kirito asuna jogo"],
+["Overlord",2015,"acao fantasia aventura","ainz albedo isekai"],
+["KonoSuba: God's Blessing on This Wonderful World!",2016,"comedia fantasia aventura","konosuba kazuma aqua megumin isekai"],
+["That Time I Got Reincarnated as a Slime",2018,"fantasia acao comedia aventura","tensura tensei shitara slime datta ken rimuru isekai"],
+["The Rising of the Shield Hero",2019,"acao fantasia drama aventura","tate no yuusha no nariagari naofumi raphtalia isekai"],
+["Mushoku Tensei: Jobless Reincarnation",2021,"fantasia drama aventura romance","rudeus isekai"],
+["Log Horizon",2013,"aventura fantasia acao","shiroe jogo isekai"],
+["No Game No Life",2014,"fantasia comedia ficcao aventura","sora shiro jogo isekai"],
+["DanMachi",2015,"acao fantasia romance comedia aventura","is it wrong to try to pick up girls in a dungeon dungeon ni deai wo motomeru bell hestia"],
+["Bakugan Battle Brawlers",2007,"acao aventura fantasia","bakugan dan drago"],
+["Gate",2015,"acao fantasia ficcao drama","gate jieitai kanochi nite itami"],
+["The Saga of Tanya the Evil",2017,"acao fantasia drama","youjo senki tanya"],
+["Frieren: Beyond Journey's End",2023,"fantasia drama aventura","sousou no frieren fern stark"],
+["Delicious in Dungeon",2024,"fantasia comedia aventura drama","dungeon meshi laios comida"],
+["Made in Abyss",2017,"aventura fantasia drama terror misterio","riko reg nanachi"],
+["The Ancient Magus' Bride",2017,"fantasia romance drama","mahoutsukai no yome chise elias"],
+["Somali and the Forest Spirit",2020,"fantasia drama aventura","somali to mori no kamisama golem"],
+["To Your Eternity",2021,"drama fantasia aventura","fumetsu no anata e fushi"],
+["Ranking of Kings",2021,"aventura fantasia drama comedia","ousama ranking bojji kage"],
+["Toilet-Bound Hanako-kun",2020,"comedia fantasia misterio romance","jibaku shounen hanako-kun"],
+["Land of the Lustrous",2017,"fantasia drama acao","houseki no kuni phosphophyllite"],
+["Beastars",2019,"drama misterio romance","legoshi haru lobo"],
+["Shadows House",2021,"misterio fantasia drama","emilico kate"],
+["Little Witch Academia",2017,"comedia fantasia aventura cotidiano","akko bruxa"],
+["Flying Witch",2016,"comedia fantasia cotidiano","makoto bruxa"],
+["Mushishi",2005,"fantasia drama misterio aventura","ginko mushi"],
+["Natsume's Book of Friends",2008,"drama fantasia cotidiano","natsume yuujinchou nyanko"],
+["Aria the Animation",2005,"ficcao cotidiano drama comedia","akari neo venezia"],
+["Cyberpunk: Edgerunners",2022,"ficcao acao drama romance","david lucy night city"],
+["Girls' Last Tour",2017,"aventura drama ficcao cotidiano","shoujo shuumatsu ryokou chito yuuri"],
+["Kino's Journey",2003,"aventura drama fantasia","kino no tabi hermes"],
+["Spice and Wolf",2008,"aventura romance fantasia drama","ookami to koushinryou holo lawrence"],
+["86: Eighty-Six",2021,"acao ficcao drama","eighty six lena shin"],
+["The Twelve Kingdoms",2002,"fantasia drama aventura","juuni kokuki youko"],
+["Moribito: Guardian of the Spirit",2007,"acao fantasia drama aventura","seirei no moribito balsa"],
+["Vivy: Fluorite Eye's Song",2021,"ficcao acao drama musica","vivy diva"],
+["Record of Lodoss War",1990,"fantasia acao aventura romance","lodoss parn deedlit"],
+["Slayers",1995,"comedia fantasia acao aventura","lina inverse"],
+["Magic Knight Rayearth",1994,"fantasia acao romance aventura drama","guerreiras magicas de rayearth hikaru umi fuu"],
+["Fushigi Yuugi",1995,"fantasia romance drama acao aventura","miaka tamahome"],
+["The Vision of Escaflowne",1996,"fantasia romance acao ficcao drama","visao de escaflowne tenkuu no escaflowne hitomi van"],
+["Revolutionary Girl Utena",1997,"drama fantasia misterio romance","shoujo kakumei utena"],
+["Princess Tutu",2002,"fantasia drama romance misterio","duck ahiru bale"],
+["Puella Magi Madoka Magica",2011,"drama fantasia terror misterio","madoka magica homura kyubey"],
+["Monster Rancher",1999,"aventura acao fantasia comedia","monster farm genki moo"],
+["Banana Fish",2018,"acao drama misterio","ash eiji"],
+["Penguindrum",2011,"drama misterio comedia fantasia","mawaru penguindrum"],
+["Dorohedoro",2020,"acao comedia fantasia terror","caiman nikaido"],
+["Lycoris Recoil",2022,"acao comedia cotidiano drama","chisato takina"],
+["Gintama",2006,"acao comedia ficcao drama","gintoki shinpachi kagura"],
+["Cells at Work!",2018,"comedia acao cotidiano","hataraku saibou celula"],
+["Nichijou",2011,"comedia cotidiano","nichijou my ordinary life yuuko mio mai"],
+["Azumanga Daioh",2002,"comedia cotidiano","chiyo osaka"],
+["Lucky Star",2007,"comedia cotidiano","konata kagami"],
+["The Melancholy of Haruhi Suzumiya",2006,"comedia ficcao misterio romance cotidiano","suzumiya haruhi no yuuutsu kyon nagato"],
+["Hyouka",2012,"misterio cotidiano romance drama","oreki chitanda"],
+["Bakemonogatari",2009,"misterio romance fantasia comedia drama","monogatari series araragi senjougahara"],
+["The Tatami Galaxy",2010,"comedia romance drama ficcao","yojouhan shinwa taikei"],
+["Kaiba",2008,"ficcao drama romance aventura",""],
+["Nodame Cantabile",2007,"romance comedia musica drama cotidiano","nodame chiaki piano"],
+["Showa Genroku Rakugo Shinju",2016,"drama cotidiano","showa genroku rakugo shinjuu yakumo"],
+["Grand Blue Dreaming",2018,"comedia cotidiano","grand blue iori mergulho"],
+["Keep Your Hands Off Eizouken!",2020,"comedia aventura cotidiano","eizouken ni wa te wo dasu na midori"],
+["Daily Lives of High School Boys",2012,"comedia cotidiano","danshi koukousei no nichijou"],
+["Sonny Boy",2021,"ficcao drama misterio aventura",""],
+["Hinamatsuri",2018,"comedia ficcao drama cotidiano","hina nitta yakuza"],
+["The Disastrous Life of Saiki K.",2016,"comedia ficcao cotidiano","saiki kusuo no psi-nan saiki k"],
+["Spy x Family",2022,"comedia acao cotidiano","loid yor anya forger"],
+["Bocchi the Rock!",2022,"comedia musica drama cotidiano","bocchi hitori banda"],
+["Kaiju No. 8",2024,"acao ficcao comedia drama","kafka kaiju"],
+["Solo Leveling",2024,"acao fantasia aventura","sung jinwoo jin-woo"],
+["Dandadan",2024,"acao comedia romance terror ficcao","momo okarun"],
+["Wind Breaker",2024,"acao drama cotidiano","sakura haruka"],
+["Sakamoto Days",2025,"acao comedia","sakamoto taro"],
+["Mashle: Magic and Muscles",2023,"acao comedia fantasia","mash magia"],
+["Shangri-La Frontier",2023,"acao aventura ficcao","sunraku jogo"],
+["The Apothecary Diaries",2023,"misterio drama romance","kusuriya no hitorigoto diarios de uma apotecaria maomao jinshi"],
+["Orb: On the Movements of the Earth",2024,"drama misterio","chi chikyuu no undou ni tsuite rafau"],
+["Dead Dead Demons Dededede Destruction",2024,"ficcao drama comedia","dededede"],
+["JoJo's Bizarre Adventure",2012,"acao aventura fantasia drama","jojo jotaro dio stand"],
+["Yu-Gi-Oh! Duel Monsters",2000,"acao fantasia aventura","yu gi oh yugi kaiba cartas"],
+["Detective Conan",1996,"misterio comedia drama aventura","case closed conan edogawa"],
+["Doraemon",1979,"comedia ficcao cotidiano aventura","nobita gato robo"],
+["Astro Boy",1963,"ficcao acao aventura drama","tetsuwan atom robo tezuka"],
+["Lupin III",1971,"acao comedia misterio aventura","lupin the third ladrao"],
+["City Hunter",1987,"acao comedia romance drama","ryo saeba"],
+["Fist of the North Star",1984,"acao drama ficcao","hokuto no ken kenshiro"],
+["Urusei Yatsura",1981,"comedia romance ficcao cotidiano","lum ataru"],
+["Ranma ½",1989,"comedia romance acao fantasia","ranma 1/2 akane"],
+["Tenchi Muyo! Ryo-Ohki",1992,"comedia romance ficcao fantasia aventura","tenchi ryoko"],
+["Love Hina",2000,"comedia romance cotidiano","keitaro naru"],
+["Chobits",2002,"romance comedia ficcao drama cotidiano","chi hideki"],
+["FLCL",2000,"comedia ficcao acao drama","fooly cooly naota haruko"],
+["Paranoia Agent",2004,"misterio drama terror","mousou dairinin lil slugger"],
+["Haibane Renmei",2002,"drama fantasia misterio cotidiano","rakka"],
+["Planetes",2003,"ficcao drama romance cotidiano","espaco hachimaki"],
+["Space Brothers",2012,"drama comedia ficcao cotidiano","uchuu kyoudai mutta hibito astronauta"],
+["Kingdom",2012,"acao drama aventura","xin qin china"],
+["Golden Kamuy",2018,"acao aventura comedia drama","sugimoto asirpa"]
+];
+  var GENRE_LABEL={acao:"Ação",aventura:"Aventura",fantasia:"Fantasia",drama:"Drama",comedia:"Comédia",
+    romance:"Romance",ficcao:"Ficção científica",misterio:"Mistério",terror:"Terror",esporte:"Esporte",
+    cotidiano:"Cotidiano",musica:"Música"};
+  var catalogGrid=document.getElementById("catalogGrid"),
+      catalogSearch=document.getElementById("catalogSearch"),
+      catalogSort=document.getElementById("catalogSort"),
+      catalogCount=document.getElementById("catalogCount"),
+      catalogEmpty=document.getElementById("catalogEmpty"),
+      catalogMore=document.getElementById("catalogMore"),
+      catalogMoreWrap=document.getElementById("catalogMoreWrap");
+  var catQuery="", catGenre="todos", catShown=24, CAT_PAGE=24;
+  var PALETTES=[["#ff1e2d","#7a0a18"],["#f5b942","#8a4b00"],["#3fe0ff","#0b4a63"],["#2ee66b","#0a5c2e"],
+    ["#b06bff","#3d1470"],["#ff7a3d","#7a2a00"],["#ff4fa3","#6e0f3f"],["#4f7cff","#122a6e"]];
+  function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+  function hashStr(s){var h=0;for(var i=0;i<s.length;i++){h=((h<<5)-h+s.charCodeAt(i))|0;}return Math.abs(h);}
+  function initials(title){
+    var words=title.replace(/[^A-Za-zÀ-ÿ0-9 ]/g," ").split(/\s+/).filter(Boolean);
+    if(!words.length) return "?";
+    if(/^[0-9]/.test(words[0])) return words[0].slice(0,3);
+    var sig=words.filter(function(w){var l=w.toLowerCase();return l!=="the"&&l!=="a"&&l!=="an";});
+    if(!sig.length) sig=words;
+    return sig.slice(0,2).map(function(w){return w.charAt(0).toUpperCase();}).join("");
+  }
+  function genreLabels(g){return g.split(" ").map(function(k){return GENRE_LABEL[k]||k;});}
+  function catalogFiltered(){
+    var q=norm(catQuery.trim());
+    var list=CATALOG.filter(function(item){
+      if(catGenre!=="todos" && item[2].split(" ").indexOf(catGenre)===-1) return false;
+      if(!q) return true;
+      var hay=norm(item[0]+" "+(item[3]||"")+" "+genreLabels(item[2]).join(" ")+" "+
+        (item[4]==="filme"?"filme":"serie")+" "+item[1]);
+      return q.split(/\s+/).every(function(word){return hay.indexOf(word)>-1;});
+    });
+    var sort=catalogSort.value;
+    if(sort==="az") list=list.slice().sort(function(a,b){return a[0].localeCompare(b[0],"pt-BR");});
+    else if(sort==="recentes") list=list.slice().sort(function(a,b){return b[1]-a[1]||a[0].localeCompare(b[0],"pt-BR");});
+    else if(sort==="antigos") list=list.slice().sort(function(a,b){return a[1]-b[1]||a[0].localeCompare(b[0],"pt-BR");});
+    return list;
+  }
+  function renderCatalog(reset){
+    if(reset) catShown=CAT_PAGE;
+    var list=catalogFiltered();
+    var visible=list.slice(0,catShown);
+    catalogGrid.innerHTML=visible.map(function(item){
+      var pal=PALETTES[hashStr(item[0])%PALETTES.length];
+      var labels=genreLabels(item[2]).slice(0,3).join(" · ");
+      var format=item[4]==="filme"?"🎬 Filme":"📺 Série";
+      return '<article class="cat-card">'+
+        '<div class="cat-tile" style="background:linear-gradient(140deg,'+pal[0]+','+pal[1]+')">'+
+          '<span class="cat-initials" aria-hidden="true">'+esc(initials(item[0]))+'</span>'+
+          '<span class="cat-year">'+item[1]+'</span>'+
+          '<span class="cat-format">'+format+'</span>'+
+        '</div>'+
+        '<div class="card-body"><h3>'+esc(item[0])+'</h3>'+
+        '<span class="genre-tag">'+esc(labels)+'</span>'+
+        '<button class="add-btn" type="button" data-add="'+esc(item[0])+'">+ Minha lista</button>'+
+        '</div></article>';
+    }).join("");
+    var total=list.length;
+    if(catQuery.trim()||catGenre!=="todos"){
+      catalogCount.innerHTML="<b>"+total+"</b> de 300 animes encontrados"+
+        (catQuery.trim()?' para “'+esc(catQuery.trim())+'”':"")+" · mostrando "+visible.length;
+    } else {
+      catalogCount.innerHTML="<b>300 animes</b> no catálogo · mostrando "+visible.length+
+        " — usa a pesquisa ou os gêneros pra achar o seu";
+    }
+    catalogEmpty.classList.toggle("show",total===0);
+    catalogGrid.style.display=total?"":"none";
+    var remaining=total-visible.length;
+    catalogMoreWrap.style.display=remaining>0?"":"none";
+    if(remaining>0) catalogMore.textContent="Mostrar mais animes ↓ (faltam "+remaining+")";
+    syncButtons();
+  }
+  catalogGrid.addEventListener("click",function(e){
+    var btn=e.target.closest("[data-add]");
+    if(btn) toggleTitle(btn.getAttribute("data-add"));
+  });
+  catalogMore.addEventListener("click",function(){ catShown+=CAT_PAGE; renderCatalog(false); });
+  catalogSearch.addEventListener("input",function(){
+    /* só filtra o catálogo: filtrar as seções de cima faria a página pular */
+    catQuery=catalogSearch.value;
+    searchInput.value=catalogSearch.value;
+    renderCatalog(true);
+  });
+  searchInput.addEventListener("input",function(){
+    catQuery=searchInput.value;
+    catalogSearch.value=searchInput.value;
+    renderCatalog(true);
+  });
+  searchInput.addEventListener("keydown",function(e){
+    if(e.key==="Enter"){
+      e.preventDefault();
+      document.getElementById("catalogo").scrollIntoView({behavior:"smooth"});
+    }
+  });
+  catalogSort.addEventListener("change",function(){ renderCatalog(true); });
+  document.querySelectorAll("#catalogChips .chip").forEach(function(chip){
+    chip.addEventListener("click",function(){
+      document.querySelectorAll("#catalogChips .chip").forEach(function(c){c.classList.remove("on");});
+      chip.classList.add("on");
+      catGenre=chip.getAttribute("data-genre");
+      renderCatalog(true);
+    });
+  });
+  document.getElementById("catalogClear").addEventListener("click",function(){
+    catQuery=""; catalogSearch.value=""; searchInput.value="";
+    catGenre="todos";
+    document.querySelectorAll("#catalogChips .chip").forEach(function(c){
+      c.classList.toggle("on",c.getAttribute("data-genre")==="todos");
+    });
+    applyFilters(); renderCatalog(true); catalogSearch.focus();
+  });
+  /* anime favorito do cadastro: os 300 do catálogo */
+  var favSelect=document.getElementById("signupFav");
+  if(favSelect){
+    var sortedTitles=CATALOG.map(function(i){return i[0];})
+      .sort(function(a,b){return a.localeCompare(b,"pt-BR");});
+    favSelect.innerHTML='<option value="">Escolhe um anime (são 300!)…</option>'+
+      sortedTitles.map(function(t){return "<option>"+esc(t)+"</option>";}).join("")+
+      "<option>Outro</option>";
+  }
+  renderCatalog(true);
 
   /* ---------- votação dos visitantes (session only) ---------- */
   var MAX_VOTES=3;
