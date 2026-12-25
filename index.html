@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <link rel="icon" href="data:,">
-<script>document.documentElement.setAttribute("data-view",location.hash==="#catalogo"?"catalogo":"inicio");</script>
+<script>(function(){var v=location.hash.slice(1);document.documentElement.setAttribute("data-view",["catalogo","privacidade","termos","contato"].indexOf(v)>-1?v:"inicio");})();</script>
 <title>Mu na Veia — Animes &amp; Mu Online | munaveia.com.br</title>
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://munaveia.com.br/">
@@ -381,9 +381,10 @@ fieldset.field{border:0;padding:0;margin:0 0 18px}
 .contact-card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px}
 .contact-card h3{margin:0 0 6px;font-size:18px}
 .contact-card p{color:var(--muted);font-size:14.5px;margin:0 0 14px}
-.footer-links{display:flex;gap:6px 18px;flex-wrap:wrap}
-.footer-links a{color:var(--muted);text-decoration:none;font-weight:600}
-.footer-links a:hover{color:#fff;text-decoration:underline}
+.footer-links{display:flex;gap:8px;flex-wrap:wrap}
+.footer-links a{display:inline-flex;align-items:center;min-height:40px;color:var(--muted);text-decoration:none;font-weight:700;
+  background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:8px 16px}
+.footer-links a:hover{color:#fff;border-color:var(--red)}
 
 /* about / footer */
 .about{display:grid;grid-template-columns:1.2fr .8fr;gap:28px;align-items:start}
@@ -421,13 +422,27 @@ footer .sig{color:var(--muted);font-weight:600}
 
 section[id],div[id]{scroll-margin-top:72px}
 
-/* ---------- abas: página principal × catálogo ---------- */
-html[data-view="inicio"] #catalogo{display:none}
+/* ---------- abas: página principal × catálogo × privacidade/termos/contato ---------- */
+/* na página principal não aparece o texto comprido: só os botões do rodapé */
+html[data-view="inicio"] #catalogo,html[data-view="inicio"] #privacidade,
+html[data-view="inicio"] #termos,html[data-view="inicio"] #contato{display:none}
 html[data-view="catalogo"] .hero,html[data-view="catalogo"] .countdown,
 html[data-view="catalogo"] .catalog-teaser,html[data-view="catalogo"] .ad-wrap,
 html[data-view="catalogo"] .signup,html[data-view="catalogo"] .mu-section,
 html[data-view="catalogo"] section:not(#catalogo){display:none}
 html[data-view="catalogo"] #catalogo{padding-top:30px}
+/* privacidade, termos e contato: cada um na sua aba, sozinho na tela */
+html[data-view="privacidade"] section:not(#privacidade),
+html[data-view="termos"] section:not(#termos),
+html[data-view="contato"] section:not(#contato),
+html[data-view="privacidade"] .hero,html[data-view="termos"] .hero,html[data-view="contato"] .hero,
+html[data-view="privacidade"] .countdown,html[data-view="termos"] .countdown,html[data-view="contato"] .countdown,
+html[data-view="privacidade"] .catalog-teaser,html[data-view="termos"] .catalog-teaser,html[data-view="contato"] .catalog-teaser,
+html[data-view="privacidade"] .ad-wrap,html[data-view="termos"] .ad-wrap,html[data-view="contato"] .ad-wrap,
+html[data-view="privacidade"] .mu-section,html[data-view="termos"] .mu-section,html[data-view="contato"] .mu-section,
+html[data-view="privacidade"] .signup,html[data-view="termos"] .signup,html[data-view="contato"] .signup{display:none}
+html[data-view="privacidade"] #privacidade,html[data-view="termos"] #termos,
+html[data-view="contato"] #contato{padding-top:30px}
 .back-home{display:inline-flex;align-items:center;gap:8px;text-decoration:none;font-weight:700;
   color:var(--muted);background:var(--panel);border:1px solid var(--line);border-radius:999px;
   padding:8px 16px;margin-bottom:20px;font-size:14.5px}
@@ -1274,9 +1289,10 @@ html[data-view="catalogo"] #catalogo{padding-top:30px}
 </section>
 
 
-<!-- ================= PRIVACIDADE ================= -->
+<!-- ================= PRIVACIDADE (aba própria: abre pelo botão do rodapé) ================= -->
 <section id="privacidade">
   <div class="wrap">
+    <a class="back-home" href="#inicio">← Voltar pra página principal</a>
     <div class="sec-head"><h2>Política de <span class="accent">Privacidade</span></h2></div>
     <div class="legal">
       <p class="updated">Última atualização: 25 de dezembro de 2026 · munaveia.com.br</p>
@@ -1309,7 +1325,7 @@ html[data-view="catalogo"] #catalogo{padding-top:30px}
       <p>O conteúdo é voltado ao público fã de anime em geral. Se você é menor de idade, use o site com o conhecimento de um responsável — principalmente antes de informar qualquer dado pessoal em qualquer formulário.</p>
 
       <h3>6. Seus direitos e contato</h3>
-      <p>Você pode pedir informações, correção ou exclusão de qualquer dado pessoal que um dia venha a ser tratado pelo site, conforme a <b>Lei Geral de Proteção de Dados (LGPD)</b>. Para isso, use os canais da seção <a href="#contato">Contato</a> abaixo.</p>
+      <p>Você pode pedir informações, correção ou exclusão de qualquer dado pessoal que um dia venha a ser tratado pelo site, conforme a <b>Lei Geral de Proteção de Dados (LGPD)</b>. Para isso, use os canais da página <a href="#contato">Contato</a>.</p>
 
       <h3>7. Mudanças nesta política</h3>
       <p>Quando o site ganhar novas funções (cadastro com login, servidor de Mu Online, novas redes de anúncio), esta página será atualizada e a data no topo vai mudar. Vale conferir de vez em quando.</p>
@@ -1317,9 +1333,10 @@ html[data-view="catalogo"] #catalogo{padding-top:30px}
   </div>
 </section>
 
-<!-- ================= TERMOS ================= -->
+<!-- ================= TERMOS (aba própria: abre pelo botão do rodapé) ================= -->
 <section id="termos">
   <div class="wrap">
+    <a class="back-home" href="#inicio">← Voltar pra página principal</a>
     <div class="sec-head"><h2>Termos de <span class="accent">Uso</span></h2></div>
     <div class="legal">
       <p class="updated">Última atualização: 25 de dezembro de 2026 · munaveia.com.br</p>
@@ -1348,7 +1365,7 @@ html[data-view="catalogo"] #catalogo{padding-top:30px}
       <p>O servidor de Mu Online anunciado aqui está <b>em preparação e ainda offline</b>. Regras próprias (conta, itens, conduta no jogo) serão publicadas nesta página quando ele entrar no ar. Até lá, nenhum cadastro feito neste site cria conta no jogo.</p>
 
       <h3>7. Direitos autorais e remoção de conteúdo</h3>
-      <p>Se você é dono de algum material exibido aqui e quer a correção ou remoção, fale pelos canais da seção <a href="#contato">Contato</a> informando qual conteúdo é e onde ele aparece. Pedidos legítimos são atendidos o quanto antes.</p>
+      <p>Se você é dono de algum material exibido aqui e quer a correção ou remoção, fale pelos canais da página <a href="#contato">Contato</a> informando qual conteúdo é e onde ele aparece. Pedidos legítimos são atendidos o quanto antes.</p>
 
       <h3>8. Mudanças nos termos</h3>
       <p>Estes termos podem ser atualizados conforme o site evolui. A versão válida é sempre a publicada nesta página, com a data indicada no topo da seção.</p>
@@ -1356,9 +1373,10 @@ html[data-view="catalogo"] #catalogo{padding-top:30px}
   </div>
 </section>
 
-<!-- ================= CONTATO ================= -->
+<!-- ================= CONTATO (aba própria: abre pelo botão do rodapé) ================= -->
 <section id="contato">
   <div class="wrap">
+    <a class="back-home" href="#inicio">← Voltar pra página principal</a>
     <div class="sec-head"><h2>Fale com o <span class="accent">Mu na Veia</span></h2></div>
     <p class="sec-sub">Sugestão de anime pro catálogo, correção de alguma informação, dúvida sobre privacidade ou pedido de remoção de conteúdo? Chama por um dos canais abaixo.</p>
     <div class="contact-grid">
@@ -1384,7 +1402,7 @@ html[data-view="catalogo"] #catalogo{padding-top:30px}
     <span class="sig">Mu na Veia © 2026 — Por Julio Oliveira</span>
     <nav class="footer-links" aria-label="Links institucionais">
       <a href="#sobre">Sobre</a>
-      <a href="#privacidade">Privacidade</a>
+      <a href="#privacidade">Política de Privacidade</a>
       <a href="#termos">Termos de Uso</a>
       <a href="#contato">Contato</a>
     </nav>
@@ -2461,25 +2479,29 @@ html[data-view="catalogo"] #catalogo{padding-top:30px}
     });
   }
 
-  /* ---------- abas: página principal × catálogo (300) ---------- */
+  /* ---------- abas: página principal × catálogo (300) × privacidade/termos/contato ---------- */
+  var ABA_PROPRIA = {catalogo:1, privacidade:1, termos:1, contato:1};
   function currentView(){
-    return document.documentElement.getAttribute("data-view")==="catalogo"?"catalogo":"inicio";
+    var v=document.documentElement.getAttribute("data-view");
+    return ABA_PROPRIA[v] ? v : "inicio";
   }
   function markNav(view){
     document.querySelectorAll("nav.main a").forEach(function(a){
       var href=a.getAttribute("href");
-      a.classList.toggle("on", view==="catalogo" ? href==="#catalogo" : href==="#inicio");
+      a.classList.toggle("on",
+        view==="catalogo" ? href==="#catalogo" :
+        view==="inicio" ? href==="#inicio" : false);
     });
   }
   function goTo(id){
-    var view = id==="catalogo" ? "catalogo" : "inicio";
+    var view = ABA_PROPRIA[id] ? id : "inicio";
     var changed = currentView()!==view;
     document.documentElement.setAttribute("data-view",view);
     markNav(view);
     if(location.hash!=="#"+id){
       history.pushState(null,"","#"+id);
     }
-    if(view==="catalogo" || id==="inicio" || !id){
+    if(view!=="inicio" || id==="inicio" || !id){
       window.scrollTo({top:0,behavior:changed?"instant":"smooth"});
     }else{
       var el=document.getElementById(id);
@@ -2498,7 +2520,7 @@ html[data-view="catalogo"] #catalogo{padding-top:30px}
     goTo(location.hash.slice(1)||"inicio");
   });
   markNav(currentView());
-  if(currentView()==="catalogo") window.scrollTo(0,0);
+  if(currentView()!=="inicio") window.scrollTo(0,0);
 })();
 </script>
 </body>
