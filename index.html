@@ -6,6 +6,9 @@
 <meta name="color-scheme" content="dark">
 <link rel="icon" href="data:,">
 <title>Mu na Veia — Animes &amp; Mu Online | munaveia.com.br</title>
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://munaveia.com.br/">
+<!-- Google AdSense: quando a conta for aprovada, cole aqui a meta de verificação / o código do AdSense fornecido pelo Google. Nenhum código foi inventado nesta preparação. -->
 <meta name="description" content="Mu na Veia: top melhores animes, catálogo com 300 animes pra pesquisar, lançamentos de 2027, votação dos visitantes, notícias, curiosidades, cadastro no site e o futuro servidor de Mu Online do munaveia.com.br.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -351,6 +354,33 @@ fieldset.field{border:0;padding:0;margin:0 0 18px}
   .member-meta{grid-template-columns:1fr}
 }
 
+/* ---------- publicidade (espaços reservados) ---------- */
+.ad-wrap{padding:34px 0 6px}
+.ad-slot{max-width:970px;margin:0 auto;border:1px dashed #333a5e;border-radius:14px;
+  background:rgba(17,20,35,.55);min-height:118px;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:6px;text-align:center;padding:18px 16px}
+.ad-slot .ad-label{font-size:11px;font-weight:800;letter-spacing:2.4px;text-transform:uppercase;color:var(--faint)}
+.ad-slot .ad-note{color:var(--muted);font-size:14px}
+@media (max-width:640px){.ad-slot{min-height:104px}}
+
+/* ---------- privacidade / termos / contato ---------- */
+.legal{max-width:860px}
+.legal .updated{color:var(--faint);font-size:14px;margin:-14px 0 20px}
+.legal h3{font-size:20px;margin:26px 0 6px}
+.legal p,.legal li{color:var(--muted)}
+.legal p{margin:0 0 12px}
+.legal ul{margin:0 0 12px;padding-left:22px}
+.legal li{margin-bottom:7px}
+.legal b{color:var(--text)}
+.legal a{color:var(--cyan)}
+.contact-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:18px}
+.contact-card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px}
+.contact-card h3{margin:0 0 6px;font-size:18px}
+.contact-card p{color:var(--muted);font-size:14.5px;margin:0 0 14px}
+.footer-links{display:flex;gap:6px 18px;flex-wrap:wrap}
+.footer-links a{color:var(--muted);text-decoration:none;font-weight:600}
+.footer-links a:hover{color:#fff;text-decoration:underline}
+
 /* about / footer */
 .about{display:grid;grid-template-columns:1.2fr .8fr;gap:28px;align-items:start}
 .about p{color:var(--muted)}
@@ -626,6 +656,17 @@ section[id],div[id]{scroll-margin-top:96px}
   </div>
 </section>
 
+
+<!-- Espaço de anúncio: substitua o conteúdo de .ad-slot pelo código do bloco de anúncio do Google AdSense quando a conta for aprovada. -->
+<div class="ad-wrap" role="complementary" aria-label="Publicidade">
+  <div class="wrap">
+    <div class="ad-slot">
+      <span class="ad-label">Publicidade</span>
+      <span class="ad-note">Espaço reservado para anúncio — ele ajuda a manter o Mu na Veia no ar.</span>
+    </div>
+  </div>
+</div>
+
 <!-- ================= LANÇAMENTOS ================= -->
 <section id="lancamentos">
   <div class="wrap">
@@ -879,6 +920,17 @@ section[id],div[id]{scroll-margin-top:96px}
   </div>
 </section>
 
+
+<!-- Espaço de anúncio: substitua o conteúdo de .ad-slot pelo código do bloco de anúncio do Google AdSense quando a conta for aprovada. -->
+<div class="ad-wrap" role="complementary" aria-label="Publicidade">
+  <div class="wrap">
+    <div class="ad-slot">
+      <span class="ad-label">Publicidade</span>
+      <span class="ad-note">Espaço reservado para anúncio.</span>
+    </div>
+  </div>
+</div>
+
 <!-- ================= CURIOSIDADES ================= -->
 <section id="curiosidades">
   <div class="wrap">
@@ -970,6 +1022,17 @@ section[id],div[id]{scroll-margin-top:96px}
   </div>
 </section>
 
+
+<!-- Espaço de anúncio: substitua o conteúdo de .ad-slot pelo código do bloco de anúncio do Google AdSense quando a conta for aprovada. -->
+<div class="ad-wrap" role="complementary" aria-label="Publicidade">
+  <div class="wrap">
+    <div class="ad-slot">
+      <span class="ad-label">Publicidade</span>
+      <span class="ad-note">Espaço reservado para anúncio.</span>
+    </div>
+  </div>
+</div>
+
 <!-- ================= CADASTRO ================= -->
 <div class="signup" id="cadastro">
   <div class="wrap signup-grid">
@@ -982,7 +1045,7 @@ section[id],div[id]{scroll-margin-top:96px}
         <li>🗳️ <span><b>Plano pra votação:</b> seu voto somando com o de todos os visitantes no ranking do site.</span></li>
         <li>⚔️ <span><b>Plano pro Mu:</b> quem tiver cadastro de verdade fica sabendo antes quando o servidor estiver pronto.</span></li>
       </ul>
-      <p class="scope-note" style="margin-top:22px">Sendo bem direto: nesta versão de teste, o cadastro <b>não cria conta nem senha</b> e seus dados <b>não são enviados pra nenhum servidor</b> — fica tudo só nesta página. O cadastro de verdade, com login, entra quando o munaveia.com.br for pro ar.</p>
+      <p class="scope-note" style="margin-top:22px">Sendo bem direto: nesta versão de teste, o cadastro <b>não cria conta nem senha</b> e seus dados <b>não são enviados pra nenhum servidor</b> — fica tudo só nesta página. O cadastro de verdade, com login, entra quando o munaveia.com.br for pro ar. Veja a <a href="#privacidade" style="color:var(--cyan)">Política de Privacidade</a>.</p>
     </div>
 
     <div class="form-card">
@@ -1127,9 +1190,121 @@ section[id],div[id]{scroll-margin-top:96px}
   </div>
 </section>
 
+
+<!-- ================= PRIVACIDADE ================= -->
+<section id="privacidade">
+  <div class="wrap">
+    <div class="sec-head"><h2>Política de <span class="accent">Privacidade</span></h2></div>
+    <div class="legal">
+      <p class="updated">Última atualização: 25 de dezembro de 2026 · munaveia.com.br</p>
+      <p>Esta política explica, em linguagem simples, quais dados o <b>Mu na Veia</b> trata quando você visita o site, pesquisa no catálogo de animes, vota, joga o quiz ou usa o pré-cadastro — e como a publicidade exibida aqui funciona.</p>
+
+      <h3>1. Dados que você informa no site</h3>
+      <p>Nesta versão, o formulário de <b>pré-cadastro</b> (nome, e-mail, anime favorito e interesse) funciona <b>somente na sua página</b>: os dados <b>não são enviados para nenhum servidor</b>, não criam conta nem senha e desaparecem ao fechar ou recarregar a página. O mesmo vale para a sua lista de animes, os votos e o resultado do quiz — tudo fica só na visita atual. Se um dia o cadastro de verdade entrar no ar, esta política será atualizada antes, explicando o que será guardado e por quê.</p>
+
+      <h3>2. Publicidade e cookies de anúncios</h3>
+      <p>O Mu na Veia pode exibir anúncios do <b>Google AdSense</b> nos espaços marcados como <b>“Publicidade”</b>. Para isso:</p>
+      <ul>
+        <li><b>Terceiros, incluindo o Google, usam cookies</b> para veicular anúncios com base em visitas anteriores suas a este site ou a outros sites.</li>
+        <li>Com o uso de <b>cookies de publicidade</b>, o Google e os parceiros dele podem veicular anúncios para você com base nas visitas feitas a este e a outros sites na internet.</li>
+        <li>Você pode <b>desativar a publicidade personalizada</b> acessando as <b>Configurações de anúncios do Google</b> na sua Conta do Google. Como alternativa, pode acessar <a href="https://www.aboutads.info" target="_blank" rel="noopener">www.aboutads.info</a> para desativar o uso de cookies de publicidade personalizada de alguns fornecedores terceiros.</li>
+        <li>Outros fornecedores terceiros ou redes de publicidade também podem usar cookies para veicular anúncios neste site; nesses casos, você pode desativar a publicidade personalizada nos sites desses fornecedores ou pelo endereço acima.</li>
+      </ul>
+      <p>Você também pode bloquear ou apagar cookies nas configurações do seu navegador. Bloquear cookies não impede o uso do catálogo, da votação ou do quiz — só pode deixar os anúncios menos relevantes para você.</p>
+
+      <h3>3. O que o site não faz</h3>
+      <ul>
+        <li>Não vende nem aluga dados pessoais de visitantes.</li>
+        <li>Não pede senha, dados de pagamento ou documentos.</li>
+        <li>Não envia e-mail marketing a partir do pré-cadastro desta versão, porque nenhum dado sai da página.</li>
+      </ul>
+
+      <h3>4. Links para outros sites</h3>
+      <p>O Mu na Veia indica fontes e plataformas externas (por exemplo, MyAnimeList, Crunchyroll e Netflix). Ao clicar, você passa a estar sujeito à política de privacidade daquele site. Não controlamos o conteúdo nem as práticas de terceiros.</p>
+
+      <h3>5. Crianças e adolescentes</h3>
+      <p>O conteúdo é voltado ao público fã de anime em geral. Se você é menor de idade, use o site com o conhecimento de um responsável — principalmente antes de informar qualquer dado pessoal em qualquer formulário.</p>
+
+      <h3>6. Seus direitos e contato</h3>
+      <p>Você pode pedir informações, correção ou exclusão de qualquer dado pessoal que um dia venha a ser tratado pelo site, conforme a <b>Lei Geral de Proteção de Dados (LGPD)</b>. Para isso, use os canais da seção <a href="#contato">Contato</a> abaixo.</p>
+
+      <h3>7. Mudanças nesta política</h3>
+      <p>Quando o site ganhar novas funções (cadastro com login, servidor de Mu Online, novas redes de anúncio), esta página será atualizada e a data no topo vai mudar. Vale conferir de vez em quando.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= TERMOS ================= -->
+<section id="termos">
+  <div class="wrap">
+    <div class="sec-head"><h2>Termos de <span class="accent">Uso</span></h2></div>
+    <div class="legal">
+      <p class="updated">Última atualização: 25 de dezembro de 2026 · munaveia.com.br</p>
+      <p>Ao acessar o <b>Mu na Veia</b>, você concorda com estes termos. Se não concordar com algum ponto, o ideal é não usar o site.</p>
+
+      <h3>1. O que é o Mu na Veia</h3>
+      <p>Um site de fã, feito por <b>Julio Oliveira</b>, com informações sobre animes — rankings, catálogo para pesquisa, lançamentos, notícias, curiosidades, votação e quiz — e um espaço em preparação para um futuro servidor de Mu Online. O conteúdo é <b>informativo e de entretenimento</b>.</p>
+
+      <h3>2. Sem afiliação oficial</h3>
+      <p>O Mu na Veia <b>não é afiliado</b> ao MyAnimeList, à Crunchyroll, à Netflix, à Webzen nem aos estúdios e editoras citados. Nomes de animes, pôsteres e marcas pertencem aos seus respectivos donos e aparecem aqui apenas para identificação e divulgação das obras. Nenhum episódio ou arquivo de anime/jogo é hospedado ou distribuído neste site.</p>
+
+      <h3>3. Precisão das informações</h3>
+      <p>Notas, rankings e datas de lançamento são reunidos de fontes públicas indicadas na seção <a href="#sobre">Sobre</a> e podem mudar sem aviso — estreias são adiadas, notas variam. Confira sempre a informação final na plataforma oficial antes de tomar qualquer decisão (como assinar um serviço).</p>
+
+      <h3>4. Publicidade</h3>
+      <p>Os espaços marcados como <b>“Publicidade”</b> podem exibir anúncios de terceiros (como o Google AdSense). O conteúdo dos anúncios é de responsabilidade dos anunciantes. Nunca pedimos pagamento, senha ou dados bancários em nome do site — se algum anúncio ou mensagem fizer isso, desconfie e avise pelo <a href="#contato">Contato</a>.</p>
+
+      <h3>5. Uso aceitável</h3>
+      <ul>
+        <li>Não tente invadir, sobrecarregar ou prejudicar o funcionamento do site.</li>
+        <li>Não copie o conteúdo para republicar como se fosse seu sem autorização.</li>
+        <li>Não use o site para atividades ilegais ou para enganar outros visitantes.</li>
+      </ul>
+
+      <h3>6. Servidor de Mu Online</h3>
+      <p>O servidor de Mu Online anunciado aqui está <b>em preparação e ainda offline</b>. Regras próprias (conta, itens, conduta no jogo) serão publicadas nesta página quando ele entrar no ar. Até lá, nenhum cadastro feito neste site cria conta no jogo.</p>
+
+      <h3>7. Direitos autorais e remoção de conteúdo</h3>
+      <p>Se você é dono de algum material exibido aqui e quer a correção ou remoção, fale pelos canais da seção <a href="#contato">Contato</a> informando qual conteúdo é e onde ele aparece. Pedidos legítimos são atendidos o quanto antes.</p>
+
+      <h3>8. Mudanças nos termos</h3>
+      <p>Estes termos podem ser atualizados conforme o site evolui. A versão válida é sempre a publicada nesta página, com a data indicada no topo da seção.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CONTATO ================= -->
+<section id="contato">
+  <div class="wrap">
+    <div class="sec-head"><h2>Fale com o <span class="accent">Mu na Veia</span></h2></div>
+    <p class="sec-sub">Sugestão de anime pro catálogo, correção de alguma informação, dúvida sobre privacidade ou pedido de remoção de conteúdo? Chama por um dos canais abaixo.</p>
+    <div class="contact-grid">
+      <div class="contact-card">
+        <h3>💻 GitHub do projeto</h3>
+        <p>O site é mantido pelo Julio no GitHub. Por lá dá pra acompanhar o projeto e falar com ele pelo perfil.</p>
+        <a class="btn btn-ghost" href="https://github.com/julio9mm" target="_blank" rel="noopener">Abrir o GitHub →</a>
+      </div>
+      <div class="contact-card">
+        <h3>✉️ E-mail</h3>
+        <p>O e-mail oficial do munaveia.com.br ainda está sendo criado. Assim que estiver ativo, o endereço entra aqui — enquanto isso, o GitHub é o canal que funciona.</p>
+      </div>
+      <div class="contact-card">
+        <h3>🛡️ Privacidade e direitos autorais</h3>
+        <p>Pedidos ligados à LGPD ou à remoção de material protegido devem dizer qual conteúdo é, onde aparece no site e como responder você. Veja também a <a href="#privacidade" style="color:var(--cyan)">Política de Privacidade</a> e os <a href="#termos" style="color:var(--cyan)">Termos de Uso</a>.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
 <footer>
   <div class="wrap footer-in">
     <span class="sig">Mu na Veia © 2026 — Por Julio Oliveira</span>
+    <nav class="footer-links" aria-label="Links institucionais">
+      <a href="#sobre">Sobre</a>
+      <a href="#privacidade">Privacidade</a>
+      <a href="#termos">Termos de Uso</a>
+      <a href="#contato">Contato</a>
+    </nav>
     <span>munaveia.com.br · Animes 🎌 + Mu Online ⚔️</span>
   </div>
 </footer>
