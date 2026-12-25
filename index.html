@@ -326,7 +326,7 @@ section{padding:58px 0 10px}
 .form-card .hint{color:var(--muted);margin:0 0 20px;font-size:14.5px}
 .field{margin-bottom:18px}
 .field label,.field legend{display:block;font-weight:800;margin-bottom:8px}
-.field input[type=text],.field input[type=email],.field select{width:100%;background:var(--bg2);border:1px solid var(--line);color:var(--text);border-radius:12px;padding:13px 15px;font:inherit;min-height:50px}
+.field input[type=text],.field input[type=email],.field input[type=password],.field select{width:100%;background:var(--bg2);border:1px solid var(--line);color:var(--text);border-radius:12px;padding:13px 15px;font:inherit;min-height:50px}
 .field input:focus,.field select:focus{outline:2px solid var(--cyan);outline-offset:1px}
 .field .err{display:none;color:#ff8f9a;font-size:14px;font-weight:600;margin-top:7px}
 .field.invalid input,.field.invalid select{border-color:var(--red)}
@@ -357,6 +357,33 @@ fieldset.field{border:0;padding:0;margin:0 0 18px}
   .vote-panel{position:static}
   .member-meta{grid-template-columns:1fr}
 }
+
+/* ---------- conta: entrar / criar conta / recuperar senha ---------- */
+.auth-btn{background:transparent;border:1px solid var(--gold);color:var(--gold);border-radius:999px;
+  padding:7px 14px;font-weight:800;font-size:13.5px;white-space:nowrap;min-height:36px;max-width:170px;
+  overflow:hidden;text-overflow:ellipsis}
+.auth-btn:hover{background:rgba(245,185,66,.14)}
+.auth-tabs{display:flex;gap:8px;margin-bottom:20px}
+.auth-tabs button{flex:1;background:var(--bg2);border:1px solid var(--line);color:var(--muted);
+  border-radius:12px;font-weight:800;padding:12px;min-height:48px}
+.auth-tabs button.on{background:var(--red);border-color:var(--red);color:#fff}
+.auth-panel{display:none}
+.auth-panel.on{display:block}
+.auth-msg{display:none;border-radius:12px;padding:13px 15px;margin-bottom:16px;font-size:14.5px;font-weight:600}
+.auth-msg.show{display:block}
+.auth-msg.ok{background:rgba(46,230,107,.12);border:1px solid var(--green);color:#b9ffd2}
+.auth-msg.err{background:rgba(255,30,45,.12);border:1px solid var(--red);color:#ffb3ba}
+.auth-msg.info{background:rgba(63,224,255,.1);border:1px solid var(--cyan);color:#c8f4ff}
+.pass-wrap{position:relative}
+.pass-wrap input{padding-right:96px}
+.pass-toggle{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:var(--panel2);
+  border:1px solid var(--line);color:var(--muted);border-radius:8px;font-size:13px;font-weight:700;
+  padding:6px 10px;min-height:36px}
+.field .hint-inline{color:var(--faint);font-size:13px;margin-top:6px;display:block}
+.auth-links{display:flex;justify-content:space-between;gap:6px 14px;flex-wrap:wrap;margin-top:12px}
+.link-btn{background:none;border:0;color:var(--cyan);font-weight:700;padding:8px 2px;min-height:40px;text-align:left}
+.link-btn:hover{text-decoration:underline}
+.submit-btn:disabled{opacity:.6;cursor:wait}
 
 /* ---------- publicidade (espaços reservados) ---------- */
 .ad-wrap{padding:34px 0 6px}
@@ -531,13 +558,14 @@ html[data-view="contato"] #contato{padding-top:30px}
       <a href="#noticias">Notícias</a>
       <a href="#curiosidades">Curiosidades</a>
       <a href="#quiz">Quiz</a>
-      <a href="#cadastro">Cadastro</a>
+      <a href="#cadastro" data-auth-open="login">Entrar</a>
       <a class="mu-link" href="#mu-online">⚔️ Mu Online</a>
       <a href="#sobre">Sobre</a>
     </nav>
     <div class="search">
       <input id="searchInput" type="search" placeholder="Buscar anime…" aria-label="Buscar anime pelo nome entre os 300 do catálogo">
       <button class="list-btn" id="openList" type="button">Minha lista<span class="count" id="listCount">0</span></button>
+      <button class="auth-btn" id="authBtn" type="button">Entrar</button>
     </div>
   </div>
 </header>
@@ -555,7 +583,7 @@ html[data-view="contato"] #contato{padding-top:30px}
       <a class="btn btn-ghost" href="#catalogo">🔎 Catálogo com 300 animes</a>
       <a class="btn btn-ghost" href="#lancamentos">📅 Lançamentos 2027</a>
       <a class="btn btn-ghost" href="#votacao">🗳️ Votar no meu favorito</a>
-      <a class="btn btn-ghost" href="#cadastro">✍️ Fazer cadastro</a>
+      <a class="btn btn-ghost" href="#cadastro" data-auth-open="signup">✍️ Criar conta / Entrar</a>
     </div>
     <div class="hero-stats">
       <div class="stat"><div class="n red">Top 10</div><div class="l">melhores de todos os tempos (MyAnimeList)</div></div>
@@ -869,7 +897,7 @@ html[data-view="contato"] #contato{padding-top:30px}
 <section id="votacao">
   <div class="wrap">
     <div class="sec-head"><h2>🗳️ Ranking <span class="accent">dos visitantes</span></h2></div>
-    <p class="sec-sub">O Top 10 ali em cima é pela nota do MyAnimeList. <b>Este aqui é o ranking da galera do Mu na Veia:</b> escolha <b>até 3 animes favoritos</b> e veja o ranking se montar na hora, do seu jeito. Dá pra trocar o voto quando quiser.</p>
+    <p class="sec-sub">O Top 10 ali em cima é pela nota do MyAnimeList. <b>Este aqui é o ranking da galera do Mu na Veia:</b> escolha <b>até 3 animes favoritos</b> e veja o ranking se montar na hora. Os votos ficam <b>salvos no banco de dados</b>, somando todo mundo que passa por aqui. Dá pra trocar o voto quando quiser.</p>
 
     <div class="vote-layout">
       <div class="vote-grid" id="voteGrid">
@@ -917,13 +945,13 @@ html[data-view="contato"] #contato{padding-top:30px}
 
       <aside class="vote-panel" aria-label="Ranking dos visitantes">
         <h3>🏆 Como tá o ranking</h3>
-        <p class="hint">Você escolheu <span class="vote-count" id="voteCount">0 de 3</span> favoritos. Quem recebe voto sobe; no empate, vale a nota do MyAnimeList.</p>
+        <p class="hint">Você escolheu <span class="vote-count" id="voteCount">0 de 3</span> favoritos · <span class="vote-count" id="voteTotal">carregando votos…</span>. Quem recebe voto sobe; no empate, vale a nota do MyAnimeList.</p>
         <div id="visitorRanking"></div>
         <div class="vote-actions">
           <button class="small-btn" id="clearVotes" type="button">Limpar meus votos</button>
           <a class="small-btn" href="#cadastro" style="text-decoration:none">✍️ Entrar pra comunidade</a>
         </div>
-        <p class="scope-note">Nesta versão de teste, seu voto fica só nesta visita. Quando o munaveia.com.br for pro ar de verdade, os votos de todos os visitantes somam aqui.</p>
+        <p class="scope-note">Seu voto é salvo no banco de dados do site e soma com o de todos os visitantes — o ranking acima é o total de verdade, atualizado na hora.</p>
       </aside>
     </div>
   </div>
@@ -1113,7 +1141,7 @@ html[data-view="contato"] #contato{padding-top:30px}
         <div class="hero-ctas" style="justify-content:center">
           <button class="btn btn-red" id="quizRestart" type="button">🔁 Jogar de novo</button>
           <a class="btn btn-ghost" href="#votacao">🗳️ Votar no meu favorito</a>
-          <a class="btn btn-ghost" href="#cadastro">✍️ Fazer cadastro</a>
+          <a class="btn btn-ghost" href="#cadastro" data-auth-open="signup">✍️ Criar conta / Entrar</a>
         </div>
       </div>
     </div>
@@ -1131,66 +1159,158 @@ html[data-view="contato"] #contato{padding-top:30px}
   </div>
 </div>
 
-<!-- ================= CADASTRO ================= -->
+<!-- ================= CONTA: ENTRAR / CRIAR CONTA / RECUPERAR SENHA ================= -->
 <div class="signup" id="cadastro">
   <div class="wrap signup-grid">
     <div class="signup-copy">
-      <span class="status-pill" style="background:rgba(63,224,255,.1);border-color:rgba(63,224,255,.55);color:var(--cyan)"><span class="dot" style="background:var(--cyan)"></span> Pré-cadastro aberto</span>
-      <h2>✍️ Faça seu cadastro no <span class="cyan">Mu na Veia</span></h2>
-      <p>Deixa seu nome, e-mail e anime favorito pra testar como vai ser entrar pra comunidade. Você recebe sua <b>carteirinha de membro</b> na hora, aqui na página.</p>
+      <span class="status-pill" style="background:rgba(63,224,255,.1);border-color:rgba(63,224,255,.55);color:var(--cyan)"><span class="dot" style="background:var(--cyan)"></span> Cadastro aberto — conta de verdade</span>
+      <h2>✍️ Crie sua conta no <span class="cyan">Mu na Veia</span></h2>
+      <p>Cadastra seu <b>nome, e-mail e uma senha</b> e entra pra comunidade. Já tem conta? É só tocar em <b>Entrar</b> ali do lado — e se esquecer a senha, dá pra recuperar pelo e-mail.</p>
       <ul class="perks">
-        <li>🎌 <span><b>No cadastro de verdade:</b> novidades de anime — lançamentos, notícias e ranking dos visitantes.</span></li>
-        <li>🗳️ <span><b>Plano pra votação:</b> seu voto somando com o de todos os visitantes no ranking do site.</span></li>
-        <li>⚔️ <span><b>Plano pro Mu:</b> quem tiver cadastro de verdade fica sabendo antes quando o servidor estiver pronto.</span></li>
+        <li>🎌 <span><b>Seu perfil guardado:</b> nome e anime favorito salvos no banco de dados do site.</span></li>
+        <li>🗳️ <span><b>Voto que conta:</b> sua votação fica salva e soma com a de todos os visitantes no ranking.</span></li>
+        <li>⚔️ <span><b>Plano pro Mu:</b> quem tem conta fica sabendo antes quando o servidor estiver pronto.</span></li>
       </ul>
-      <p class="scope-note" style="margin-top:22px">Sendo bem direto: nesta versão de teste, o cadastro <b>não cria conta nem senha</b> e seus dados <b>não são enviados pra nenhum servidor</b> — fica tudo só nesta página. O cadastro de verdade, com login, entra quando o munaveia.com.br for pro ar. Veja a <a href="#privacidade" style="color:var(--cyan)">Política de Privacidade</a>.</p>
+      <p class="scope-note" style="margin-top:22px">Sua senha é protegida pelo sistema de login e <b>não fica visível pra ninguém</b> — nem pro dono do site. Esqueceu? Usa o <b>“Esqueci minha senha”</b> que a gente manda um link de recuperação pro seu e-mail. Veja a <a href="#privacidade" style="color:var(--cyan)">Política de Privacidade</a>.</p>
     </div>
 
     <div class="form-card">
-      <h3>Cadastro de membro</h3>
-      <p class="hint">Preenche aí — leva menos de um minuto.</p>
-      <form id="signupForm" novalidate>
-        <div class="field" id="fieldName">
-          <label for="signupName">Seu nome</label>
-          <input id="signupName" type="text" autocomplete="name" placeholder="Ex.: Julio Oliveira">
-          <span class="err">Escreve seu nome pra gente te conhecer. 🙂</span>
+      <div id="authForms">
+        <div class="auth-tabs" role="tablist" aria-label="Entrar ou criar conta">
+          <button type="button" role="tab" data-auth-tab="login" class="on">🔑 Entrar</button>
+          <button type="button" role="tab" data-auth-tab="signup">✍️ Criar conta</button>
         </div>
-        <div class="field" id="fieldEmail">
-          <label for="signupEmail">Seu e-mail</label>
-          <input id="signupEmail" type="email" autocomplete="email" placeholder="voce@email.com">
-          <span class="err">Esse e-mail não parece válido — confere aí (ex.: voce@email.com).</span>
-        </div>
-        <div class="field" id="fieldFav">
-          <label for="signupFav">Seu anime favorito</label>
-          <select id="signupFav">
-            <option value="">Escolhe um anime…</option>
-            <option>Frieren: Beyond Journey's End</option>
-            <option>Fullmetal Alchemist: Brotherhood</option>
-            <option>Steins;Gate</option>
-            <option>Attack on Titan</option>
-            <option>Hunter x Hunter (2011)</option>
-            <option>One Piece</option>
-            <option>One Punch Man</option>
-            <option>Sakamoto Days</option>
-            <option>Naruto</option>
-            <option>Dragon Ball</option>
-            <option>Demon Slayer</option>
-            <option>Jujutsu Kaisen</option>
-            <option>Outro</option>
-          </select>
-          <span class="err">Escolhe seu anime favorito — vale “Outro” também. 🎌</span>
-        </div>
-        <fieldset class="field">
-          <legend>Você veio pelo quê?</legend>
-          <div class="radio-pills">
-            <label><input type="radio" name="interest" value="Animes 🎌" checked><span>🎌 Animes</span></label>
-            <label><input type="radio" name="interest" value="Mu Online ⚔️"><span>⚔️ Mu Online</span></label>
-            <label><input type="radio" name="interest" value="Animes + Mu Online 🎌⚔️"><span>🎌⚔️ Os dois</span></label>
-          </div>
-        </fieldset>
-        <button class="submit-btn" type="submit">Quero me cadastrar →</button>
-      </form>
 
+        <!-- ENTRAR -->
+        <div class="auth-panel on" id="panelLogin">
+          <h3>Entrar na sua conta</h3>
+          <p class="hint">Usa o e-mail e a senha que você cadastrou.</p>
+          <div class="auth-msg" id="loginMsg" role="status"></div>
+          <form id="loginForm" novalidate>
+            <div class="field" id="fieldLoginEmail">
+              <label for="loginEmail">Seu e-mail</label>
+              <input id="loginEmail" type="email" autocomplete="email" placeholder="voce@email.com">
+              <span class="err">Esse e-mail não parece válido — confere aí (ex.: voce@email.com).</span>
+            </div>
+            <div class="field" id="fieldLoginPass">
+              <label for="loginPass">Sua senha</label>
+              <div class="pass-wrap">
+                <input id="loginPass" type="password" autocomplete="current-password" placeholder="Sua senha">
+                <button class="pass-toggle" type="button" data-pass-toggle="loginPass">Mostrar</button>
+              </div>
+              <span class="err">Escreve sua senha pra entrar.</span>
+            </div>
+            <button class="submit-btn" id="loginBtn" type="submit">Entrar →</button>
+            <div class="auth-links">
+              <button class="link-btn" type="button" data-auth-tab="forgot">😅 Esqueci minha senha</button>
+              <button class="link-btn" type="button" data-auth-tab="signup">Ainda não tenho conta</button>
+            </div>
+            <button class="link-btn" type="button" id="resendConfirm" style="display:none">📩 Reenviar e-mail de confirmação</button>
+          </form>
+        </div>
+
+        <!-- CRIAR CONTA -->
+        <div class="auth-panel" id="panelSignup">
+          <h3>Criar minha conta</h3>
+          <p class="hint">Preenche aí — leva menos de um minuto. Depois é só confirmar pelo e-mail.</p>
+          <div class="auth-msg" id="signupMsg" role="status"></div>
+          <form id="signupForm" novalidate>
+            <div class="field" id="fieldName">
+              <label for="signupName">Seu nome</label>
+              <input id="signupName" type="text" autocomplete="name" placeholder="Ex.: Julio Oliveira">
+              <span class="err">Escreve seu nome pra gente te conhecer. 🙂</span>
+            </div>
+            <div class="field" id="fieldEmail">
+              <label for="signupEmail">Seu e-mail</label>
+              <input id="signupEmail" type="email" autocomplete="email" placeholder="voce@email.com">
+              <span class="err">Esse e-mail não parece válido — confere aí (ex.: voce@email.com).</span>
+            </div>
+            <div class="field" id="fieldPass">
+              <label for="signupPass">Crie uma senha</label>
+              <div class="pass-wrap">
+                <input id="signupPass" type="password" autocomplete="new-password" placeholder="Pelo menos 6 caracteres">
+                <button class="pass-toggle" type="button" data-pass-toggle="signupPass">Mostrar</button>
+              </div>
+              <span class="hint-inline">Guarda bem essa senha — é com ela que você entra depois.</span>
+              <span class="err">A senha precisa ter pelo menos 6 caracteres.</span>
+            </div>
+            <div class="field" id="fieldPass2">
+              <label for="signupPass2">Repete a senha</label>
+              <div class="pass-wrap">
+                <input id="signupPass2" type="password" autocomplete="new-password" placeholder="A mesma senha de novo">
+                <button class="pass-toggle" type="button" data-pass-toggle="signupPass2">Mostrar</button>
+              </div>
+              <span class="err">As duas senhas não são iguais — confere aí.</span>
+            </div>
+            <div class="field" id="fieldFav">
+              <label for="signupFav">Seu anime favorito</label>
+              <select id="signupFav">
+                <option value="">Escolhe um anime…</option>
+                <option>Outro</option>
+              </select>
+              <span class="err">Escolhe seu anime favorito — vale “Outro” também. 🎌</span>
+            </div>
+            <fieldset class="field">
+              <legend>Você veio pelo quê?</legend>
+              <div class="radio-pills">
+                <label><input type="radio" name="interest" value="Animes 🎌" checked><span>🎌 Animes</span></label>
+                <label><input type="radio" name="interest" value="Mu Online ⚔️"><span>⚔️ Mu Online</span></label>
+                <label><input type="radio" name="interest" value="Animes + Mu Online 🎌⚔️"><span>🎌⚔️ Os dois</span></label>
+              </div>
+            </fieldset>
+            <button class="submit-btn" id="signupBtn" type="submit">Criar minha conta →</button>
+            <div class="auth-links">
+              <button class="link-btn" type="button" data-auth-tab="login">Já tenho conta — quero entrar</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- ESQUECI A SENHA -->
+        <div class="auth-panel" id="panelForgot">
+          <h3>😅 Esqueci minha senha</h3>
+          <p class="hint">Sem problema: escreve o e-mail da sua conta que a gente manda um <b>link pra criar uma senha nova</b>.</p>
+          <div class="auth-msg" id="forgotMsg" role="status"></div>
+          <form id="forgotForm" novalidate>
+            <div class="field" id="fieldForgotEmail">
+              <label for="forgotEmail">E-mail da sua conta</label>
+              <input id="forgotEmail" type="email" autocomplete="email" placeholder="voce@email.com">
+              <span class="err">Esse e-mail não parece válido — confere aí (ex.: voce@email.com).</span>
+            </div>
+            <button class="submit-btn" id="forgotBtn" type="submit">📩 Enviar link de recuperação</button>
+            <div class="auth-links">
+              <button class="link-btn" type="button" data-auth-tab="login">← Voltar pra entrar</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- NOVA SENHA (volta pelo link do e-mail) -->
+        <div class="auth-panel" id="panelNewPass">
+          <h3>🔑 Criar senha nova</h3>
+          <p class="hint">Você voltou pelo link do e-mail. Escolhe a senha nova da sua conta:</p>
+          <div class="auth-msg" id="newPassMsg" role="status"></div>
+          <form id="newPassForm" novalidate>
+            <div class="field" id="fieldNewPass">
+              <label for="newPass">Senha nova</label>
+              <div class="pass-wrap">
+                <input id="newPass" type="password" autocomplete="new-password" placeholder="Pelo menos 6 caracteres">
+                <button class="pass-toggle" type="button" data-pass-toggle="newPass">Mostrar</button>
+              </div>
+              <span class="err">A senha precisa ter pelo menos 6 caracteres.</span>
+            </div>
+            <div class="field" id="fieldNewPass2">
+              <label for="newPass2">Repete a senha nova</label>
+              <div class="pass-wrap">
+                <input id="newPass2" type="password" autocomplete="new-password" placeholder="A mesma senha de novo">
+                <button class="pass-toggle" type="button" data-pass-toggle="newPass2">Mostrar</button>
+              </div>
+              <span class="err">As duas senhas não são iguais — confere aí.</span>
+            </div>
+            <button class="submit-btn" id="newPassBtn" type="submit">Salvar senha nova →</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- carteirinha de quem entrou -->
       <div class="member-card" id="memberCard" aria-live="polite">
         <div class="member-top">
           <div class="avatar" id="memberAvatar">M</div>
@@ -1203,12 +1323,12 @@ html[data-view="contato"] #contato{padding-top:30px}
           <div><small>Anime favorito</small><b id="memberFav">—</b></div>
           <div><small>Veio pelo</small><b id="memberInterest">—</b></div>
           <div><small>E-mail</small><b id="memberEmail">—</b></div>
-          <div><small>Status</small><b>Pré-cadastro registrado nesta página ✅</b></div>
+          <div><small>Status</small><b id="memberStatus">Conta ativa ✅</b></div>
         </div>
         <div class="member-actions">
           <button class="small-btn" id="downloadCard" type="button">⬇️ Baixar minha ficha</button>
           <button class="small-btn" id="copyCard" type="button">📋 Copiar resumo</button>
-          <button class="small-btn" id="editCard" type="button">✏️ Corrigir dados</button>
+          <button class="small-btn" id="logoutBtn" type="button">🚪 Sair da conta</button>
         </div>
       </div>
     </div>
@@ -1246,7 +1366,7 @@ html[data-view="contato"] #contato{padding-top:30px}
     </div>
 
     <h3 class="subhead" id="classes">Qual classe você vai jogar?</h3>
-    <p>Vota aí — é só um teste nesta página pra sentir o clima da galera.</p>
+    <p>Vota aí — seu voto fica salvo no banco de dados e soma com o da galera.</p>
     <div class="classes" id="classPoll">
       <button class="class-card" type="button" data-class="Dark Knight"><span class="ic">⚔️</span><h3>Dark Knight</h3><p>Força bruta e espada na mão. O clássico tanque do Mu.</p><div class="poll-bar"><div class="poll-fill"></div></div><span class="poll-pct">Toque pra votar</span></button>
       <button class="class-card" type="button" data-class="Dark Wizard"><span class="ic">🔮</span><h3>Dark Wizard</h3><p>Magia em área e dano absurdo de longe.</p><div class="poll-bar"><div class="poll-fill"></div></div><span class="poll-pct">Toque pra votar</span></button>
@@ -1296,10 +1416,11 @@ html[data-view="contato"] #contato{padding-top:30px}
     <div class="sec-head"><h2>Política de <span class="accent">Privacidade</span></h2></div>
     <div class="legal">
       <p class="updated">Última atualização: 25 de dezembro de 2026 · munaveia.com.br</p>
-      <p>Esta política explica, em linguagem simples, quais dados o <b>Mu na Veia</b> trata quando você visita o site, pesquisa no catálogo de animes, vota, joga o quiz ou usa o pré-cadastro — e como a publicidade exibida aqui funciona.</p>
+      <p>Esta política explica, em linguagem simples, quais dados o <b>Mu na Veia</b> trata quando você visita o site, pesquisa no catálogo de animes, vota, joga o quiz ou cria uma conta — e como a publicidade exibida aqui funciona.</p>
 
       <h3>1. Dados que você informa no site</h3>
-      <p>Nesta versão, o formulário de <b>pré-cadastro</b> (nome, e-mail, anime favorito e interesse) funciona <b>somente na sua página</b>: os dados <b>não são enviados para nenhum servidor</b>, não criam conta nem senha e desaparecem ao fechar ou recarregar a página. O mesmo vale para a sua lista de animes, os votos e o resultado do quiz — tudo fica só na visita atual. Se um dia o cadastro de verdade entrar no ar, esta política será atualizada antes, explicando o que será guardado e por quê.</p>
+      <p>Ao <b>criar uma conta</b>, guardamos seu <b>nome, e-mail, anime favorito e interesse</b> no banco de dados do site (Supabase), pra você entrar com seu login e ter seu perfil. Sua <b>senha é protegida pelo sistema de login</b> e não fica visível pra ninguém — nem pro dono do site. Usamos seu e-mail pra confirmar a conta, recuperar a senha quando você pedir e, no futuro, avisar de novidades do site e do servidor de Mu.</p>
+      <p>Os <b>votos</b> da votação dos visitantes e da enquete de classes também ficam salvos no banco, como <b>totais por anime/classe</b> — o ranking mostra só a soma, sem dizer quem votou em quê. Já a sua <b>lista de animes</b> e o resultado do <b>quiz</b> ficam só na visita atual e somem ao fechar ou recarregar a página.</p>
 
       <h3>2. Publicidade e cookies de anúncios</h3>
       <p>O Mu na Veia pode exibir anúncios do <b>Google AdSense</b> nos espaços marcados como <b>“Publicidade”</b>. Para isso:</p>
@@ -1309,13 +1430,13 @@ html[data-view="contato"] #contato{padding-top:30px}
         <li>Você pode <b>desativar a publicidade personalizada</b> acessando as <b>Configurações de anúncios do Google</b> na sua Conta do Google. Como alternativa, pode acessar <a href="https://www.aboutads.info" target="_blank" rel="noopener">www.aboutads.info</a> para desativar o uso de cookies de publicidade personalizada de alguns fornecedores terceiros.</li>
         <li>Outros fornecedores terceiros ou redes de publicidade também podem usar cookies para veicular anúncios neste site; nesses casos, você pode desativar a publicidade personalizada nos sites desses fornecedores ou pelo endereço acima.</li>
       </ul>
-      <p>Você também pode bloquear ou apagar cookies nas configurações do seu navegador. Bloquear cookies não impede o uso do catálogo, da votação ou do quiz — só pode deixar os anúncios menos relevantes para você.</p>
+      <p>Você também pode bloquear ou apagar cookies nas configurações do seu navegador. Bloquear cookies não impede o uso do catálogo, da votação, do quiz ou da sua conta — só pode deixar os anúncios menos relevantes para você.</p>
 
       <h3>3. O que o site não faz</h3>
       <ul>
         <li>Não vende nem aluga dados pessoais de visitantes.</li>
-        <li>Não pede senha, dados de pagamento ou documentos.</li>
-        <li>Não envia e-mail marketing a partir do pré-cadastro desta versão, porque nenhum dado sai da página.</li>
+        <li>Não pede dados de pagamento ou documentos. Sua senha só é pedida na tela de entrar/criar conta aqui do site.</li>
+        <li>Não envia spam. E-mail do site é pra confirmar conta, recuperar senha e avisar novidades de quem tem cadastro.</li>
       </ul>
 
       <h3>4. Links para outros sites</h3>
@@ -1328,7 +1449,7 @@ html[data-view="contato"] #contato{padding-top:30px}
       <p>Você pode pedir informações, correção ou exclusão de qualquer dado pessoal que um dia venha a ser tratado pelo site, conforme a <b>Lei Geral de Proteção de Dados (LGPD)</b>. Para isso, use os canais da página <a href="#contato">Contato</a>.</p>
 
       <h3>7. Mudanças nesta política</h3>
-      <p>Quando o site ganhar novas funções (cadastro com login, servidor de Mu Online, novas redes de anúncio), esta página será atualizada e a data no topo vai mudar. Vale conferir de vez em quando.</p>
+      <p>Quando o site ganhar novas funções (servidor de Mu Online, novas redes de anúncio), esta página será atualizada e a data no topo vai mudar. Vale conferir de vez em quando.</p>
     </div>
   </div>
 </section>
@@ -1352,7 +1473,7 @@ html[data-view="contato"] #contato{padding-top:30px}
       <p>Notas, rankings e datas de lançamento são reunidos de fontes públicas indicadas na seção <a href="#sobre">Sobre</a> e podem mudar sem aviso — estreias são adiadas, notas variam. Confira sempre a informação final na plataforma oficial antes de tomar qualquer decisão (como assinar um serviço).</p>
 
       <h3>4. Publicidade</h3>
-      <p>Os espaços marcados como <b>“Publicidade”</b> podem exibir anúncios de terceiros (como o Google AdSense). O conteúdo dos anúncios é de responsabilidade dos anunciantes. Nunca pedimos pagamento, senha ou dados bancários em nome do site — se algum anúncio ou mensagem fizer isso, desconfie e avise pelo <a href="#contato">Contato</a>.</p>
+      <p>Os espaços marcados como <b>“Publicidade”</b> podem exibir anúncios de terceiros (como o Google AdSense). O conteúdo dos anúncios é de responsabilidade dos anunciantes. Nunca pedimos pagamento ou dados bancários em nome do site, e sua senha só é pedida na tela de entrar/criar conta aqui do Mu na Veia — se algum anúncio, mensagem ou outro site pedir sua senha, desconfie e avise pelo <a href="#contato">Contato</a>.</p>
 
       <h3>5. Uso aceitável</h3>
       <ul>
@@ -1362,7 +1483,7 @@ html[data-view="contato"] #contato{padding-top:30px}
       </ul>
 
       <h3>6. Servidor de Mu Online</h3>
-      <p>O servidor de Mu Online anunciado aqui está <b>em preparação e ainda offline</b>. Regras próprias (conta, itens, conduta no jogo) serão publicadas nesta página quando ele entrar no ar. Até lá, nenhum cadastro feito neste site cria conta no jogo.</p>
+      <p>O servidor de Mu Online anunciado aqui está <b>em preparação e ainda offline</b>. Regras próprias (conta, itens, conduta no jogo) serão publicadas nesta página quando ele entrar no ar. Até lá, a conta criada neste site vale só pro site (perfil e votação) — ainda não é uma conta no jogo.</p>
 
       <h3>7. Direitos autorais e remoção de conteúdo</h3>
       <p>Se você é dono de algum material exibido aqui e quer a correção ou remoção, fale pelos canais da página <a href="#contato">Contato</a> informando qual conteúdo é e onde ele aparece. Pedidos legítimos são atendidos o quanto antes.</p>
@@ -1967,20 +2088,91 @@ html[data-view="contato"] #contato{padding-top:30px}
   }
   renderCatalog(true);
 
-  /* ---------- votação dos visitantes (session only) ---------- */
+  /* ---------- banco de dados (Supabase) ----------
+     Conta, perfil e votos ficam salvos no banco do site.
+     A chave abaixo é a pública (publishable): pode ficar no site,
+     quem protege os dados são as regras do banco (RLS). */
+  var SB_URL="https://jglyssmsmxynxqcpukay.supabase.co";
+  var SB_KEY="sb_publishable_xeWnxQWbJNSy70ELMtfcaA_ubTL82KI";
+  function sbFetch(path,opts){
+    opts=opts||{};
+    var headers={"apikey":SB_KEY,"Content-Type":"application/json"};
+    if(opts.token) headers["Authorization"]="Bearer "+opts.token;
+    if(opts.prefer) headers["Prefer"]=opts.prefer;
+    return fetch(SB_URL+path,{method:opts.method||"GET",headers:headers,
+      body:opts.body?JSON.stringify(opts.body):undefined})
+      .then(function(r){ return r.text().then(function(t){
+        var data=null; try{ data=t?JSON.parse(t):null; }catch(e){}
+        return {ok:r.ok,status:r.status,data:data};
+      });})
+      .catch(function(){ return {ok:false,status:0,data:{message:"network"}}; });
+  }
+  var dbTotals={};
+  function loadDbVotes(){
+    return sbFetch("/rest/v1/votos?select=anime,votos").then(function(res){
+      if(res.ok&&Array.isArray(res.data)){
+        dbTotals={};
+        res.data.forEach(function(row){ dbTotals[row.anime]=row.votos||0; });
+      }
+      renderVisitorRanking(); renderPoll();
+      return res.ok;
+    });
+  }
+  /* soma ou tira 1 voto no banco; devolve Promise<boolean> */
+  function changeDbVote(name,delta){
+    var current=dbTotals[name]||0;
+    dbTotals[name]=Math.max(0,current+delta);
+    renderVisitorRanking(); renderPoll();
+    var q="/rest/v1/votos?anime=eq."+encodeURIComponent(name);
+    function patch(value){
+      return sbFetch(q,{method:"PATCH",body:{votos:value},prefer:"return=representation"});
+    }
+    return sbFetch(q+"&select=anime,votos").then(function(res){
+      if(!res.ok) return res;
+      var row=Array.isArray(res.data)&&res.data.length?res.data[0]:null;
+      if(!row){
+        if(delta<=0) return {ok:true,data:[{anime:name,votos:0}]};
+        return sbFetch("/rest/v1/votos",{method:"POST",body:{anime:name,votos:1},
+          prefer:"resolution=ignore-duplicates,return=representation"})
+          .then(function(ins){
+            if(ins.ok&&Array.isArray(ins.data)&&ins.data.length) return ins;
+            if(!ins.ok) return ins;
+            /* outra pessoa votou junto: lê o total novo e soma */
+            return sbFetch(q+"&select=anime,votos").then(function(r2){
+              var row2=Array.isArray(r2.data)&&r2.data.length?r2.data[0]:null;
+              return patch((row2?row2.votos||0:0)+1);
+            });
+          });
+      }
+      return patch(Math.max(0,(row.votos||0)+delta));
+    }).then(function(res){
+      if(res.ok&&Array.isArray(res.data)&&res.data.length){
+        dbTotals[name]=res.data[0].votos||0;
+      } else if(!res.ok){
+        dbTotals[name]=current;
+        showToast("Não consegui salvar o voto no banco — confere a internet e tenta de novo. 🗳️");
+      }
+      renderVisitorRanking(); renderPoll();
+      return res.ok;
+    });
+  }
+
+  /* ---------- votação dos visitantes (salva no banco) ---------- */
   var MAX_VOTES=3;
   var myVotes=[];
   var voteCards=Array.prototype.slice.call(document.querySelectorAll("#voteGrid .vote-card"));
   var rankingEl=document.getElementById("visitorRanking");
   var voteCountEl=document.getElementById("voteCount");
+  var voteTotalEl=document.getElementById("voteTotal");
   function renderVisitorRanking(){
     var rows=voteCards.map(function(card){
       var name=card.getAttribute("data-vote");
       return {name:name, score:parseFloat(card.getAttribute("data-score"))||0,
-              votes:myVotes.indexOf(name)>-1?1:0};
+              votes:dbTotals[name]||0};
     }).sort(function(a,b){ return b.votes-a.votes || b.score-a.score; });
-    var total=myVotes.length;
-    voteCountEl.textContent=total+" de "+MAX_VOTES;
+    var total=rows.reduce(function(a,r){return a+r.votes;},0);
+    voteCountEl.textContent=myVotes.length+" de "+MAX_VOTES;
+    if(voteTotalEl) voteTotalEl.textContent=total===1?"1 voto no total":total+" votos no total";
     rankingEl.innerHTML="";
     rows.forEach(function(row,i){
       var pct=total?Math.round(row.votes/total*100):0;
@@ -1992,10 +2184,10 @@ html[data-view="contato"] #contato{padding-top:30px}
       var b=document.createElement("b"); b.textContent=row.name;
       var bar=document.createElement("div"); bar.className="vrank-bar";
       var fill=document.createElement("div"); fill.className="vrank-fill";
-      fill.style.width=(row.votes?100:0)+"%";
+      fill.style.width=pct+"%";
       bar.appendChild(fill); info.appendChild(b); info.appendChild(bar);
       var v=document.createElement("span"); v.className="vrank-votes";
-      v.textContent=row.votes?("✓ "+pct+"%"):"0 votos";
+      v.textContent=row.votes?(row.votes+(row.votes===1?" voto":" votos")+" · "+pct+"%"):"0 votos";
       div.appendChild(pos); div.appendChild(info); div.appendChild(v);
       rankingEl.appendChild(div);
     });
@@ -2011,19 +2203,36 @@ html[data-view="contato"] #contato{padding-top:30px}
     card.querySelector(".vote-btn").addEventListener("click",function(){
       var name=card.getAttribute("data-vote");
       var i=myVotes.indexOf(name);
-      if(i>-1){ myVotes.splice(i,1); showToast("Voto retirado de "+name); }
+      if(i>-1){
+        myVotes.splice(i,1); renderVisitorRanking();
+        changeDbVote(name,-1).then(function(ok){
+          if(ok) showToast("Voto retirado de "+name);
+          else { myVotes.push(name); renderVisitorRanking(); }
+        });
+      }
       else if(myVotes.length>=MAX_VOTES){
         showToast("Você já escolheu 3 favoritos — tira um pra votar em "+name+". 🗳️");
-        return;
-      } else { myVotes.push(name); showToast("🗳️ Voto registrado: "+name+"!"); }
-      renderVisitorRanking();
+      } else {
+        myVotes.push(name); renderVisitorRanking();
+        changeDbVote(name,1).then(function(ok){
+          if(ok) showToast("🗳️ Voto salvo no banco: "+name+"!");
+          else { myVotes.splice(myVotes.indexOf(name),1); renderVisitorRanking(); }
+        });
+      }
     });
   });
   document.getElementById("clearVotes").addEventListener("click",function(){
     if(!myVotes.length){ showToast("Você ainda não votou em nenhum anime. 🎌"); return; }
-    myVotes=[]; renderVisitorRanking(); showToast("Votos limpos — pode escolher de novo.");
+    var prev=myVotes.slice();
+    myVotes=[]; renderVisitorRanking();
+    Promise.all(prev.map(function(name){ return changeDbVote(name,-1); }))
+      .then(function(results){
+        if(results.every(function(ok){return ok;})) showToast("Votos limpos — pode escolher de novo.");
+        else { myVotes=prev; renderVisitorRanking(); }
+      });
   });
   renderVisitorRanking();
+  loadDbVotes();
 
   /* ---------- filtro de notícias ---------- */
   document.querySelectorAll("#newsChips .chip").forEach(function(chip){
@@ -2143,57 +2352,298 @@ html[data-view="contato"] #contato{padding-top:30px}
   });
   renderQuiz();
 
-  /* ---------- cadastro de membro (session only, sem servidor) ---------- */
-  var signupForm=document.getElementById("signupForm");
+  /* ---------- conta: entrar, criar conta e recuperar senha (Supabase) ---------- */
+  var session=null, memberData=null, pendingConfirmEmail="", recovery=null, refreshTimer=null;
+  var authForms=document.getElementById("authForms");
   var memberCard=document.getElementById("memberCard");
-  var memberData=null;
+  var authBtn=document.getElementById("authBtn");
   function setInvalid(id,bad){ document.getElementById(id).classList.toggle("invalid",bad); return !bad; }
-  function memberCode(name,email){
-    var h=0, str=(name+"|"+email).toLowerCase();
-    for(var i=0;i<str.length;i++){ h=((h<<5)-h+str.charCodeAt(i))|0; }
-    return "MNV-"+Math.abs(h).toString(36).toUpperCase().slice(0,6).padEnd(6,"0");
+  function emailOk(email){ return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email); }
+  function authMsg(id,text,type){
+    var el=document.getElementById(id);
+    el.textContent=text||"";
+    el.className="auth-msg"+(text?" show "+(type||"info"):"");
   }
+  function showAuthTab(name){
+    var panels={login:"panelLogin",signup:"panelSignup",forgot:"panelForgot",newPass:"panelNewPass"};
+    Object.keys(panels).forEach(function(k){
+      document.getElementById(panels[k]).classList.toggle("on",k===name);
+    });
+    document.querySelectorAll("[data-auth-tab]").forEach(function(btn){
+      if(btn.getAttribute("role")==="tab")
+        btn.classList.toggle("on",btn.getAttribute("data-auth-tab")===name);
+    });
+  }
+  document.querySelectorAll("[data-auth-tab]").forEach(function(btn){
+    btn.addEventListener("click",function(){ showAuthTab(btn.getAttribute("data-auth-tab")); });
+  });
+  document.querySelectorAll("[data-auth-open]").forEach(function(link){
+    link.addEventListener("click",function(){
+      if(!session) showAuthTab(link.getAttribute("data-auth-open"));
+    });
+  });
+  authBtn.addEventListener("click",function(){
+    if(!session) showAuthTab("login");
+    document.getElementById("cadastro").scrollIntoView({behavior:"smooth"});
+  });
+  document.querySelectorAll("[data-pass-toggle]").forEach(function(btn){
+    btn.addEventListener("click",function(){
+      var input=document.getElementById(btn.getAttribute("data-pass-toggle"));
+      var show=input.type==="password";
+      input.type=show?"text":"password";
+      btn.textContent=show?"Esconder":"Mostrar";
+      input.focus();
+    });
+  });
+  ["loginEmail","loginPass","signupName","signupEmail","signupPass","signupPass2",
+   "signupFav","forgotEmail","newPass","newPass2"].forEach(function(id){
+    document.getElementById(id).addEventListener("input",function(){
+      this.closest(".field").classList.remove("invalid");
+    });
+  });
+  function authErrorText(res){
+    if(res.status===0) return "Sem conexão com o banco agora — confere a internet e tenta de novo.";
+    var d=res.data||{};
+    var msg=String(d.msg||d.message||d.error_description||d.error||"").toLowerCase();
+    if(msg.indexOf("invalid login credentials")>-1) return "E-mail ou senha incorretos. Confere aí e tenta de novo — ou usa o “Esqueci minha senha”.";
+    if(msg.indexOf("email not confirmed")>-1) return "Seu e-mail ainda não foi confirmado. Abre o e-mail que a gente mandou e toca no link de confirmação — ou reenvia aqui embaixo.";
+    if(msg.indexOf("already registered")>-1||msg.indexOf("already been registered")>-1) return "Já existe uma conta com esse e-mail. Tenta entrar — ou recuperar a senha se esqueceu.";
+    if(msg.indexOf("password should be at least")>-1) return "A senha precisa ter pelo menos 6 caracteres.";
+    if(msg.indexOf("unable to validate email")>-1||msg.indexOf("invalid format")>-1) return "Esse e-mail não parece válido — confere aí.";
+    if(msg.indexOf("rate limit")>-1||msg.indexOf("too many")>-1||res.status===429) return "Muitas tentativas seguidas — espera um minutinho e tenta de novo.";
+    if(msg.indexOf("signups not allowed")>-1||msg.indexOf("signup is disabled")>-1) return "O cadastro está fechado no momento. Tenta de novo mais tarde.";
+    return "Deu um erro aqui e não consegui concluir. Tenta de novo em instantes.";
+  }
+  function setBusy(btn,busy,text){
+    btn.disabled=busy;
+    if(text) btn.textContent=text;
+  }
+
+  function renderAuth(){
+    var logged=!!(session&&session.user);
+    authForms.style.display=logged?"none":"";
+    memberCard.classList.toggle("show",logged);
+    if(logged){
+      var meta=session.user.user_metadata||{};
+      var name=(memberData&&memberData.name)||meta.nome||session.user.email.split("@")[0];
+      authBtn.textContent="👤 "+name.split(" ")[0];
+      document.getElementById("memberAvatar").textContent=name.charAt(0).toUpperCase();
+      document.getElementById("memberName").textContent=name;
+      document.getElementById("memberCode").textContent=
+        "MNV-"+session.user.id.replace(/-/g,"").slice(0,6).toUpperCase();
+      document.getElementById("memberFav").textContent=
+        (memberData&&memberData.fav)||meta.anime_favorito||"—";
+      document.getElementById("memberInterest").textContent=meta.interesse||"Animes 🎌";
+      document.getElementById("memberEmail").textContent=session.user.email;
+      document.getElementById("memberStatus").textContent="Conta ativa ✅";
+      memberData={name:name,email:session.user.email,
+        fav:(memberData&&memberData.fav)||meta.anime_favorito||"—",
+        interest:meta.interesse||"Animes 🎌",
+        code:"MNV-"+session.user.id.replace(/-/g,"").slice(0,6).toUpperCase()};
+    } else {
+      authBtn.textContent="Entrar";
+    }
+  }
+  function saveProfile(nome,fav){
+    if(!session) return Promise.resolve(false);
+    return sbFetch("/rest/v1/perfis",{method:"POST",token:session.access_token,
+      prefer:"resolution=merge-duplicates,return=representation",
+      body:{id:session.user.id,nome:nome,anime_favorito:fav}})
+      .then(function(res){ return res.ok; });
+  }
+  function loadProfile(){
+    if(!session) return;
+    sbFetch("/rest/v1/perfis?id=eq."+session.user.id+"&select=nome,anime_favorito",
+      {token:session.access_token}).then(function(res){
+      var meta=session.user.user_metadata||{};
+      if(res.ok&&Array.isArray(res.data)&&res.data.length){
+        memberData={name:res.data[0].nome||meta.nome,fav:res.data[0].anime_favorito||meta.anime_favorito};
+      } else if(res.ok){
+        /* primeiro login: grava o perfil que veio do cadastro */
+        saveProfile(meta.nome||"",meta.anime_favorito||"");
+      }
+      renderAuth();
+    });
+  }
+  function setSession(data){
+    session={access_token:data.access_token,refresh_token:data.refresh_token,user:data.user};
+    clearTimeout(refreshTimer);
+    var ms=Math.max(30000,((data.expires_in||3600)-60)*1000);
+    refreshTimer=setTimeout(refreshSession,ms);
+    renderAuth(); loadProfile();
+  }
+  function refreshSession(){
+    if(!session||!session.refresh_token) return;
+    sbFetch("/auth/v1/token?grant_type=refresh_token",
+      {method:"POST",body:{refresh_token:session.refresh_token}}).then(function(res){
+      if(res.ok&&res.data.access_token) setSession(res.data);
+      else { session=null; memberData=null; renderAuth(); }
+    });
+  }
+
+  /* criar conta */
+  var signupForm=document.getElementById("signupForm");
   signupForm.addEventListener("submit",function(e){
     e.preventDefault();
     var name=document.getElementById("signupName").value.trim();
     var email=document.getElementById("signupEmail").value.trim();
+    var pass=document.getElementById("signupPass").value;
+    var pass2=document.getElementById("signupPass2").value;
     var fav=document.getElementById("signupFav").value;
     var interestEl=signupForm.querySelector('input[name="interest"]:checked');
     var interest=interestEl?interestEl.value:"Animes 🎌";
     var ok=true;
     ok=setInvalid("fieldName",name.length<2)&&ok;
-    ok=setInvalid("fieldEmail",!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email))&&ok;
+    ok=setInvalid("fieldEmail",!emailOk(email))&&ok;
+    ok=setInvalid("fieldPass",pass.length<6)&&ok;
+    ok=setInvalid("fieldPass2",pass!==pass2)&&ok;
     ok=setInvalid("fieldFav",!fav)&&ok;
-    if(!ok){ showToast("Confere os campos marcados pra concluir o cadastro. ✍️"); return; }
-    memberData={name:name,email:email,fav:fav,interest:interest,code:memberCode(name,email)};
-    document.getElementById("memberAvatar").textContent=name.charAt(0).toUpperCase();
-    document.getElementById("memberName").textContent=name;
-    document.getElementById("memberCode").textContent=memberData.code;
-    document.getElementById("memberFav").textContent=fav;
-    document.getElementById("memberInterest").textContent=interest;
-    document.getElementById("memberEmail").textContent=email;
-    memberCard.classList.add("show");
-    memberCard.scrollIntoView({behavior:"smooth",block:"nearest"});
-    showToast("🎉 Pré-cadastro registrado, "+name.split(" ")[0]+"! Bem-vindo(a) ao Mu na Veia.");
-  });
-  ["signupName","signupEmail","signupFav"].forEach(function(id){
-    document.getElementById(id).addEventListener("input",function(){
-      this.closest(".field").classList.remove("invalid");
+    if(!ok){ authMsg("signupMsg","Confere os campos marcados pra criar a conta. ✍️","err"); return; }
+    var btn=document.getElementById("signupBtn");
+    setBusy(btn,true,"Criando sua conta…");
+    authMsg("signupMsg","");
+    sbFetch("/auth/v1/signup",{method:"POST",body:{email:email,password:pass,
+      data:{nome:name,anime_favorito:fav,interesse:interest}}}).then(function(res){
+      setBusy(btn,false,"Criar minha conta →");
+      if(!res.ok){ authMsg("signupMsg",authErrorText(res),"err"); return; }
+      document.getElementById("signupPass").value="";
+      document.getElementById("signupPass2").value="";
+      if(res.data&&res.data.access_token){
+        memberData={name:name,fav:fav};
+        setSession(res.data);
+        saveProfile(name,fav);
+        showToast("🎉 Conta criada! Bem-vindo(a) ao Mu na Veia, "+name.split(" ")[0]+"!");
+        memberCard.scrollIntoView({behavior:"smooth",block:"nearest"});
+      } else if(res.data&&res.data.user&&
+          Array.isArray(res.data.user.identities)&&res.data.user.identities.length===0){
+        authMsg("signupMsg","Já existe uma conta com esse e-mail. Tenta entrar — ou recuperar a senha se esqueceu.","err");
+      } else {
+        pendingConfirmEmail=email;
+        showAuthTab("login");
+        document.getElementById("loginEmail").value=email;
+        document.getElementById("resendConfirm").style.display="";
+        authMsg("loginMsg","🎉 Conta criada, "+name.split(" ")[0]+"! Mandamos um e-mail de confirmação pra "+email+" — abre ele, toca no link pra ativar a conta e depois entra aqui com sua senha. (Não achou? Olha a caixa de spam.)","ok");
+        document.getElementById("cadastro").scrollIntoView({behavior:"smooth"});
+      }
     });
   });
+
+  /* entrar */
+  document.getElementById("loginForm").addEventListener("submit",function(e){
+    e.preventDefault();
+    var email=document.getElementById("loginEmail").value.trim();
+    var pass=document.getElementById("loginPass").value;
+    var ok=true;
+    ok=setInvalid("fieldLoginEmail",!emailOk(email))&&ok;
+    ok=setInvalid("fieldLoginPass",!pass)&&ok;
+    if(!ok){ authMsg("loginMsg","Confere os campos marcados pra entrar. 🔑","err"); return; }
+    var btn=document.getElementById("loginBtn");
+    setBusy(btn,true,"Entrando…");
+    authMsg("loginMsg","");
+    sbFetch("/auth/v1/token?grant_type=password",
+      {method:"POST",body:{email:email,password:pass}}).then(function(res){
+      setBusy(btn,false,"Entrar →");
+      if(!res.ok){
+        authMsg("loginMsg",authErrorText(res),"err");
+        var d=res.data||{};
+        if(String(d.msg||d.message||"").toLowerCase().indexOf("email not confirmed")>-1){
+          pendingConfirmEmail=email;
+          document.getElementById("resendConfirm").style.display="";
+        }
+        return;
+      }
+      document.getElementById("loginPass").value="";
+      setSession(res.data);
+      var meta=(res.data.user&&res.data.user.user_metadata)||{};
+      showToast("👋 Bem-vindo(a) de volta"+(meta.nome?", "+meta.nome.split(" ")[0]:"")+"!");
+      memberCard.scrollIntoView({behavior:"smooth",block:"nearest"});
+    });
+  });
+  document.getElementById("resendConfirm").addEventListener("click",function(){
+    var email=pendingConfirmEmail||document.getElementById("loginEmail").value.trim();
+    if(!emailOk(email)){ authMsg("loginMsg","Escreve seu e-mail aqui em cima pra eu reenviar a confirmação.","err"); return; }
+    sbFetch("/auth/v1/resend",{method:"POST",
+      body:{type:"signup",email:email}}).then(function(res){
+      authMsg("loginMsg",res.ok
+        ? "📩 E-mail de confirmação reenviado pra "+email+". Abre ele e toca no link pra ativar a conta."
+        : authErrorText(res),res.ok?"ok":"err");
+    });
+  });
+
+  /* esqueci minha senha */
+  document.getElementById("forgotForm").addEventListener("submit",function(e){
+    e.preventDefault();
+    var email=document.getElementById("forgotEmail").value.trim();
+    if(!setInvalid("fieldForgotEmail",!emailOk(email))){
+      authMsg("forgotMsg","Confere o e-mail aí pra gente mandar o link. 📩","err"); return;
+    }
+    var btn=document.getElementById("forgotBtn");
+    setBusy(btn,true,"Enviando…");
+    authMsg("forgotMsg","");
+    sbFetch("/auth/v1/recover",
+      {method:"POST",body:{email:email}}).then(function(res){
+      setBusy(btn,false,"📩 Enviar link de recuperação");
+      if(res.ok){
+        authMsg("forgotMsg","📩 Pronto! Se existir uma conta com "+email+", mandamos um link pra criar uma senha nova. Abre seu e-mail e toca no link. (Não achou? Olha a caixa de spam.)","ok");
+      } else {
+        authMsg("forgotMsg",authErrorText(res),"err");
+      }
+    });
+  });
+
+  /* senha nova (volta pelo link do e-mail) */
+  document.getElementById("newPassForm").addEventListener("submit",function(e){
+    e.preventDefault();
+    var pass=document.getElementById("newPass").value;
+    var pass2=document.getElementById("newPass2").value;
+    var ok=true;
+    ok=setInvalid("fieldNewPass",pass.length<6)&&ok;
+    ok=setInvalid("fieldNewPass2",pass!==pass2)&&ok;
+    if(!ok){ authMsg("newPassMsg","Confere os campos marcados pra salvar a senha nova. 🔑","err"); return; }
+    if(!recovery||!recovery.access_token){
+      authMsg("newPassMsg","Esse link de recuperação expirou. Volta em “Esqueci minha senha” e pede um link novo.","err");
+      return;
+    }
+    var btn=document.getElementById("newPassBtn");
+    setBusy(btn,true,"Salvando…");
+    authMsg("newPassMsg","");
+    sbFetch("/auth/v1/user",{method:"PUT",token:recovery.access_token,
+      body:{password:pass}}).then(function(res){
+      setBusy(btn,false,"Salvar senha nova →");
+      if(!res.ok){ authMsg("newPassMsg",authErrorText(res),"err"); return; }
+      document.getElementById("newPass").value="";
+      document.getElementById("newPass2").value="";
+      var tokens=recovery; recovery=null;
+      setSession({access_token:tokens.access_token,refresh_token:tokens.refresh_token,
+        expires_in:tokens.expires_in,user:res.data});
+      showToast("🔑 Senha nova salva! Você já entrou na sua conta.");
+      memberCard.scrollIntoView({behavior:"smooth",block:"nearest"});
+    });
+  });
+
+  /* sair */
+  document.getElementById("logoutBtn").addEventListener("click",function(){
+    var token=session&&session.access_token;
+    session=null; memberData=null; clearTimeout(refreshTimer);
+    renderAuth(); showAuthTab("login");
+    authMsg("loginMsg","Você saiu da conta. Até já! 👋","info");
+    if(token) sbFetch("/auth/v1/logout",{method:"POST",token:token});
+  });
+
+  /* carteirinha: baixar / copiar */
   function memberSummary(){
     if(!memberData) return "";
-    return "MU NA VEIA — munaveia.com.br\nCarteirinha de membro (pré-cadastro de teste)\n\n"+
+    return "MU NA VEIA — munaveia.com.br\nCarteirinha de membro\n\n"+
       "Nome: "+memberData.name+"\nCódigo: "+memberData.code+"\nE-mail: "+memberData.email+
       "\nAnime favorito: "+memberData.fav+"\nVeio pelo: "+memberData.interest+
-      "\n\nObs.: pré-cadastro feito na página de teste; ainda não é uma conta com login.";
+      "\nStatus: conta ativa no Mu na Veia";
   }
   document.getElementById("downloadCard").addEventListener("click",function(){
     if(!memberData) return;
     var blob=new Blob([memberSummary()],{type:"text/plain;charset=utf-8"});
     var a=document.createElement("a");
     a.href=URL.createObjectURL(blob);
-    a.download="mu-na-veia-cadastro-"+memberData.code+".txt";
+    a.download="mu-na-veia-conta-"+memberData.code+".txt";
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function(){URL.revokeObjectURL(a.href);},1000);
     showToast("⬇️ Ficha baixada!");
@@ -2212,37 +2662,80 @@ html[data-view="contato"] #contato{padding-top:30px}
       ta.remove();
     }
   });
-  document.getElementById("editCard").addEventListener("click",function(){
-    memberCard.classList.remove("show");
-    document.getElementById("signupName").focus();
-    signupForm.scrollIntoView({behavior:"smooth",block:"nearest"});
-  });
 
-  /* ---------- class poll (session only) ---------- */
-  var votes={"Dark Knight":0,"Dark Wizard":0,"Fairy Elf":0,"Magic Gladiator":0,"Dark Lord":0};
-  var myVote=null;
+  /* volta pelos links do e-mail: confirmar conta ou recuperar senha.
+     O Supabase devolve os dados no endereço (#access_token=...&type=...). */
+  (function handleAuthHash(){
+    var hash=location.hash.slice(1);
+    if(hash.indexOf("access_token=")===-1&&hash.indexOf("error=")===-1) return;
+    var params=new URLSearchParams(hash);
+    var type=params.get("type");
+    if(params.get("error")){
+      showAuthTab("login");
+      authMsg("loginMsg","Esse link do e-mail expirou ou já foi usado. Entra com sua senha — ou pede um link novo em “Esqueci minha senha”.","err");
+      location.hash="cadastro";
+      return;
+    }
+    var tokens={access_token:params.get("access_token"),
+      refresh_token:params.get("refresh_token"),
+      expires_in:parseInt(params.get("expires_in"),10)||3600};
+    if(type==="recovery"){
+      recovery=tokens;
+      showAuthTab("newPass");
+      authMsg("newPassMsg","Link confirmado! Agora escolhe sua senha nova aqui embaixo. 🔑","info");
+      location.hash="cadastro";
+      return;
+    }
+    /* confirmação de e-mail / convite: já entra na conta */
+    sbFetch("/auth/v1/user",{token:tokens.access_token}).then(function(res){
+      if(res.ok&&res.data&&res.data.id){
+        setSession({access_token:tokens.access_token,refresh_token:tokens.refresh_token,
+          expires_in:tokens.expires_in,user:res.data});
+        var meta=res.data.user_metadata||{};
+        saveProfile(meta.nome||"",meta.anime_favorito||"");
+        showToast("✅ E-mail confirmado! Bem-vindo(a) ao Mu na Veia"+(meta.nome?", "+meta.nome.split(" ")[0]:"")+"!");
+      } else {
+        showAuthTab("login");
+        authMsg("loginMsg","E-mail confirmado! Agora entra com sua senha. 🔑","ok");
+      }
+      location.hash="cadastro";
+    });
+  })();
+  renderAuth();
+
+  /* ---------- enquete de classes do Mu (salva no banco) ---------- */
+  var myClassVote=null;
   function renderPoll(){
-    var total=Object.keys(votes).reduce(function(a,k){return a+votes[k];},0);
-    document.querySelectorAll("#classPoll .class-card").forEach(function(card){
+    var cards=document.querySelectorAll("#classPoll .class-card");
+    var total=0;
+    cards.forEach(function(card){
+      total+=dbTotals["Classe Mu: "+card.getAttribute("data-class")]||0;
+    });
+    cards.forEach(function(card){
       var name=card.getAttribute("data-class");
-      var pct=total?Math.round(votes[name]/total*100):0;
+      var count=dbTotals["Classe Mu: "+name]||0;
+      var pct=total?Math.round(count/total*100):0;
       card.querySelector(".poll-fill").style.width=pct+"%";
-      card.querySelector(".poll-pct").textContent= myVote===name
-        ? "✓ Seu voto · "+pct+"%"
-        : (myVote? pct+"%" : "Toque pra votar");
-      card.classList.toggle("voted",myVote===name);
+      card.querySelector(".poll-pct").textContent= myClassVote===name
+        ? "✓ Seu voto · "+pct+"% ("+count+(count===1?" voto":" votos")+")"
+        : (total? pct+"% · "+count+(count===1?" voto":" votos") : "Toque pra votar");
+      card.classList.toggle("voted",myClassVote===name);
     });
   }
   document.querySelectorAll("#classPoll .class-card").forEach(function(card){
     card.addEventListener("click",function(){
       var name=card.getAttribute("data-class");
-      if(myVote===name) return;
-      if(myVote) votes[myVote]--;
-      votes[name]++; myVote=name;
-      renderPoll();
-      showToast("⚔️ Voto registrado: "+name+"! Nos vemos no servidor.");
+      if(myClassVote===name) return;
+      var old=myClassVote;
+      myClassVote=name; renderPoll();
+      if(old) changeDbVote("Classe Mu: "+old,-1);
+      changeDbVote("Classe Mu: "+name,1).then(function(ok){
+        if(ok) showToast("⚔️ Voto salvo no banco: "+name+"! Nos vemos no servidor.");
+        else { myClassVote=old; renderPoll(); }
+      });
     });
   });
+  renderPoll();
   /* ---------- ficha do anime: especificações + trailer ----------
      Dados buscados na hora em fontes públicas (AniList, com reserva
      MyAnimeList via Jikan). Nada é inventado: campo que a fonte não
