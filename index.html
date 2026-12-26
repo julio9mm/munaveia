@@ -1670,7 +1670,7 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
           <p class="adm-msg" id="admAccountsMsg">Carregando…</p>
         </div>
       </div>
-      <p class="adm-note">O contador marca <b>1 visita por abertura do site</b> — recarregar a página na mesma aba não conta de novo, e as suas próprias visitas também entram na conta. Ele só guarda a página aberta e o horário, sem identificar quem visitou.</p>
+      <p class="adm-note">O contador marca <b>1 visita por aparelho por dia</b> — fechar e reabrir no mesmo dia não conta de novo; no dia seguinte, conta. As suas próprias visitas também entram, uma por dia. Ele só guarda a página aberta e o horário, sem IP e sem identificar quem visitou.</p>
     </div>
   </div>
 </section>
@@ -1762,7 +1762,7 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
 
       <h3>1. Dados que você informa no site</h3>
       <p>Ao <b>criar uma conta</b>, guardamos seu <b>nome, e-mail, anime favorito e interesse</b> no banco de dados do site (Supabase), pra você entrar com seu login e ter seu perfil. Sua <b>senha é protegida pelo sistema de login</b> e não fica visível pra ninguém — nem pro dono do site. Usamos seu e-mail pra confirmar a conta, recuperar a senha quando você pedir e, no futuro, avisar de novidades do site e do servidor de Mu.</p>
-      <p>Os <b>votos</b> da votação dos visitantes e da enquete de classes também ficam salvos no banco, como <b>totais por anime/classe</b> — o ranking mostra só a soma, sem dizer quem votou em quê. A sua <b>lista de animes</b> (com o status <b>assistindo / já assisti</b> de cada um) fica salva na sua conta. Pra você não precisar entrar toda hora, o navegador guarda a <b>sessão da sua conta neste aparelho</b> até você tocar em <b>Sair</b> — a senha não fica guardada. Já o resultado do <b>quiz</b> fica só na visita atual. Também contamos as <b>visitas ao site de forma anônima</b> — só a página aberta e o horário, sem identificar quem visitou — pra saber quantas pessoas passam por aqui; esse contador só o dono do site vê.</p>
+      <p>Os <b>votos</b> da votação dos visitantes e da enquete de classes também ficam salvos no banco, como <b>totais por anime/classe</b> — o ranking mostra só a soma, sem dizer quem votou em quê. A sua <b>lista de animes</b> (com o status <b>assistindo / já assisti</b> de cada um) fica salva na sua conta. Pra você não precisar entrar toda hora, o navegador guarda a <b>sessão da sua conta neste aparelho</b> até você tocar em <b>Sair</b> — a senha não fica guardada. Já o resultado do <b>quiz</b> fica só na visita atual. Também contamos as <b>visitas ao site de forma anônima</b> — 1 por aparelho por dia, só a página aberta e o horário, sem IP e sem identificar quem visitou (o navegador guarda apenas a data da última visita contada neste aparelho) — pra saber quantas pessoas passam por aqui; esse contador só o dono do site vê.</p>
 
       <h3>2. Publicidade e cookies de anúncios</h3>
       <p>O Mu na Veia pode exibir anúncios do <b>Google AdSense</b> nos espaços marcados como <b>“Publicidade”</b>. Para isso:</p>
@@ -2506,20 +2506,31 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
       .catch(function(){ return {ok:false,status:0,data:{message:"network"}}; });
   }
   /* ---------- contador de visitas ----------
-     Cada abertura do site grava 1 linha na tabela "visitas" (página +
-     horário, sem identificar quem visitou). Recarregar na mesma aba não
-     conta de novo. Se a tabela ainda não existir, falha em silêncio e o
-     site segue normal — os números aparecem no painel ADM do dono. */
+     Conta 1 visita por aparelho por dia (data de Brasília): grava 1 linha
+     na tabela "visitas" (página + horário, sem IP e sem identificar quem
+     visitou) e guarda só a data no navegador; fechar e reabrir no mesmo
+     dia não conta de novo, no dia seguinte conta. Se falhar, tenta de
+     novo na próxima abertura e o site segue normal — os números aparecem
+     no painel ADM do dono. */
   (function registrarVisita(){
     if(navigator.webdriver) return; /* robô de teste não é visita */
-    var contar=true;
+    var hoje;
     try{
-      if(sessionStorage.getItem("mu-na-veia-visita")) contar=false;
-      else sessionStorage.setItem("mu-na-veia-visita","1");
+      hoje=new Intl.DateTimeFormat("en-CA",{timeZone:"America/Sao_Paulo",
+        year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+    }catch(e){
+      var d=new Date();
+      hoje=d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2);
+    }
+    try{
+      if(localStorage.getItem("mu-na-veia-visita-dia")===hoje) return;
     }catch(e){}
-    if(!contar) return;
     sbFetch("/rest/v1/visitas",{method:"POST",prefer:"return=minimal",
-      body:{pagina:document.documentElement.getAttribute("data-view")||"inicio"}});
+      body:{pagina:document.documentElement.getAttribute("data-view")||"inicio"}})
+    .then(function(res){
+      if(!res.ok) return;
+      try{ localStorage.setItem("mu-na-veia-visita-dia",hoje); }catch(e){}
+    });
   })();
   var dbTotals={};
   function loadDbVotes(){
