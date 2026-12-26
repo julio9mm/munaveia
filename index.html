@@ -563,7 +563,16 @@ html[data-view="cadastro"] #cadastro{margin-top:0;padding-top:30px}
   .member-links a{padding:2px 0}
   .member-logged-info{flex:1}
   .member-logged .member-links{flex:none;justify-content:flex-start;margin-left:0;font-size:11px}
-  nav.main{justify-content:flex-start}
+  /* menu no celular: grade de 2 colunas, botões iguais e alinhados */
+  nav.main{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:8px;padding:6px 0 10px}
+  nav.main a{display:flex;align-items:center;justify-content:center;text-align:center;
+    white-space:normal;line-height:1.25;min-height:46px;padding:10px 8px;
+    background:var(--panel);border:1px solid var(--line);border-radius:12px;font-size:14px}
+  nav.main a:hover{background:var(--panel2)}
+  nav.main a.on{background:var(--red);border-color:var(--red)}
+  nav.main a.cadastro-link{margin:0;border-radius:12px;padding:10px 8px;border-color:var(--red)}
+  nav.main a.mu-link{border-color:rgba(245,185,66,.55)}
+  nav.main a.mu-link.on{background:var(--red);border-color:var(--red)}
   .hero-in{padding:48px 0 40px}
   .cd-boxes{margin-left:0}
   .stat{min-width:calc(50% - 7px);flex:1}
