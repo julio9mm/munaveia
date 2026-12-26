@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
-<script>(function(){var v=location.hash.slice(1);document.documentElement.setAttribute("data-view",["catalogo","episodios","cadastro","privacidade","termos","contato"].indexOf(v)>-1?v:"inicio");})();</script>
+<script>(function(){var v=location.hash.slice(1);document.documentElement.setAttribute("data-view",["catalogo","episodios","quiz","cadastro","privacidade","termos","contato"].indexOf(v)>-1?v:"inicio");})();</script>
 <title>Mu na Veia — Animes &amp; Mu Online | munaveia.com.br</title>
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://munaveia.com.br/">
@@ -366,27 +366,27 @@ fieldset.field{border:0;padding:0;margin:0 0 18px}
 
 /* ---------- conta: entrar / criar conta / recuperar senha ---------- */
 /* caixinha de login no cabeçalho, no estilo do site (vermelho/dourado) */
-.member-box{flex:none;display:flex;align-items:center;gap:10px;min-width:0;max-width:100%;
+.member-box{flex:none;display:flex;align-items:center;gap:6px;min-width:0;max-width:100%;
   background:linear-gradient(180deg,#1a0d14,#10131f 70%);border:1px solid rgba(245,185,66,.7);
-  border-radius:12px;padding:7px 11px;box-shadow:0 0 0 1px rgba(255,30,45,.3),0 6px 18px rgba(0,0,0,.4)}
+  border-radius:10px;padding:5px 8px;box-shadow:0 0 0 1px rgba(255,30,45,.3),0 6px 18px rgba(0,0,0,.4)}
 .member-box[hidden]{display:none}
 .member-box.invalid{border-color:var(--red);box-shadow:0 0 0 1px var(--red)}
-.member-box-title{font-family:Montserrat,sans-serif;font-weight:900;font-size:11px;letter-spacing:.7px;
-  text-transform:uppercase;color:var(--gold);line-height:1.3;white-space:nowrap;display:flex;flex-direction:column}
-.member-fields{display:flex;gap:6px;min-width:0}
-.member-fields input{width:132px;min-width:0;height:34px;background:#f5f5fa;color:#111423;border:0;border-radius:7px;
-  padding:5px 10px;font:inherit;font-size:13.5px}
+.member-box-title{font-family:Montserrat,sans-serif;font-weight:900;font-size:9.5px;letter-spacing:.5px;
+  text-transform:uppercase;color:var(--gold);line-height:1.25;white-space:nowrap;display:flex;flex-direction:column}
+.member-fields{display:flex;gap:5px;min-width:0}
+.member-fields input{width:96px;min-width:0;height:28px;background:#f5f5fa;color:#111423;border:0;border-radius:6px;
+  padding:4px 8px;font:inherit;font-size:12.5px}
 .member-fields input:focus{outline:2px solid var(--red);outline-offset:1px}
-.member-ok{background:var(--red);color:#fff;border:0;border-radius:8px;font-weight:900;
-  padding:0 16px;height:34px;min-height:34px}
+.member-ok{background:var(--red);color:#fff;border:0;border-radius:7px;font-weight:900;font-size:13px;
+  padding:0 11px;height:28px;min-height:28px}
 .member-ok:hover{background:var(--red-d)}
 .member-ok:disabled{opacity:.6;cursor:wait}
-.member-links{display:flex;flex-direction:column;justify-content:center;gap:1px;font-size:11.5px;line-height:1.35}
+.member-links{display:flex;flex-direction:column;justify-content:center;gap:0;font-size:10.5px;line-height:1.3}
 .member-links a{color:var(--cyan);text-decoration:none;font-weight:600;white-space:nowrap}
 .member-links a:hover{text-decoration:underline}
-.member-logged-info{display:flex;flex-direction:column;justify-content:center;gap:1px;min-width:0}
-.member-logged-info b{font-size:15px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:190px}
-.member-links-row{flex-direction:row;gap:14px}
+.member-logged-info{display:flex;flex-direction:column;justify-content:center;gap:0;min-width:0}
+.member-logged-info b{font-size:13.5px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px}
+.member-links-row{flex-direction:row;gap:10px}
 .member-links-row button{background:none;border:0;color:#ffb3ba;font:inherit;font-weight:700;
   padding:0;min-height:0;cursor:pointer}
 .member-links-row button:hover{text-decoration:underline}
@@ -496,7 +496,7 @@ section[id],div[id]{scroll-margin-top:72px}
 
 /* ---------- abas: página principal × catálogo × privacidade/termos/contato ---------- */
 /* na página principal não aparece o texto comprido: só os botões do rodapé */
-html[data-view="inicio"] #catalogo,html[data-view="inicio"] #episodios,html[data-view="inicio"] #cadastro,
+html[data-view="inicio"] #catalogo,html[data-view="inicio"] #episodios,html[data-view="inicio"] #quiz,html[data-view="inicio"] #cadastro,
 html[data-view="inicio"] #privacidade,
 html[data-view="inicio"] #termos,html[data-view="inicio"] #contato{display:none}
 html[data-view="catalogo"] .hero,html[data-view="catalogo"] .countdown,
@@ -509,6 +509,12 @@ html[data-view="episodios"] .catalog-teaser,html[data-view="episodios"] .ad-wrap
 html[data-view="episodios"] .signup,html[data-view="episodios"] .mu-section,
 html[data-view="episodios"] section:not(#episodios){display:none}
 html[data-view="episodios"] #episodios{padding-top:30px}
+/* quiz: aba própria, sozinho na tela (fora da página principal) */
+html[data-view="quiz"] .hero,html[data-view="quiz"] .countdown,
+html[data-view="quiz"] .catalog-teaser,html[data-view="quiz"] .ad-wrap,
+html[data-view="quiz"] .signup,html[data-view="quiz"] .mu-section,
+html[data-view="quiz"] section:not(#quiz){display:none}
+html[data-view="quiz"] #quiz{padding-top:30px}
 /* privacidade, termos e contato: cada um na sua aba, sozinho na tela */
 html[data-view="privacidade"] section:not(#privacidade),
 html[data-view="termos"] section:not(#termos),
@@ -545,15 +551,18 @@ html[data-view="cadastro"] #cadastro{margin-top:0;padding-top:30px}
   .mu-hero,.about{grid-template-columns:1fr}
   .search{flex:1;min-width:0}
   .search input{flex:1;width:auto;min-width:0}
-  .member-box{flex:1 1 100%;flex-wrap:wrap;min-width:0;max-width:100%}
-  .member-box-title{flex:1 1 100%;flex-direction:row;gap:5px}
+  .member-box{flex:1 1 100%;flex-wrap:wrap;min-width:0;max-width:100%;gap:5px 8px;padding:6px 8px}
+  .member-box-title{flex:none;flex-direction:row;gap:4px}
+  #headerLoginForm .member-box-title{order:1}
+  #headerLoginForm .member-links{order:2;flex:none;margin-left:auto;flex-direction:row;gap:10px;font-size:11px}
+  #headerLoginForm .member-fields{order:3;flex:1 1 70%}
+  #headerLoginForm .member-ok{order:4}
   .member-fields{flex:1;min-width:0}
-  .member-fields input{flex:1;width:auto;min-width:0;height:38px;font-size:14px}
-  .member-ok{height:38px;min-height:38px}
-  .member-links{flex:1 1 100%;flex-direction:row;justify-content:space-between;font-size:12.5px}
-  .member-links a{padding:4px 0}
+  .member-fields input{flex:1;width:auto;min-width:0;height:34px;font-size:14px}
+  .member-ok{height:34px;min-height:34px;padding:0 13px}
+  .member-links a{padding:2px 0}
   .member-logged-info{flex:1}
-  .member-logged .member-links{flex:none;justify-content:flex-start}
+  .member-logged .member-links{flex:none;justify-content:flex-start;margin-left:0;font-size:11px}
   nav.main{justify-content:flex-start}
   .hero-in{padding:48px 0 40px}
   .cd-boxes{margin-left:0}
@@ -1288,9 +1297,10 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
 </section>
 
 
-<!-- ================= QUIZ ================= -->
+<!-- ================= QUIZ (aba própria) ================= -->
 <section id="quiz">
   <div class="wrap">
+    <a class="back-home" href="#inicio">← Voltar pra página principal</a>
     <div class="sec-head"><h2>🧠 Quiz <span class="accent">de anime (e de Mu)</span></h2></div>
     <p class="sec-sub">Seis perguntas rápidas sobre o que você viu aqui no site: ranking, lançamentos, curiosidades e Mu Online. No final, você descobre seu nível de otaku. 🎌</p>
     <div class="quiz-card" id="quizCard">
@@ -4381,7 +4391,7 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
   });
 
   /* ---------- abas: página principal × catálogo × episódios × cadastro × privacidade/termos/contato ---------- */
-  var ABA_PROPRIA = {catalogo:1, episodios:1, cadastro:1, privacidade:1, termos:1, contato:1};
+  var ABA_PROPRIA = {catalogo:1, episodios:1, quiz:1, cadastro:1, privacidade:1, termos:1, contato:1};
   function currentView(){
     var v=document.documentElement.getAttribute("data-view");
     return ABA_PROPRIA[v] ? v : "inicio";
