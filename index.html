@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
-<script>(function(){var v=location.hash.slice(1);document.documentElement.setAttribute("data-view",["catalogo","episodios","privacidade","termos","contato"].indexOf(v)>-1?v:"inicio");})();</script>
+<script>(function(){var v=location.hash.slice(1);document.documentElement.setAttribute("data-view",["catalogo","episodios","cadastro","privacidade","termos","contato"].indexOf(v)>-1?v:"inicio");})();</script>
 <title>Mu na Veia — Animes &amp; Mu Online | munaveia.com.br</title>
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://munaveia.com.br/">
@@ -33,15 +33,18 @@ h1,h2,h3,.display{font-family:Montserrat,Archivo,sans-serif}
 /* ---------- top bar ---------- */
 .topbar{position:sticky;top:0;z-index:50;background:rgba(7,8,13,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 .topbar .wrap{max-width:1380px}
-.topbar-in{display:flex;align-items:center;gap:12px;padding:6px 0;flex-wrap:nowrap}
+.topbar-in{display:flex;align-items:center;gap:6px 12px;padding:8px 0 4px;flex-wrap:wrap}
 .logo{text-decoration:none;line-height:1;flex:none}
 .logo .name{font-family:Montserrat,sans-serif;font-weight:900;font-size:20px;letter-spacing:.5px;white-space:nowrap}
 .logo .name b{color:var(--red)}
 .logo .domain{display:block;font-size:9px;color:var(--gold);letter-spacing:2.2px;font-weight:700;margin-top:2px}
-nav.main{display:flex;gap:0;flex-wrap:nowrap;flex:1;justify-content:center;min-width:0}
+nav.main{display:flex;gap:0;flex-wrap:wrap;order:3;width:100%;flex:none;justify-content:center;min-width:0}
 nav.main a{text-decoration:none;font-weight:600;font-size:13.5px;padding:7px 7px;border-radius:9px;color:var(--muted);white-space:nowrap}
 nav.main a:hover{color:#fff;background:var(--panel2)}
 nav.main a.on{color:#fff;background:var(--red)}
+nav.main a.cadastro-link{background:var(--red);color:#fff;border-radius:999px;padding:7px 15px;margin:0 5px;font-weight:800}
+nav.main a.cadastro-link:hover{background:var(--red-d)}
+nav.main a.cadastro-link.on{box-shadow:inset 0 0 0 2px var(--gold)}
 nav.main a.mu-link{color:var(--gold)}
 nav.main a.mu-link.on{color:#fff}
 .search{margin-left:auto;display:flex;gap:6px;align-items:center;flex:none}
@@ -362,10 +365,31 @@ fieldset.field{border:0;padding:0;margin:0 0 18px}
 }
 
 /* ---------- conta: entrar / criar conta / recuperar senha ---------- */
-.auth-btn{background:transparent;border:1px solid var(--gold);color:var(--gold);border-radius:999px;
-  padding:7px 14px;font-weight:800;font-size:13.5px;white-space:nowrap;min-height:36px;max-width:170px;
-  overflow:hidden;text-overflow:ellipsis}
-.auth-btn:hover{background:rgba(245,185,66,.14)}
+/* caixinha de login no cabeçalho, no estilo do site (vermelho/dourado) */
+.member-box{flex:none;display:flex;align-items:center;gap:10px;min-width:0;max-width:100%;
+  background:linear-gradient(180deg,#1a0d14,#10131f 70%);border:1px solid rgba(245,185,66,.7);
+  border-radius:12px;padding:7px 11px;box-shadow:0 0 0 1px rgba(255,30,45,.3),0 6px 18px rgba(0,0,0,.4)}
+.member-box[hidden]{display:none}
+.member-box.invalid{border-color:var(--red);box-shadow:0 0 0 1px var(--red)}
+.member-box-title{font-family:Montserrat,sans-serif;font-weight:900;font-size:11px;letter-spacing:.7px;
+  text-transform:uppercase;color:var(--gold);line-height:1.3;white-space:nowrap;display:flex;flex-direction:column}
+.member-fields{display:flex;gap:6px;min-width:0}
+.member-fields input{width:132px;min-width:0;height:34px;background:#f5f5fa;color:#111423;border:0;border-radius:7px;
+  padding:5px 10px;font:inherit;font-size:13.5px}
+.member-fields input:focus{outline:2px solid var(--red);outline-offset:1px}
+.member-ok{background:var(--red);color:#fff;border:0;border-radius:8px;font-weight:900;
+  padding:0 16px;height:34px;min-height:34px}
+.member-ok:hover{background:var(--red-d)}
+.member-ok:disabled{opacity:.6;cursor:wait}
+.member-links{display:flex;flex-direction:column;justify-content:center;gap:1px;font-size:11.5px;line-height:1.35}
+.member-links a{color:var(--cyan);text-decoration:none;font-weight:600;white-space:nowrap}
+.member-links a:hover{text-decoration:underline}
+.member-logged-info{display:flex;flex-direction:column;justify-content:center;gap:1px;min-width:0}
+.member-logged-info b{font-size:15px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:190px}
+.member-links-row{flex-direction:row;gap:14px}
+.member-links-row button{background:none;border:0;color:#ffb3ba;font:inherit;font-weight:700;
+  padding:0;min-height:0;cursor:pointer}
+.member-links-row button:hover{text-decoration:underline}
 .auth-tabs{display:flex;gap:8px;margin-bottom:20px}
 .auth-tabs button{flex:1;background:var(--bg2);border:1px solid var(--line);color:var(--muted);
   border-radius:12px;font-weight:800;padding:12px;min-height:48px}
@@ -472,7 +496,7 @@ section[id],div[id]{scroll-margin-top:72px}
 
 /* ---------- abas: página principal × catálogo × privacidade/termos/contato ---------- */
 /* na página principal não aparece o texto comprido: só os botões do rodapé */
-html[data-view="inicio"] #catalogo,html[data-view="inicio"] #episodios,
+html[data-view="inicio"] #catalogo,html[data-view="inicio"] #episodios,html[data-view="inicio"] #cadastro,
 html[data-view="inicio"] #privacidade,
 html[data-view="inicio"] #termos,html[data-view="inicio"] #contato{display:none}
 html[data-view="catalogo"] .hero,html[data-view="catalogo"] .countdown,
@@ -497,6 +521,11 @@ html[data-view="privacidade"] .mu-section,html[data-view="termos"] .mu-section,h
 html[data-view="privacidade"] .signup,html[data-view="termos"] .signup,html[data-view="contato"] .signup{display:none}
 html[data-view="privacidade"] #privacidade,html[data-view="termos"] #termos,
 html[data-view="contato"] #contato{padding-top:30px}
+/* cadastro: aba própria, sozinho na tela (fora da página principal) */
+html[data-view="cadastro"] .hero,html[data-view="cadastro"] .countdown,
+html[data-view="cadastro"] .catalog-teaser,html[data-view="cadastro"] .ad-wrap,
+html[data-view="cadastro"] .mu-section,html[data-view="cadastro"] section{display:none}
+html[data-view="cadastro"] #cadastro{margin-top:0;padding-top:30px}
 .back-home{display:inline-flex;align-items:center;gap:8px;text-decoration:none;font-weight:700;
   color:var(--muted);background:var(--panel);border:1px solid var(--line);border-radius:999px;
   padding:8px 16px;margin-bottom:20px;font-size:14.5px}
@@ -510,16 +539,21 @@ html[data-view="contato"] #contato{padding-top:30px}
 .teaser-in p{color:var(--muted);margin:8px 0 0;max-width:620px}
 .teaser-in .btn{margin-left:auto;flex:none}
 @media (max-width:640px){.teaser-in .btn{margin-left:0;width:100%;justify-content:center}}
-@media (max-width:1520px){
-  .topbar-in{flex-wrap:wrap;row-gap:2px}
-  nav.main{order:3;width:100%;flex:none;justify-content:center;flex-wrap:wrap}
-}
 @media (max-width:820px){
   .topbar{position:relative}
   section[id],div[id]{scroll-margin-top:12px}
   .mu-hero,.about{grid-template-columns:1fr}
   .search{flex:1;min-width:0}
   .search input{flex:1;width:auto;min-width:0}
+  .member-box{flex:1 1 100%;flex-wrap:wrap;min-width:0;max-width:100%}
+  .member-box-title{flex:1 1 100%;flex-direction:row;gap:5px}
+  .member-fields{flex:1;min-width:0}
+  .member-fields input{flex:1;width:auto;min-width:0;height:38px;font-size:14px}
+  .member-ok{height:38px;min-height:38px}
+  .member-links{flex:1 1 100%;flex-direction:row;justify-content:space-between;font-size:12.5px}
+  .member-links a{padding:4px 0}
+  .member-logged-info{flex:1}
+  .member-logged .member-links{flex:none;justify-content:flex-start}
   nav.main{justify-content:flex-start}
   .hero-in{padding:48px 0 40px}
   .cd-boxes{margin-left:0}
@@ -642,14 +676,35 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
       <a href="#noticias">Notícias</a>
       <a href="#curiosidades">Curiosidades</a>
       <a href="#quiz">Quiz</a>
-      <a href="#cadastro" data-auth-open="login">Entrar</a>
+      <a class="cadastro-link" id="navCadastro" href="#cadastro" data-auth-open="signup">✍️ Cadastro</a>
       <a class="mu-link" href="#mu-online">⚔️ Mu Online</a>
       <a href="#sobre">Sobre</a>
     </nav>
     <div class="search">
       <input id="searchInput" type="search" placeholder="Buscar anime…" aria-label="Buscar anime pelo nome entre os 1000 do catálogo">
       <button class="list-btn" id="openList" type="button">Minha lista<span class="count" id="listCount">0</span></button>
-      <button class="auth-btn" id="authBtn" type="button">Entrar</button>
+    </div>
+    <form class="member-box" id="headerLoginForm" aria-label="Área do Membro — entrar na sua conta">
+      <span class="member-box-title"><span>👤 Área do</span><span>Membro</span></span>
+      <span class="member-fields">
+        <input id="headerEmail" type="email" autocomplete="email" placeholder="E-mail" aria-label="E-mail da sua conta">
+        <input id="headerPass" type="password" autocomplete="current-password" placeholder="Senha" aria-label="Senha da sua conta">
+      </span>
+      <button class="member-ok" id="headerLoginBtn" type="submit">OK</button>
+      <span class="member-links">
+        <a href="#cadastro" data-auth-open="forgot">Esqueceu sua senha?</a>
+        <a href="#cadastro" data-auth-open="signup">Cadastre-se</a>
+      </span>
+    </form>
+    <div class="member-box member-logged" id="headerLogged" hidden>
+      <span class="member-box-title"><span>👤 Área do</span><span>Membro</span></span>
+      <span class="member-logged-info">
+        <b id="headerLoggedName">👤 Membro</b>
+        <span class="member-links member-links-row">
+          <a href="#cadastro">Minha conta</a>
+          <button type="button" id="headerLogout">Sair</button>
+        </span>
+      </span>
     </div>
   </div>
 </header>
@@ -1065,7 +1120,7 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
         <div id="visitorRanking"></div>
         <div class="vote-actions">
           <button class="small-btn" id="clearVotes" type="button">Limpar meus votos</button>
-          <a class="small-btn" href="#cadastro" style="text-decoration:none">✍️ Entrar pra comunidade</a>
+          <a class="small-btn" href="#cadastro" data-auth-open="login" style="text-decoration:none">✍️ Entrar pra comunidade</a>
         </div>
         <p class="scope-note">Seu voto é salvo no banco de dados do site e soma com o de todos os visitantes — o ranking acima é o total de verdade, atualizado na hora.</p>
       </aside>
@@ -1277,6 +1332,7 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
 
 <!-- ================= CONTA: ENTRAR / CRIAR CONTA / RECUPERAR SENHA ================= -->
 <div class="signup" id="cadastro">
+  <div class="wrap"><a class="back-home" href="#inicio">← Voltar pra página principal</a></div>
   <div class="wrap signup-grid">
     <div class="signup-copy">
       <span class="status-pill" style="background:rgba(63,224,255,.1);border-color:rgba(63,224,255,.55);color:var(--cyan)"><span class="dot" style="background:var(--cyan)"></span> Cadastro aberto — conta de verdade</span>
@@ -1300,7 +1356,7 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
         <!-- ENTRAR -->
         <div class="auth-panel on" id="panelLogin">
           <h3>Entrar na sua conta</h3>
-          <p class="hint">Usa o e-mail e a senha que você cadastrou.</p>
+          <p class="hint">Usa o e-mail e a senha que você cadastrou. Você fica conectado neste aparelho até tocar em <b>Sair</b> — atualizar a página não desloga.</p>
           <div class="auth-msg" id="loginMsg" role="status"></div>
           <form id="loginForm" novalidate>
             <div class="field" id="fieldLoginEmail">
@@ -1533,12 +1589,12 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
     <a class="back-home" href="#inicio">← Voltar pra página principal</a>
     <div class="sec-head"><h2>Política de <span class="accent">Privacidade</span></h2></div>
     <div class="legal">
-      <p class="updated">Última atualização: 25 de dezembro de 2026 · munaveia.com.br</p>
+      <p class="updated">Última atualização: 26 de dezembro de 2026 · munaveia.com.br</p>
       <p>Esta política explica, em linguagem simples, quais dados o <b>Mu na Veia</b> trata quando você visita o site, pesquisa no catálogo de animes, vota, joga o quiz ou cria uma conta — e como a publicidade exibida aqui funciona.</p>
 
       <h3>1. Dados que você informa no site</h3>
       <p>Ao <b>criar uma conta</b>, guardamos seu <b>nome, e-mail, anime favorito e interesse</b> no banco de dados do site (Supabase), pra você entrar com seu login e ter seu perfil. Sua <b>senha é protegida pelo sistema de login</b> e não fica visível pra ninguém — nem pro dono do site. Usamos seu e-mail pra confirmar a conta, recuperar a senha quando você pedir e, no futuro, avisar de novidades do site e do servidor de Mu.</p>
-      <p>Os <b>votos</b> da votação dos visitantes e da enquete de classes também ficam salvos no banco, como <b>totais por anime/classe</b> — o ranking mostra só a soma, sem dizer quem votou em quê. Já a sua <b>lista de animes</b> e o resultado do <b>quiz</b> ficam só na visita atual e somem ao fechar ou recarregar a página.</p>
+      <p>Os <b>votos</b> da votação dos visitantes e da enquete de classes também ficam salvos no banco, como <b>totais por anime/classe</b> — o ranking mostra só a soma, sem dizer quem votou em quê. A sua <b>lista de animes</b> fica salva na sua conta. Pra você não precisar entrar toda hora, o navegador guarda a <b>sessão da sua conta neste aparelho</b> até você tocar em <b>Sair</b> — a senha não fica guardada. Já o resultado do <b>quiz</b> fica só na visita atual.</p>
 
       <h3>2. Publicidade e cookies de anúncios</h3>
       <p>O Mu na Veia pode exibir anúncios do <b>Google AdSense</b> nos espaços marcados como <b>“Publicidade”</b>. Para isso:</p>
@@ -1578,7 +1634,7 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
     <a class="back-home" href="#inicio">← Voltar pra página principal</a>
     <div class="sec-head"><h2>Termos de <span class="accent">Uso</span></h2></div>
     <div class="legal">
-      <p class="updated">Última atualização: 25 de dezembro de 2026 · munaveia.com.br</p>
+      <p class="updated">Última atualização: 26 de dezembro de 2026 · munaveia.com.br</p>
       <p>Ao acessar o <b>Mu na Veia</b>, você concorda com estes termos. Se não concordar com algum ponto, o ideal é não usar o site.</p>
 
       <h3>1. O que é o Mu na Veia</h3>
@@ -3197,7 +3253,11 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
   var session=null, memberData=null, pendingConfirmEmail="", recovery=null, refreshTimer=null;
   var authForms=document.getElementById("authForms");
   var memberCard=document.getElementById("memberCard");
-  var authBtn=document.getElementById("authBtn");
+  var headerLoginForm=document.getElementById("headerLoginForm");
+  var headerLogged=document.getElementById("headerLogged");
+  var headerLoggedName=document.getElementById("headerLoggedName");
+  var navCadastro=document.getElementById("navCadastro");
+  var authHashPending=false;
   function setInvalid(id,bad){ document.getElementById(id).classList.toggle("invalid",bad); return !bad; }
   function emailOk(email){ return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email); }
   function authMsg(id,text,type){
@@ -3223,9 +3283,23 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
       if(!session) showAuthTab(link.getAttribute("data-auth-open"));
     });
   });
-  authBtn.addEventListener("click",function(){
-    if(!session) showAuthTab("login");
-    document.getElementById("cadastro").scrollIntoView({behavior:"smooth"});
+  headerLoginForm.addEventListener("submit",function(e){
+    e.preventDefault();
+    var email=document.getElementById("headerEmail").value.trim();
+    var pass=document.getElementById("headerPass").value;
+    if(!emailOk(email)||!pass){
+      headerLoginForm.classList.add("invalid");
+      showToast("🔑 Escreve seu e-mail e sua senha na Área do Membro pra entrar.");
+      document.getElementById(emailOk(email)?"headerPass":"headerEmail").focus();
+      return;
+    }
+    headerLoginForm.classList.remove("invalid");
+    attemptLogin(email,pass,true);
+  });
+  ["headerEmail","headerPass"].forEach(function(id){
+    document.getElementById(id).addEventListener("input",function(){
+      headerLoginForm.classList.remove("invalid");
+    });
   });
   document.querySelectorAll("[data-pass-toggle]").forEach(function(btn){
     btn.addEventListener("click",function(){
@@ -3267,7 +3341,10 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
     if(logged){
       var meta=session.user.user_metadata||{};
       var name=(memberData&&memberData.name)||meta.nome||session.user.email.split("@")[0];
-      authBtn.textContent="👤 "+name.split(" ")[0];
+      headerLoginForm.hidden=true;
+      headerLogged.hidden=false;
+      headerLoggedName.textContent="👤 "+name.split(" ")[0];
+      if(navCadastro) navCadastro.textContent="👤 Minha conta";
       document.getElementById("memberAvatar").textContent=name.charAt(0).toUpperCase();
       document.getElementById("memberName").textContent=name;
       document.getElementById("memberCode").textContent=
@@ -3282,7 +3359,9 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
         interest:meta.interesse||"Animes 🎌",
         code:"MNV-"+session.user.id.replace(/-/g,"").slice(0,6).toUpperCase()};
     } else {
-      authBtn.textContent="Entrar";
+      headerLoginForm.hidden=false;
+      headerLogged.hidden=true;
+      if(navCadastro) navCadastro.textContent="✍️ Cadastro";
     }
   }
   function saveProfile(nome,fav){
@@ -3328,6 +3407,7 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
           var meta=session.user.user_metadata||{};
           meta.minha_lista=snapshot;
           session.user.user_metadata=meta;
+          persistSession();
         }
         updateWlHint("saved");
         return true;
@@ -3371,14 +3451,14 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
       updateWlHint();
     }
   };
-  function loadWatchlistFromAccount(){
+  function loadWatchlistFromAccount(force){
     if(!session||!session.user) return;
-    if(watchlistOwner===session.user.id) return; /* só renovou a sessão */
+    if(!force&&watchlistOwner===session.user.id) return; /* só renovou a sessão */
     var meta=session.user.user_metadata||{};
     var saved=Array.isArray(meta.minha_lista)
       ? meta.minha_lista.filter(function(t){ return typeof t==="string"&&t; }) : [];
     /* o que foi marcado antes de entrar entra junto, sem duplicar */
-    var pending=watchlistOwner===null?watchlist.slice():[];
+    var pending=(!force&&watchlistOwner===null)?watchlist.slice():[];
     watchlist=saved.slice();
     pending.forEach(function(t){ if(watchlist.indexOf(t)===-1) watchlist.push(t); });
     watchlistOwner=session.user.id;
@@ -3390,20 +3470,76 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
     watchlist=[]; watchlistOwner=null; wlDirty=false;
     renderList(); syncButtons(); updateWlHint();
   }
+  /* sessão persistente: continua conectado neste aparelho ao atualizar
+     a página e só sai clicando em Sair. Guardamos só os tokens da sessão
+     no navegador — a senha nunca fica guardada. */
+  var SESSION_KEY="mu-na-veia-sessao";
+  function persistSession(){
+    try{
+      if(session&&session.refresh_token){
+        localStorage.setItem(SESSION_KEY,JSON.stringify({
+          access_token:session.access_token,refresh_token:session.refresh_token,
+          expires_at:session.expires_at,user:session.user}));
+      }
+    }catch(e){}
+  }
+  function clearPersistedSession(){
+    try{ localStorage.removeItem(SESSION_KEY); }catch(e){}
+  }
   function setSession(data){
-    session={access_token:data.access_token,refresh_token:data.refresh_token,user:data.user};
+    var expiresAt=data.expires_at_ms||(data.expires_at?data.expires_at*1000
+      :Date.now()+((data.expires_in||3600)*1000));
+    session={access_token:data.access_token,refresh_token:data.refresh_token,
+      user:data.user,expires_at:expiresAt};
     clearTimeout(refreshTimer);
-    var ms=Math.max(30000,((data.expires_in||3600)-60)*1000);
+    var ms=Math.max(30000,expiresAt-Date.now()-60000);
     refreshTimer=setTimeout(refreshSession,ms);
+    persistSession();
     renderAuth(); loadProfile(); loadWatchlistFromAccount();
   }
   function refreshSession(){
     if(!session||!session.refresh_token) return;
     sbFetch("/auth/v1/token?grant_type=refresh_token",
       {method:"POST",body:{refresh_token:session.refresh_token}}).then(function(res){
-      if(res.ok&&res.data.access_token) setSession(res.data);
-      else { session=null; memberData=null; renderAuth(); clearWatchlist(); }
+      if(res.ok&&res.data&&res.data.access_token){ setSession(res.data); return; }
+      if(res.status===0){
+        /* sem internet não desloga: tenta renovar de novo em 1 minuto */
+        clearTimeout(refreshTimer);
+        refreshTimer=setTimeout(refreshSession,60000);
+        return;
+      }
+      session=null; memberData=null; clearPersistedSession();
+      renderAuth(); clearWatchlist();
     });
+  }
+  /* ao abrir/atualizar a página, volta pra conta sem pedir a senha */
+  function restoreSession(){
+    if(authHashPending||recovery||session) return;
+    var saved=null;
+    try{ saved=JSON.parse(localStorage.getItem(SESSION_KEY)||"null"); }catch(e){}
+    if(!saved||!saved.refresh_token||!saved.user){ clearPersistedSession(); return; }
+    if(saved.access_token&&saved.expires_at&&saved.expires_at>Date.now()+60000){
+      setSession({access_token:saved.access_token,refresh_token:saved.refresh_token,
+        expires_at_ms:saved.expires_at,user:saved.user});
+      /* confere os dados atuais da conta (nome/lista) sem deslogar se falhar */
+      sbFetch("/auth/v1/user",{token:saved.access_token}).then(function(res){
+        if(res.ok&&res.data&&res.data.id&&session&&session.user&&
+            session.user.id===res.data.id){
+          session.user=res.data;
+          persistSession(); renderAuth(); loadProfile();
+          loadWatchlistFromAccount(true);
+        } else if(res.status===401||res.status===403){
+          /* servidor recusou o token guardado: tenta renovar a sessão */
+          refreshSession();
+        }
+      });
+    } else {
+      /* token vencido: renova sozinho com o token de renovação */
+      session={access_token:saved.access_token,refresh_token:saved.refresh_token,
+        user:saved.user,expires_at:saved.expires_at||0};
+      renderAuth(); loadWatchlistFromAccount();
+      refreshSession();
+    }
   }
 
   /* criar conta */
@@ -3453,7 +3589,44 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
     });
   });
 
-  /* entrar */
+  /* entrar (caixinha do cabeçalho ou aba de cadastro) */
+  function attemptLogin(email,pass,fromHeader){
+    var btn=document.getElementById(fromHeader?"headerLoginBtn":"loginBtn");
+    var btnText=btn.textContent;
+    setBusy(btn,true,fromHeader?"…":"Entrando…");
+    if(!fromHeader) authMsg("loginMsg","");
+    return sbFetch("/auth/v1/token?grant_type=password",
+      {method:"POST",body:{email:email,password:pass}}).then(function(res){
+      setBusy(btn,false,btnText);
+      if(!res.ok){
+        var text=authErrorText(res);
+        authMsg("loginMsg",text,"err");
+        if(fromHeader){
+          headerLoginForm.classList.add("invalid");
+          showToast("⚠️ "+text);
+        }
+        var d=res.data||{};
+        if(String(d.msg||d.message||"").toLowerCase().indexOf("email not confirmed")>-1){
+          pendingConfirmEmail=email;
+          document.getElementById("resendConfirm").style.display="";
+          if(fromHeader){
+            showAuthTab("login");
+            document.getElementById("loginEmail").value=email;
+            location.hash="cadastro";
+          }
+        }
+        return false;
+      }
+      document.getElementById("loginPass").value="";
+      document.getElementById("headerPass").value="";
+      headerLoginForm.classList.remove("invalid");
+      setSession(res.data);
+      var meta=(res.data.user&&res.data.user.user_metadata)||{};
+      showToast("👋 Bem-vindo(a) de volta"+(meta.nome?", "+meta.nome.split(" ")[0]:"")+"!");
+      if(!fromHeader) memberCard.scrollIntoView({behavior:"smooth",block:"nearest"});
+      return true;
+    });
+  }
   document.getElementById("loginForm").addEventListener("submit",function(e){
     e.preventDefault();
     var email=document.getElementById("loginEmail").value.trim();
@@ -3462,27 +3635,7 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
     ok=setInvalid("fieldLoginEmail",!emailOk(email))&&ok;
     ok=setInvalid("fieldLoginPass",!pass)&&ok;
     if(!ok){ authMsg("loginMsg","Confere os campos marcados pra entrar. 🔑","err"); return; }
-    var btn=document.getElementById("loginBtn");
-    setBusy(btn,true,"Entrando…");
-    authMsg("loginMsg","");
-    sbFetch("/auth/v1/token?grant_type=password",
-      {method:"POST",body:{email:email,password:pass}}).then(function(res){
-      setBusy(btn,false,"Entrar →");
-      if(!res.ok){
-        authMsg("loginMsg",authErrorText(res),"err");
-        var d=res.data||{};
-        if(String(d.msg||d.message||"").toLowerCase().indexOf("email not confirmed")>-1){
-          pendingConfirmEmail=email;
-          document.getElementById("resendConfirm").style.display="";
-        }
-        return;
-      }
-      document.getElementById("loginPass").value="";
-      setSession(res.data);
-      var meta=(res.data.user&&res.data.user.user_metadata)||{};
-      showToast("👋 Bem-vindo(a) de volta"+(meta.nome?", "+meta.nome.split(" ")[0]:"")+"!");
-      memberCard.scrollIntoView({behavior:"smooth",block:"nearest"});
-    });
+    attemptLogin(email,pass,false);
   });
   document.getElementById("resendConfirm").addEventListener("click",function(){
     var email=pendingConfirmEmail||document.getElementById("loginEmail").value.trim();
@@ -3546,26 +3699,32 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
     });
   });
 
-  /* sair: salva a lista antes, pra nada se perder ao sair */
-  document.getElementById("logoutBtn").addEventListener("click",function(){
-    var btn=this;
+  /* sair: salva a lista antes, pra nada se perder ao sair.
+     É o único jeito de deslogar — atualizar a página mantém a conta. */
+  function requestLogout(btn){
+    var btnText=btn.textContent;
     function doLogout(){
       var token=session&&session.access_token;
       session=null; memberData=null; clearTimeout(refreshTimer);
+      clearPersistedSession();
+      document.getElementById("headerPass").value="";
       renderAuth(); showAuthTab("login"); clearWatchlist();
       authMsg("loginMsg","Você saiu da conta. Sua lista ficou salva — é só entrar de novo. Até já! 👋","info");
+      showToast("👋 Você saiu da conta. Até já!");
       if(token) sbFetch("/auth/v1/logout",{method:"POST",token:token});
     }
     if(session&&session.user&&(wlDirty||wlSaving)){
       setBusy(btn,true,"Salvando sua lista…");
       clearTimeout(wlSaveTimer);
       flushWatchlistSave().then(function(ok){
-        setBusy(btn,false,"🚪 Sair da conta");
+        setBusy(btn,false,btnText);
         if(ok) doLogout();
         else authMsg("loginMsg","Não consegui salvar sua lista agora — confere a internet e toca em sair de novo, pra lista não se perder.","err");
       });
     } else doLogout();
-  });
+  }
+  document.getElementById("logoutBtn").addEventListener("click",function(){ requestLogout(this); });
+  document.getElementById("headerLogout").addEventListener("click",function(){ requestLogout(this); });
 
   /* carteirinha: baixar / copiar */
   function memberSummary(){
@@ -3607,6 +3766,7 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
     if(hash.indexOf("access_token=")===-1&&hash.indexOf("error=")===-1) return;
     var params=new URLSearchParams(hash);
     var type=params.get("type");
+    if(params.get("access_token")) authHashPending=true;
     if(params.get("error")){
       showAuthTab("login");
       authMsg("loginMsg","Esse link do e-mail expirou ou já foi usado. Entra com sua senha — ou pede um link novo em “Esqueci minha senha”.","err");
@@ -3638,7 +3798,7 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
       location.hash="cadastro";
     });
   })();
-  renderAuth(); updateWlHint();
+  renderAuth(); updateWlHint(); restoreSession();
 
   /* ---------- enquete de classes do Mu (salva no banco) ---------- */
   var myClassVote=null;
@@ -4220,8 +4380,8 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
     if(btn) toggleTitle(btn.getAttribute("data-add"));
   });
 
-  /* ---------- abas: página principal × catálogo × episódios × privacidade/termos/contato ---------- */
-  var ABA_PROPRIA = {catalogo:1, episodios:1, privacidade:1, termos:1, contato:1};
+  /* ---------- abas: página principal × catálogo × episódios × cadastro × privacidade/termos/contato ---------- */
+  var ABA_PROPRIA = {catalogo:1, episodios:1, cadastro:1, privacidade:1, termos:1, contato:1};
   function currentView(){
     var v=document.documentElement.getAttribute("data-view");
     return ABA_PROPRIA[v] ? v : "inicio";
