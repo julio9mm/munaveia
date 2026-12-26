@@ -273,8 +273,8 @@ section{padding:58px 0 10px}
 .vrank-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
 .vrank-row .pos{font-family:Montserrat,sans-serif;font-weight:900;font-size:20px;min-width:38px;color:var(--faint)}
 .vrank-row.top1 .pos{color:var(--gold)}
-.vrank-row .info{flex:1;min-width:0}
-.vrank-row .info b{display:block;font-size:15px;line-height:1.25}
+.vrank-row .info{flex:1 1 auto;min-width:120px}
+.vrank-row .info b{display:block;font-size:15px;line-height:1.25;color:#fff;overflow-wrap:anywhere}
 .vrank-bar{height:7px;background:var(--panel2);border-radius:99px;margin-top:6px;overflow:hidden}
 .vrank-fill{height:100%;width:0;background:linear-gradient(90deg,var(--red),var(--gold));border-radius:99px;transition:width .45s ease}
 .vrank-votes{font-weight:800;color:var(--gold);white-space:nowrap;font-size:14px}
@@ -506,8 +506,9 @@ footer .sig{color:var(--muted);font-weight:600}
 .wl-empty{color:var(--muted);text-align:center;padding:30px 6px}
 .toast{position:fixed;left:50%;transform:translate(-50%,20px);bottom:calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
   background:#171b2e;border:1px solid var(--green);color:#fff;font-weight:700;border-radius:12px;padding:13px 22px;
-  opacity:0;pointer-events:none;transition:.3s;z-index:90;max-width:92vw;text-align:center}
-.toast.show{opacity:1;transform:translate(-50%,0)}
+  opacity:0;visibility:hidden;pointer-events:none;transition:opacity .3s,transform .3s,visibility 0s .3s;z-index:90;max-width:92vw;text-align:center}
+.toast.show{opacity:1;visibility:visible;pointer-events:auto;cursor:pointer;transform:translate(-50%,0);
+  transition:opacity .3s,transform .3s,visibility 0s}
 
 section[id],div[id]{scroll-margin-top:126px}
 
@@ -1385,12 +1386,12 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
     <div class="form-card">
       <div id="authForms">
         <div class="auth-tabs" role="tablist" aria-label="Entrar ou criar conta">
-          <button type="button" role="tab" data-auth-tab="login" class="on">🔑 Entrar</button>
-          <button type="button" role="tab" data-auth-tab="signup">✍️ Criar conta</button>
+          <button type="button" role="tab" data-auth-tab="login">🔑 Entrar</button>
+          <button type="button" role="tab" data-auth-tab="signup" class="on">✍️ Criar conta</button>
         </div>
 
         <!-- ENTRAR -->
-        <div class="auth-panel on" id="panelLogin">
+        <div class="auth-panel" id="panelLogin">
           <h3>Entrar na sua conta</h3>
           <p class="hint">Usa o e-mail e a senha que você cadastrou. Você fica conectado neste aparelho até tocar em <b>Sair</b> — atualizar a página não desloga.</p>
           <div class="auth-msg" id="loginMsg" role="status"></div>
@@ -1418,7 +1419,7 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
         </div>
 
         <!-- CRIAR CONTA -->
-        <div class="auth-panel" id="panelSignup">
+        <div class="auth-panel on" id="panelSignup">
           <h3>Criar minha conta</h3>
           <p class="hint">Preenche aí — leva menos de um minuto. Depois é só confirmar pelo e-mail.</p>
           <div class="auth-msg" id="signupMsg" role="status"></div>
@@ -1779,11 +1780,17 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
 
   /* ---------- toast ---------- */
   var toast=document.getElementById("toast"), toastTimer=null;
+  function hideToast(){
+    clearTimeout(toastTimer); toastTimer=null;
+    toast.classList.remove("show");
+  }
   function showToast(msg){
     toast.textContent=msg; toast.classList.add("show");
     clearTimeout(toastTimer);
-    toastTimer=setTimeout(function(){toast.classList.remove("show");},2600);
+    toastTimer=setTimeout(hideToast,3200);
   }
+  /* tocar no aviso fecha na hora */
+  toast.addEventListener("click",hideToast);
 
   /* ---------- minha lista ----------
      Logado, a lista é salva na conta (Supabase) e volta ao entrar de novo.
@@ -3099,7 +3106,9 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
   var voteTotalEl=document.getElementById("voteTotal");
   function renderVisitorRanking(){
     var rows=voteCards.map(function(card){
-      var name=card.getAttribute("data-vote");
+      /* nome do ranking vem do card: data-vote ou, se faltar, o título visível */
+      var titulo=card.querySelector("h3");
+      var name=card.getAttribute("data-vote")||(titulo?titulo.textContent.trim():"Anime");
       return {name:name, score:parseFloat(card.getAttribute("data-score"))||0,
               votes:dbTotals[name]||0};
     }).sort(function(a,b){ return b.votes-a.votes || b.score-a.score; });
@@ -3114,7 +3123,9 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
       var pos=document.createElement("span"); pos.className="pos";
       pos.textContent=(i===0&&row.votes?"👑":(i+1)+"º");
       var info=document.createElement("div"); info.className="info";
-      var b=document.createElement("b"); b.textContent=row.name;
+      var b=document.createElement("b"); b.className="vrank-name";
+      b.textContent=row.name||"Anime";
+      div.setAttribute("aria-label",(i+1)+"º lugar: "+b.textContent);
       var bar=document.createElement("div"); bar.className="vrank-bar";
       var fill=document.createElement("div"); fill.className="vrank-fill";
       fill.style.width=pct+"%";
@@ -3316,7 +3327,8 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
   });
   document.querySelectorAll("[data-auth-open]").forEach(function(link){
     link.addEventListener("click",function(){
-      if(!session) showAuthTab(link.getAttribute("data-auth-open"));
+      /* Cadastro abre em Criar conta; Entrar/Esqueci abrem nas suas abas */
+      showAuthTab(link.getAttribute("data-auth-open"));
     });
   });
   headerLoginForm.addEventListener("submit",function(e){
@@ -3593,7 +3605,7 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
     ok=setInvalid("fieldName",name.length<2)&&ok;
     ok=setInvalid("fieldEmail",!emailOk(email))&&ok;
     ok=setInvalid("fieldPass",pass.length<6)&&ok;
-    ok=setInvalid("fieldPass2",pass!==pass2)&&ok;
+    ok=setInvalid("fieldPass2",!pass2||pass!==pass2)&&ok;
     ok=setInvalid("fieldFav",!fav)&&ok;
     if(!ok){ authMsg("signupMsg","Confere os campos marcados pra criar a conta. ✍️","err"); return; }
     var btn=document.getElementById("signupBtn");
@@ -3712,7 +3724,7 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
     var pass2=document.getElementById("newPass2").value;
     var ok=true;
     ok=setInvalid("fieldNewPass",pass.length<6)&&ok;
-    ok=setInvalid("fieldNewPass2",pass!==pass2)&&ok;
+    ok=setInvalid("fieldNewPass2",!pass2||pass!==pass2)&&ok;
     if(!ok){ authMsg("newPassMsg","Confere os campos marcados pra salvar a senha nova. 🔑","err"); return; }
     if(!recovery||!recovery.access_token){
       authMsg("newPassMsg","Esse link de recuperação expirou. Volta em “Esqueci minha senha” e pede um link novo.","err");
@@ -4346,24 +4358,45 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
       var hay=norm(item.titulo+" "+item.alt+" "+item.onde.map(function(p){return p.nome;}).join(" "));
       return q.split(/\s+/).every(function(w){return hay.indexOf(w)>-1;});
     });
+    var filtrando=!!q||epState.soOficial;
     var diasMostrar=epState.diaSelecionado==="todos"?[0,1,2,3,4,5,6]:[epState.diaSelecionado];
-    var html="",total=0;
-    diasMostrar.forEach(function(di){
-      var doDia=visiveis.filter(function(i){return i.dia===di;});
-      total+=doDia.length;
-      html+='<div class="ep-day"><div class="ep-day-head"><h3>'+EP_DIAS[di]+'</h3>'+
-        '<span class="date">'+epDataCurta(sem.dias[di])+'</span>'+
-        (di===sem.hojeIdx?'<span class="ep-today">Hoje</span>':"")+
-        '<span class="qty">'+(doDia.length?doDia.length+(doDia.length===1?" episódio":" episódios"):"nenhum episódio")+'</span></div>';
-      html+=doDia.length
-        ?'<div class="ep-grid">'+doDia.map(function(i){return epCard(i,sem);}).join("")+"</div>"
-        :'<div class="ep-loading">Nenhum episódio '+(q||epState.soOficial?"bate com esse filtro":"previsto")+' neste dia. 🎌</div>';
-      html+="</div>";
+    /* com busca/filtro, só entram os dias que têm resultado —
+       nada de repetir "nenhum episódio" uma vez por dia */
+    var diasComResultado=diasMostrar.filter(function(di){
+      return visiveis.some(function(i){return i.dia===di;});
     });
+    var html="";
+    if(filtrando&&!diasComResultado.length){
+      html='<div class="ep-loading">Nenhum anime encontrado nesta semana'+
+        (epState.busca.trim()?' para “'+esc(epState.busca.trim())+'”':"")+
+        '. Tenta outro nome ou limpa a busca. 🎌</div>';
+    }else{
+      (filtrando?diasComResultado:diasMostrar).forEach(function(di){
+        var doDia=visiveis.filter(function(i){return i.dia===di;});
+        html+='<div class="ep-day"><div class="ep-day-head"><h3>'+EP_DIAS[di]+'</h3>'+
+          '<span class="date">'+epDataCurta(sem.dias[di])+'</span>'+
+          (di===sem.hojeIdx?'<span class="ep-today">Hoje</span>':"")+
+          '<span class="qty">'+(doDia.length?doDia.length+(doDia.length===1?" episódio":" episódios"):"nenhum episódio")+'</span></div>';
+        html+=doDia.length
+          ?'<div class="ep-grid">'+doDia.map(function(i){return epCard(i,sem);}).join("")+"</div>"
+          :'<div class="ep-loading">Nenhum episódio previsto neste dia. 🎌</div>';
+        html+="</div>";
+      });
+    }
     epDaysEl.innerHTML='<div class="ep-days">'+html+"</div>";
-    epStatusEl.textContent=epState.fonte==="reserva"
-      ?"· destaques da semana (a agenda completa não carregou agora)"
-      :"· "+epState.itens.length+" episódios nesta semana · horários de Brasília";
+    /* contador acompanha o filtro: achados de total da semana */
+    var totalSemana=epState.itens.length;
+    var achados=diasMostrar.reduce(function(soma,di){
+      return soma+visiveis.filter(function(i){return i.dia===di;}).length;
+    },0);
+    if(filtrando){
+      epStatusEl.textContent="· "+achados+(achados===1?" episódio encontrado":" episódios encontrados")+
+        " de "+totalSemana+" nesta semana · horários de Brasília";
+    }else if(epState.fonte==="reserva"){
+      epStatusEl.textContent="· destaques da semana (a agenda completa não carregou agora)";
+    }else{
+      epStatusEl.textContent="· "+totalSemana+" episódios nesta semana · horários de Brasília";
+    }
     epLiveBadge.style.display=epState.fonte==="anilist"?"inline-flex":"none";
     syncButtons();
   }
@@ -4430,6 +4463,7 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
     });
   }
   function goTo(id){
+    hideToast(); /* aviso não acompanha a troca de página */
     var view = ABA_PROPRIA[id] ? id : "inicio";
     var changed = currentView()!==view;
     document.documentElement.setAttribute("data-view",view);
