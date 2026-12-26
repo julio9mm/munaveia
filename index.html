@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
-<script>(function(){var v=location.hash.slice(1);document.documentElement.setAttribute("data-view",["catalogo","episodios","quiz","cadastro","privacidade","termos","contato"].indexOf(v)>-1?v:"inicio");})();</script>
+<script>(function(){var v=location.hash.slice(1);document.documentElement.setAttribute("data-view",["catalogo","episodios","quiz","cadastro","adm","privacidade","termos","contato"].indexOf(v)>-1?v:"inicio");})();</script>
 <title>Mu na Veia — Animes &amp; Mu Online | munaveia.com.br</title>
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://munaveia.com.br/">
@@ -55,6 +55,10 @@ nav.main a.on{color:#fff;background:var(--red)}
 nav.main a.cadastro-link{background:var(--red);color:#fff;border-radius:999px;padding:9px 10px;margin:0 4px;font-weight:800}
 nav.main a.cadastro-link:hover{background:var(--red-d)}
 nav.main a.cadastro-link.on{box-shadow:inset 0 0 0 2px var(--gold)}
+nav.main a.adm-link{color:var(--gold);border:1px solid rgba(245,185,66,.65);border-radius:999px;
+  padding:9px 12px;margin:0 4px;font-weight:800}
+nav.main a.adm-link:hover{color:#fff;border-color:var(--gold)}
+nav.main a.adm-link[hidden]{display:none}
 nav.main a.mu-link{color:var(--gold)}
 nav.main a.mu-link.on{color:#fff}
 .search{margin-left:auto;display:flex;gap:8px;align-items:center;flex:none}
@@ -433,6 +437,43 @@ fieldset.field{border:0;padding:0;margin:0 0 18px}
 .link-btn:hover{text-decoration:underline}
 .submit-btn:disabled{opacity:.6;cursor:wait}
 
+/* ---------- painel ADM (só a conta do dono) ---------- */
+.adm-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 14px}
+.adm-updated{color:var(--faint);font-size:13.5px;font-weight:600}
+.adm-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr));gap:14px;margin:0 0 14px}
+.adm-card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:20px}
+.adm-card .n{font-family:Montserrat,sans-serif;font-weight:900;font-size:38px;line-height:1}
+.adm-card .n.red{color:var(--red)} .adm-card .n.gold{color:var(--gold)}
+.adm-card .n.cyan{color:var(--cyan)} .adm-card .n.green{color:var(--green)}
+.adm-card .l{color:var(--text);font-weight:700;margin-top:7px}
+.adm-card .adm-sub{color:var(--faint);font-size:13px;margin-top:3px;line-height:1.45}
+.adm-cols{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+.adm-panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:20px 22px}
+.adm-panel h3{margin:0 0 6px;font-size:19px}
+.adm-list{list-style:none;margin:0;padding:0}
+.adm-list li{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.adm-list li:first-child{border-top:0}
+.adm-list .pos{font-family:Montserrat,sans-serif;font-weight:900;color:var(--gold);min-width:34px}
+.adm-list .who{flex:1;min-width:0}
+.adm-list .who b{display:block;overflow-wrap:anywhere}
+.adm-list .who small{color:var(--muted);display:block;overflow-wrap:anywhere}
+.adm-list .qty{font-weight:800;color:var(--cyan);white-space:nowrap}
+.adm-list .when{color:var(--faint);font-size:13px;font-weight:600;white-space:nowrap}
+.adm-msg{color:var(--muted);margin:8px 0 0;line-height:1.5}
+.adm-note{color:var(--faint);font-size:13.5px;margin:16px 0 0;max-width:820px;line-height:1.55}
+.adm-locked{border:1px dashed var(--line);border-radius:var(--radius);padding:38px 20px;
+  text-align:center;color:var(--muted);max-width:640px}
+.adm-locked b{color:var(--text)}
+.adm-locked a{color:var(--cyan);font-weight:700}
+#admContent[hidden],#admLocked[hidden],.small-btn[hidden]{display:none}
+@media (max-width:820px){.adm-cols{grid-template-columns:1fr}}
+@media (max-width:560px){
+  .adm-grid{grid-template-columns:1fr 1fr}
+  .adm-card{padding:16px}
+  .adm-card .n{font-size:30px}
+  .adm-panel{padding:18px 16px}
+}
+
 /* ---------- publicidade (espaços reservados) ---------- */
 .ad-wrap{padding:34px 0 6px}
 .ad-slot{max-width:970px;margin:0 auto;border:1px dashed #333a5e;border-radius:14px;
@@ -553,7 +594,7 @@ section[id],div[id]{scroll-margin-top:126px}
 
 /* ---------- abas: página principal × catálogo × privacidade/termos/contato ---------- */
 /* na página principal não aparece o texto comprido: só os botões do rodapé */
-html[data-view="inicio"] #catalogo,html[data-view="inicio"] #episodios,html[data-view="inicio"] #quiz,html[data-view="inicio"] #cadastro,
+html[data-view="inicio"] #catalogo,html[data-view="inicio"] #episodios,html[data-view="inicio"] #quiz,html[data-view="inicio"] #cadastro,html[data-view="inicio"] #adm,
 html[data-view="inicio"] #privacidade,
 html[data-view="inicio"] #termos,html[data-view="inicio"] #contato{display:none}
 html[data-view="catalogo"] .hero,html[data-view="catalogo"] .countdown,
@@ -589,6 +630,12 @@ html[data-view="cadastro"] .hero,html[data-view="cadastro"] .countdown,
 html[data-view="cadastro"] .catalog-teaser,html[data-view="cadastro"] .ad-wrap,
 html[data-view="cadastro"] .mu-section,html[data-view="cadastro"] section{display:none}
 html[data-view="cadastro"] #cadastro{margin-top:0;padding-top:30px}
+/* painel ADM: aba própria, sozinho na tela (o conteúdo só entra logado como dono) */
+html[data-view="adm"] .hero,html[data-view="adm"] .countdown,
+html[data-view="adm"] .catalog-teaser,html[data-view="adm"] .ad-wrap,
+html[data-view="adm"] .mu-section,html[data-view="adm"] .signup,
+html[data-view="adm"] section:not(#adm){display:none}
+html[data-view="adm"] #adm{padding-top:30px}
 .back-home{display:inline-flex;align-items:center;gap:8px;text-decoration:none;font-weight:700;
   color:var(--muted);background:var(--panel);border:1px solid var(--line);border-radius:999px;
   padding:8px 16px;margin-bottom:20px;font-size:14.5px}
@@ -630,6 +677,7 @@ html[data-view="cadastro"] #cadastro{margin-top:0;padding-top:30px}
   nav.main a.cadastro-link{margin:0;border-radius:12px;padding:10px 8px;border-color:var(--red)}
   nav.main a.mu-link{border-color:rgba(245,185,66,.55)}
   nav.main a.mu-link.on{background:var(--red);border-color:var(--red)}
+  nav.main a.adm-link{margin:0;border-radius:12px;padding:10px 8px}
   .hero-in{padding:48px 0 40px}
   .cd-boxes{margin-left:0}
   .stat{min-width:calc(50% - 7px);flex:1}
@@ -752,6 +800,7 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
       <a href="#curiosidades">Curiosidades</a>
       <a href="#quiz">Quiz</a>
       <a class="cadastro-link" id="navCadastro" href="#cadastro" data-auth-open="signup">✍️ Cadastro</a>
+      <a class="adm-link" id="navAdm" href="#adm" hidden>🛡️ ADM</a>
       <a class="mu-link" href="#mu-online">⚔️ Mu Online</a>
       <a href="#sobre">Sobre</a>
     </nav>
@@ -1576,12 +1625,55 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
         <div class="member-actions">
           <button class="small-btn" id="downloadCard" type="button">⬇️ Baixar minha ficha</button>
           <button class="small-btn" id="copyCard" type="button">📋 Copiar resumo</button>
+          <button class="small-btn" id="admCardBtn" type="button" hidden>🛡️ Painel ADM</button>
           <button class="small-btn" id="logoutBtn" type="button">🚪 Sair da conta</button>
         </div>
       </div>
     </div>
   </div>
 </div>
+
+<!-- ================= PAINEL ADM (só a conta do dono do site) ================= -->
+<section id="adm" aria-label="Painel do administrador">
+  <div class="wrap">
+    <a class="back-home" href="#inicio">← Voltar pra página principal</a>
+    <div class="sec-head"><h2>🛡️ Painel <span class="accent">ADM</span></h2></div>
+    <p class="sec-sub">Visitas, contas criadas e votos do <b>Mu na Veia</b> — só a sua conta vê esta página.</p>
+    <div class="adm-locked" id="admLocked">
+      🔒 <b>Área restrita.</b> Esta página é só pra conta do dono do site e não mostra nenhum número pra quem não estiver logado com ela.<br>
+      <a href="#cadastro" data-auth-open="login">Entrar na minha conta →</a>
+    </div>
+    <div id="admContent" hidden>
+      <div class="adm-toolbar">
+        <span class="adm-updated" id="admUpdated">Carregando os números…</span>
+        <button class="small-btn" id="admRefresh" type="button">🔁 Atualizar números</button>
+      </div>
+      <div class="adm-grid">
+        <div class="adm-card"><div class="n cyan" id="admVisitsToday">—</div>
+          <div class="l">👀 Visitas hoje</div><div class="adm-sub" id="admVisitsTodaySub">desde a meia-noite</div></div>
+        <div class="adm-card"><div class="n green" id="admVisitsTotal">—</div>
+          <div class="l">🌐 Visitas no total</div><div class="adm-sub" id="admVisitsTotalSub">desde que o contador foi ligado</div></div>
+        <div class="adm-card"><div class="n gold" id="admAccounts">—</div>
+          <div class="l">👤 Contas criadas</div><div class="adm-sub" id="admAccountsSub">perfis salvos no banco do site</div></div>
+        <div class="adm-card"><div class="n red" id="admVotesTotal">—</div>
+          <div class="l">🗳️ Votos nos animes</div><div class="adm-sub" id="admVotesTotalSub">soma da votação dos visitantes</div></div>
+      </div>
+      <div class="adm-cols">
+        <div class="adm-panel">
+          <h3>🏆 Animes mais votados</h3>
+          <ol class="adm-list" id="admTopVotes"></ol>
+          <p class="adm-msg" id="admVotesMsg">Carregando…</p>
+        </div>
+        <div class="adm-panel">
+          <h3>👤 Últimas contas criadas</h3>
+          <ul class="adm-list" id="admLastAccounts"></ul>
+          <p class="adm-msg" id="admAccountsMsg">Carregando…</p>
+        </div>
+      </div>
+      <p class="adm-note">O contador marca <b>1 visita por abertura do site</b> — recarregar a página na mesma aba não conta de novo, e as suas próprias visitas também entram na conta. Ele só guarda a página aberta e o horário, sem identificar quem visitou.</p>
+    </div>
+  </div>
+</section>
 
 <!-- ================= MU ONLINE ================= -->
 <div class="mu-section" id="mu-online">
@@ -1670,7 +1762,7 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
 
       <h3>1. Dados que você informa no site</h3>
       <p>Ao <b>criar uma conta</b>, guardamos seu <b>nome, e-mail, anime favorito e interesse</b> no banco de dados do site (Supabase), pra você entrar com seu login e ter seu perfil. Sua <b>senha é protegida pelo sistema de login</b> e não fica visível pra ninguém — nem pro dono do site. Usamos seu e-mail pra confirmar a conta, recuperar a senha quando você pedir e, no futuro, avisar de novidades do site e do servidor de Mu.</p>
-      <p>Os <b>votos</b> da votação dos visitantes e da enquete de classes também ficam salvos no banco, como <b>totais por anime/classe</b> — o ranking mostra só a soma, sem dizer quem votou em quê. A sua <b>lista de animes</b> (com o status <b>assistindo / já assisti</b> de cada um) fica salva na sua conta. Pra você não precisar entrar toda hora, o navegador guarda a <b>sessão da sua conta neste aparelho</b> até você tocar em <b>Sair</b> — a senha não fica guardada. Já o resultado do <b>quiz</b> fica só na visita atual.</p>
+      <p>Os <b>votos</b> da votação dos visitantes e da enquete de classes também ficam salvos no banco, como <b>totais por anime/classe</b> — o ranking mostra só a soma, sem dizer quem votou em quê. A sua <b>lista de animes</b> (com o status <b>assistindo / já assisti</b> de cada um) fica salva na sua conta. Pra você não precisar entrar toda hora, o navegador guarda a <b>sessão da sua conta neste aparelho</b> até você tocar em <b>Sair</b> — a senha não fica guardada. Já o resultado do <b>quiz</b> fica só na visita atual. Também contamos as <b>visitas ao site de forma anônima</b> — só a página aberta e o horário, sem identificar quem visitou — pra saber quantas pessoas passam por aqui; esse contador só o dono do site vê.</p>
 
       <h3>2. Publicidade e cookies de anúncios</h3>
       <p>O Mu na Veia pode exibir anúncios do <b>Google AdSense</b> nos espaços marcados como <b>“Publicidade”</b>. Para isso:</p>
@@ -2409,10 +2501,26 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
       body:opts.body?JSON.stringify(opts.body):undefined})
       .then(function(r){ return r.text().then(function(t){
         var data=null; try{ data=t?JSON.parse(t):null; }catch(e){}
-        return {ok:r.ok,status:r.status,data:data};
+        return {ok:r.ok,status:r.status,data:data,headers:r.headers};
       });})
       .catch(function(){ return {ok:false,status:0,data:{message:"network"}}; });
   }
+  /* ---------- contador de visitas ----------
+     Cada abertura do site grava 1 linha na tabela "visitas" (página +
+     horário, sem identificar quem visitou). Recarregar na mesma aba não
+     conta de novo. Se a tabela ainda não existir, falha em silêncio e o
+     site segue normal — os números aparecem no painel ADM do dono. */
+  (function registrarVisita(){
+    if(navigator.webdriver) return; /* robô de teste não é visita */
+    var contar=true;
+    try{
+      if(sessionStorage.getItem("mu-na-veia-visita")) contar=false;
+      else sessionStorage.setItem("mu-na-veia-visita","1");
+    }catch(e){}
+    if(!contar) return;
+    sbFetch("/rest/v1/visitas",{method:"POST",prefer:"return=minimal",
+      body:{pagina:document.documentElement.getAttribute("data-view")||"inicio"}});
+  })();
   var dbTotals={};
   function loadDbVotes(){
     return sbFetch("/rest/v1/votos?select=anime,votos").then(function(res){
@@ -2750,6 +2858,7 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
 
   function renderAuth(){
     var logged=!!(session&&session.user);
+    syncAdmVisibility();
     authForms.style.display=logged?"none":"";
     memberCard.classList.toggle("show",logged);
     if(logged){
@@ -2778,6 +2887,205 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
       if(navCadastro) navCadastro.textContent="✍️ Cadastro";
     }
   }
+  /* ---------- painel ADM: só a conta do dono do site ----------
+     O botão/aba ADM só aparece logado com a conta do dono; pra
+     qualquer outra conta ou visitante nada aparece, e abrir #adm na
+     mão só mostra o aviso de área restrita, sem nenhum número. O
+     e-mail do dono não fica escrito no código público do site: a
+     conferência é feita comparando o resumo (hash SHA-256) do
+     e-mail logado. Isso só decide o que a tela mostra — quem
+     protege os dados de verdade são as regras de acesso (RLS) do
+     Supabase, que só liberam a leitura das visitas pra essa conta. */
+  var ADM_EMAIL_HASH="7c61dc6e7b3c6ac7152e044588e383842d3d43cd7add6fc17d0bde83255fbec2";
+  var admCheckedEmail=null, admAllowed=false;
+  var navAdm=document.getElementById("navAdm");
+  var admCardBtn=document.getElementById("admCardBtn");
+  var admContent=document.getElementById("admContent");
+  var admLocked=document.getElementById("admLocked");
+  var admLoaded=false, admLoading=false;
+  function isAdm(){
+    return !!(admAllowed&&session&&session.user&&session.user.email&&
+      session.user.email.toLowerCase()===admCheckedEmail);
+  }
+  /* confere (uma vez por conta logada) se é a conta do dono */
+  function ensureAdmCheck(){
+    var email=(session&&session.user&&session.user.email)
+      ? session.user.email.toLowerCase() : null;
+    if(email===admCheckedEmail) return;
+    admCheckedEmail=email;
+    admAllowed=false;
+    if(!email||!(window.crypto&&crypto.subtle&&crypto.subtle.digest)) return;
+    crypto.subtle.digest("SHA-256",new TextEncoder().encode(email))
+      .then(function(buf){
+        var hex=Array.prototype.map.call(new Uint8Array(buf),function(b){
+          return ("0"+b.toString(16)).slice(-2);
+        }).join("");
+        if(admCheckedEmail!==email) return; /* trocou de conta no meio */
+        admAllowed=(hex===ADM_EMAIL_HASH);
+        syncAdmVisibility();
+      }).catch(function(){});
+  }
+  function syncAdmVisibility(forceLoad){
+    ensureAdmCheck();
+    var adm=isAdm();
+    if(navAdm) navAdm.hidden=!adm;
+    if(admCardBtn) admCardBtn.hidden=!adm;
+    if(!adm){ clearAdmPanel(); return; }
+    admLocked.hidden=true;
+    admContent.hidden=false;
+    if(document.documentElement.getAttribute("data-view")==="adm"&&
+       (forceLoad||!admLoaded)) loadAdm();
+  }
+  function clearAdmPanel(){
+    admLoaded=false;
+    admContent.hidden=true;
+    admLocked.hidden=false;
+    ["admVisitsToday","admVisitsTotal","admAccounts","admVotesTotal"].forEach(function(id){
+      document.getElementById(id).textContent="—";
+    });
+    document.getElementById("admTopVotes").innerHTML="";
+    document.getElementById("admLastAccounts").innerHTML="";
+    document.getElementById("admVotesMsg").textContent="";
+    document.getElementById("admAccountsMsg").textContent="";
+    document.getElementById("admUpdated").textContent="Carregando os números…";
+  }
+  function admErroTexto(res,tabela){
+    if(res.status===0)
+      return "Sem conexão com o banco agora — confere a internet e toca em Atualizar.";
+    var d=res.data||{};
+    var msg=String(d.message||d.hint||"").toLowerCase();
+    if(res.status===404||d.code==="PGRST205"||
+       msg.indexOf("could not find the table")>-1||msg.indexOf("does not exist")>-1)
+      return "A tabela \u201C"+tabela+"\u201D ainda não foi criada no Supabase — "+
+        "assim que ela existir, esse número começa a aparecer aqui.";
+    if(res.status===401||res.status===403)
+      return "O banco não liberou a leitura da tabela \u201C"+tabela+"\u201D pra sua conta — "+
+        "confere as regras de acesso (policies) dela no Supabase.";
+    return "Não consegui carregar esse número agora — toca em Atualizar pra tentar de novo.";
+  }
+  /* contagem exata: vem no cabeçalho content-range ("0-0/123") */
+  function admCount(res){
+    if(!res.ok) return null;
+    var cr=res.headers&&res.headers.get?res.headers.get("content-range"):null;
+    var m=cr?/\/(\d+)$/.exec(cr):null;
+    return m?parseInt(m[1],10):null;
+  }
+  function admSetCard(numId,subId,valor,subOk,res,tabela){
+    var num=document.getElementById(numId), sub=document.getElementById(subId);
+    if(valor===null||valor===undefined){
+      num.textContent="—";
+      sub.textContent=admErroTexto(res,tabela);
+    }else{
+      num.textContent=valor.toLocaleString("pt-BR");
+      sub.textContent=subOk;
+    }
+  }
+  function admLinha(pos,nome,detalhe,extra,extraClasse){
+    var li=document.createElement("li");
+    if(pos){
+      var p=document.createElement("span"); p.className="pos"; p.textContent=pos;
+      li.appendChild(p);
+    }
+    var who=document.createElement("span"); who.className="who";
+    var b=document.createElement("b"); b.textContent=nome;
+    who.appendChild(b);
+    if(detalhe){
+      var small=document.createElement("small"); small.textContent=detalhe;
+      who.appendChild(small);
+    }
+    li.appendChild(who);
+    if(extra){
+      var q=document.createElement("span"); q.className=extraClasse||"qty";
+      q.textContent=extra;
+      li.appendChild(q);
+    }
+    return li;
+  }
+  function loadAdm(){
+    if(!isAdm()||admLoading) return;
+    admLoading=true; admLoaded=true;
+    var token=session.access_token;
+    var btn=document.getElementById("admRefresh");
+    setBusy(btn,true,"Atualizando…");
+    document.getElementById("admUpdated").textContent="Atualizando os números…";
+    var hoje=new Date(); hoje.setHours(0,0,0,0);
+    var qVisitasHoje="/rest/v1/visitas?select=id&criado_em=gte."+
+      encodeURIComponent(hoje.toISOString())+"&limit=1";
+    var pUltimas=sbFetch(
+      "/rest/v1/perfis?select=nome,anime_favorito,criado_em&order=criado_em.desc&limit=8",
+      {token:token}).then(function(res){
+        if(res.ok) return res;
+        /* perfil antigo pode não ter a coluna de data: tenta sem ela */
+        return sbFetch("/rest/v1/perfis?select=nome,anime_favorito&limit=8",
+          {token:token});
+      });
+    Promise.all([
+      sbFetch(qVisitasHoje,{token:token,prefer:"count=exact"}),
+      sbFetch("/rest/v1/visitas?select=id&limit=1",{token:token,prefer:"count=exact"}),
+      sbFetch("/rest/v1/perfis?select=id&limit=1",{token:token,prefer:"count=exact"}),
+      sbFetch("/rest/v1/votos?select=anime,votos",{token:token}),
+      pUltimas
+    ]).then(function(r){
+      admLoading=false;
+      setBusy(btn,false,"🔁 Atualizar números");
+      if(!isAdm()){ clearAdmPanel(); return; } /* saiu da conta no meio */
+      admSetCard("admVisitsToday","admVisitsTodaySub",admCount(r[0]),
+        "desde a meia-noite",r[0],"visitas");
+      admSetCard("admVisitsTotal","admVisitsTotalSub",admCount(r[1]),
+        "desde que o contador foi ligado",r[1],"visitas");
+      admSetCard("admAccounts","admAccountsSub",admCount(r[2]),
+        "perfis salvos no banco do site",r[2],"perfis");
+      /* votos: só animes (a enquete de classes fica fora daqui) */
+      var topEl=document.getElementById("admTopVotes");
+      var votosMsg=document.getElementById("admVotesMsg");
+      topEl.innerHTML="";
+      if(r[3].ok&&Array.isArray(r[3].data)){
+        var animes=r[3].data.filter(function(row){
+          return row.anime&&row.anime.indexOf("Classe Mu:")!==0;
+        }).sort(function(a,b){ return (b.votos||0)-(a.votos||0); });
+        var totalVotos=animes.reduce(function(a,row){ return a+(row.votos||0); },0);
+        admSetCard("admVotesTotal","admVotesTotalSub",totalVotos,
+          "soma da votação dos visitantes",r[3],"votos");
+        var comVoto=animes.filter(function(row){ return (row.votos||0)>0; }).slice(0,10);
+        comVoto.forEach(function(row,i){
+          topEl.appendChild(admLinha(i===0?"👑":(i+1)+"º",row.anime,"",
+            row.votos+(row.votos===1?" voto":" votos")));
+        });
+        votosMsg.textContent=comVoto.length?"":"Ainda sem votos registrados nos animes.";
+      }else{
+        admSetCard("admVotesTotal","admVotesTotalSub",null,"",r[3],"votos");
+        votosMsg.textContent=admErroTexto(r[3],"votos");
+      }
+      /* últimas contas */
+      var contasEl=document.getElementById("admLastAccounts");
+      var contasMsg=document.getElementById("admAccountsMsg");
+      contasEl.innerHTML="";
+      if(r[4].ok&&Array.isArray(r[4].data)){
+        r[4].data.forEach(function(row){
+          var quando="";
+          if(row.criado_em){
+            var d=new Date(row.criado_em);
+            if(!isNaN(d)) quando=d.toLocaleDateString("pt-BR");
+          }
+          contasEl.appendChild(admLinha("👤",row.nome||"Sem nome",
+            row.anime_favorito?("🎌 Favorito: "+row.anime_favorito):"",
+            quando,"when"));
+        });
+        contasMsg.textContent=r[4].data.length?"":"Nenhuma conta com perfil salvo ainda.";
+      }else{
+        contasMsg.textContent=admErroTexto(r[4],"perfis");
+      }
+      var agora=new Date();
+      document.getElementById("admUpdated").textContent=
+        "Atualizado às "+agora.toLocaleTimeString("pt-BR",
+          {hour:"2-digit",minute:"2-digit"})+" · conta "+session.user.email;
+    });
+  }
+  admCardBtn.addEventListener("click",function(){ location.hash="adm"; });
+  document.getElementById("admRefresh").addEventListener("click",function(){
+    admLoaded=false; loadAdm();
+  });
+
   function saveProfile(nome,fav){
     if(!session) return Promise.resolve(false);
     return sbFetch("/rest/v1/perfis",{method:"POST",token:session.access_token,
@@ -3852,7 +4160,7 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
   });
 
   /* ---------- abas: página principal × catálogo × episódios × cadastro × privacidade/termos/contato ---------- */
-  var ABA_PROPRIA = {catalogo:1, episodios:1, quiz:1, cadastro:1, privacidade:1, termos:1, contato:1};
+  var ABA_PROPRIA = {catalogo:1, episodios:1, quiz:1, cadastro:1, adm:1, privacidade:1, termos:1, contato:1};
   function currentView(){
     var v=document.documentElement.getAttribute("data-view");
     return ABA_PROPRIA[v] ? v : "inicio";
@@ -3872,6 +4180,7 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
     markNav(view);
     if(view==="episodios") epCarregar(false);
     if(view==="catalogo"||view==="cadastro") ensureCatalog();
+    if(view==="adm") syncAdmVisibility(true);
     if(location.hash!=="#"+id){
       history.pushState(null,"","#"+id);
     }
