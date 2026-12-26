@@ -429,6 +429,24 @@ footer{border-top:1px solid var(--line);margin-top:60px;padding:28px 0 40px;colo
 .footer-in{display:flex;gap:14px;flex-wrap:wrap;align-items:center;justify-content:space-between}
 footer .sig{color:var(--muted);font-weight:600}
 
+/* parte de baixo no celular: Sobre + fontes + rodapé alinhados */
+@media (max-width:640px){
+  #sobre{padding-top:44px}
+  .about{gap:20px}
+  .about p{margin:0 0 14px}
+  .about p:last-child{margin-bottom:0}
+  .sources{padding:18px}
+  .sources h3{margin:0 0 6px}
+  .sources a{padding:12px 2px;font-size:14.5px;line-height:1.45;border-top:1px solid var(--line)}
+  footer{margin-top:44px;padding:26px 0 calc(34px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .footer-in{flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:16px;text-align:center}
+  footer .sig{font-size:15px}
+  .footer-links{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}
+  .footer-links a{justify-content:center;text-align:center;min-height:50px;padding:10px 8px;
+    border-radius:12px;font-size:14.5px;line-height:1.3}
+  .footer-in>span:last-child{font-size:13.5px}
+}
+
 /* watchlist drawer + toast */
 .drawer{position:fixed;inset:0;z-index:80;display:none}
 .drawer.open{display:block}
