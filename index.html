@@ -1659,7 +1659,7 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
   <div class="drawer-panel" role="dialog" aria-label="Minha lista de animes">
     <button class="drawer-close" id="closeList" type="button" aria-label="Fechar minha lista">✕</button>
     <h2>🎌 Minha lista</h2>
-    <p class="hint">Os animes que você marcou nesta visita. A lista fica só nesta página por enquanto.</p>
+    <p class="hint" id="wlHint">Entra na sua conta pra lista ficar salva. Sem entrar, ela vale só nesta visita.</p>
     <div id="wlItems"></div>
   </div>
 </div>
@@ -1693,10 +1693,24 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
     toastTimer=setTimeout(function(){toast.classList.remove("show");},2600);
   }
 
-  /* ---------- watchlist (session only) ---------- */
+  /* ---------- minha lista ----------
+     Logado, a lista é salva na conta (Supabase) e volta ao entrar de novo.
+     Sem entrar, vale só nesta visita. O salvamento em si fica na parte da
+     conta, mais abaixo, que liga o onWatchlistChange. */
   var watchlist=[];
+  var watchlistOwner=null; /* id da conta cuja lista está carregada */
+  var onWatchlistChange=null;
   var listCount=document.getElementById("listCount");
   var wlItems=document.getElementById("wlItems");
+  var wlHint=document.getElementById("wlHint");
+  function updateWlHint(state){
+    if(!wlHint) return;
+    if(state==="saving") wlHint.textContent="Salvando na sua conta…";
+    else if(state==="error") wlHint.textContent="⚠️ Não consegui salvar agora — confere a internet e mexe na lista de novo pra tentar outra vez.";
+    else if(state==="saved"||(typeof session!=="undefined"&&session&&session.user))
+      wlHint.textContent="✓ Lista salva na sua conta — pode sair e entrar de novo que ela continua aqui.";
+    else wlHint.textContent="Entra na sua conta pra lista ficar salva. Sem entrar, ela vale só nesta visita.";
+  }
   function renderList(){
     listCount.textContent=watchlist.length;
     if(!watchlist.length){
@@ -1721,10 +1735,11 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
     });
   }
   function toggleTitle(title){
-    var i=watchlist.indexOf(title);
-    if(i>-1){ watchlist.splice(i,1); showToast("Removido da lista: "+title); }
-    else{ watchlist.push(title); showToast("🎌 Adicionado à sua lista: "+title); }
+    var i=watchlist.indexOf(title), added=i===-1;
+    if(added) watchlist.push(title); else watchlist.splice(i,1);
     renderList(); syncButtons();
+    if(onWatchlistChange) onWatchlistChange(title,added);
+    else showToast(added?"🎌 Adicionado à sua lista: "+title:"Removido da lista: "+title);
   }
   document.querySelectorAll("[data-add]").forEach(function(btn){
     btn.addEventListener("click",function(){ toggleTitle(btn.getAttribute("data-add")); });
@@ -3291,19 +3306,103 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
       renderAuth();
     });
   }
+  /* ---------- minha lista salva na conta ----------
+     A lista fica guardada nos dados da conta no Supabase
+     (user_metadata.minha_lista): entra de novo, em qualquer aparelho,
+     e ela volta. Não precisa de tabela nova no banco. */
+  var wlSaveTimer=null, wlSavePromise=null, wlSaving=false, wlDirty=false;
+  function saveWatchlistNow(){
+    if(!session||!session.user) return Promise.resolve(false);
+    var snapshot=watchlist.slice(), token=session.access_token, uid=session.user.id;
+    /* manda junto o resto dos dados da conta (nome, favorito) pra nada se perder */
+    var data={};
+    var metaAtual=session.user.user_metadata||{};
+    Object.keys(metaAtual).forEach(function(k){ data[k]=metaAtual[k]; });
+    data.minha_lista=snapshot;
+    wlDirty=false;
+    updateWlHint("saving");
+    return sbFetch("/auth/v1/user",{method:"PUT",token:token,
+      body:{data:data}}).then(function(res){
+      if(res.ok){
+        if(session&&session.user&&session.user.id===uid){
+          var meta=session.user.user_metadata||{};
+          meta.minha_lista=snapshot;
+          session.user.user_metadata=meta;
+        }
+        updateWlHint("saved");
+        return true;
+      }
+      wlDirty=true;
+      updateWlHint("error");
+      return false;
+    });
+  }
+  function flushWatchlistSave(){
+    if(wlSaving) return wlSavePromise;
+    if(!session||!session.user) return Promise.resolve(false);
+    wlSaving=true;
+    wlSavePromise=saveWatchlistNow().then(function(ok){
+      wlSaving=false;
+      /* mexeu na lista enquanto salvava: salva a versão mais nova */
+      if(wlDirty&&session&&session.user) return flushWatchlistSave();
+      return ok;
+    });
+    return wlSavePromise;
+  }
+  function scheduleWatchlistSave(){
+    if(!session||!session.user){ updateWlHint(); return; }
+    wlDirty=true;
+    updateWlHint("saving");
+    clearTimeout(wlSaveTimer);
+    wlSaveTimer=setTimeout(function(){
+      flushWatchlistSave().then(function(ok){
+        if(!ok) showToast("⚠️ Não consegui salvar a lista na conta — confere a internet e tenta de novo.");
+      });
+    },350);
+  }
+  onWatchlistChange=function(title,added){
+    if(session&&session.user){
+      showToast(added?"🎌 Adicionado e salvando na sua conta: "+title
+                     :"Removido da lista: "+title);
+      scheduleWatchlistSave();
+    } else {
+      showToast(added?"🎌 Adicionado nesta visita — entra na conta pra ficar salvo: "+title
+                     :"Removido da lista: "+title);
+      updateWlHint();
+    }
+  };
+  function loadWatchlistFromAccount(){
+    if(!session||!session.user) return;
+    if(watchlistOwner===session.user.id) return; /* só renovou a sessão */
+    var meta=session.user.user_metadata||{};
+    var saved=Array.isArray(meta.minha_lista)
+      ? meta.minha_lista.filter(function(t){ return typeof t==="string"&&t; }) : [];
+    /* o que foi marcado antes de entrar entra junto, sem duplicar */
+    var pending=watchlistOwner===null?watchlist.slice():[];
+    watchlist=saved.slice();
+    pending.forEach(function(t){ if(watchlist.indexOf(t)===-1) watchlist.push(t); });
+    watchlistOwner=session.user.id;
+    renderList(); syncButtons(); updateWlHint("saved");
+    if(watchlist.length!==saved.length) scheduleWatchlistSave();
+  }
+  function clearWatchlist(){
+    clearTimeout(wlSaveTimer);
+    watchlist=[]; watchlistOwner=null; wlDirty=false;
+    renderList(); syncButtons(); updateWlHint();
+  }
   function setSession(data){
     session={access_token:data.access_token,refresh_token:data.refresh_token,user:data.user};
     clearTimeout(refreshTimer);
     var ms=Math.max(30000,((data.expires_in||3600)-60)*1000);
     refreshTimer=setTimeout(refreshSession,ms);
-    renderAuth(); loadProfile();
+    renderAuth(); loadProfile(); loadWatchlistFromAccount();
   }
   function refreshSession(){
     if(!session||!session.refresh_token) return;
     sbFetch("/auth/v1/token?grant_type=refresh_token",
       {method:"POST",body:{refresh_token:session.refresh_token}}).then(function(res){
       if(res.ok&&res.data.access_token) setSession(res.data);
-      else { session=null; memberData=null; renderAuth(); }
+      else { session=null; memberData=null; renderAuth(); clearWatchlist(); }
     });
   }
 
@@ -3447,13 +3546,25 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
     });
   });
 
-  /* sair */
+  /* sair: salva a lista antes, pra nada se perder ao sair */
   document.getElementById("logoutBtn").addEventListener("click",function(){
-    var token=session&&session.access_token;
-    session=null; memberData=null; clearTimeout(refreshTimer);
-    renderAuth(); showAuthTab("login");
-    authMsg("loginMsg","Você saiu da conta. Até já! 👋","info");
-    if(token) sbFetch("/auth/v1/logout",{method:"POST",token:token});
+    var btn=this;
+    function doLogout(){
+      var token=session&&session.access_token;
+      session=null; memberData=null; clearTimeout(refreshTimer);
+      renderAuth(); showAuthTab("login"); clearWatchlist();
+      authMsg("loginMsg","Você saiu da conta. Sua lista ficou salva — é só entrar de novo. Até já! 👋","info");
+      if(token) sbFetch("/auth/v1/logout",{method:"POST",token:token});
+    }
+    if(session&&session.user&&(wlDirty||wlSaving)){
+      setBusy(btn,true,"Salvando sua lista…");
+      clearTimeout(wlSaveTimer);
+      flushWatchlistSave().then(function(ok){
+        setBusy(btn,false,"🚪 Sair da conta");
+        if(ok) doLogout();
+        else authMsg("loginMsg","Não consegui salvar sua lista agora — confere a internet e toca em sair de novo, pra lista não se perder.","err");
+      });
+    } else doLogout();
   });
 
   /* carteirinha: baixar / copiar */
@@ -3527,7 +3638,7 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
       location.hash="cadastro";
     });
   })();
-  renderAuth();
+  renderAuth(); updateWlHint();
 
   /* ---------- enquete de classes do Mu (salva no banco) ---------- */
   var myClassVote=null;
