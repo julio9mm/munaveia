@@ -33,25 +33,42 @@ h1,h2,h3,.display{font-family:Montserrat,Archivo,sans-serif}
 /* ---------- top bar ---------- */
 .topbar{position:sticky;top:0;z-index:50;background:rgba(7,8,13,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 .topbar .wrap{max-width:1380px}
-.topbar-in{display:flex;align-items:center;gap:6px 12px;padding:8px 0 4px;flex-wrap:wrap}
+/* cabeçalho em duas fileiras organizadas:
+   1ª) logo à esquerda · busca, lista e Área do Membro à direita, mesma altura
+   2ª) menu ocupando a largura toda, itens distribuídos por igual, com divisor */
+.topbar-in{display:flex;align-items:center;gap:10px 14px;padding:12px 0 0;flex-wrap:wrap}
 .logo{text-decoration:none;line-height:1;flex:none}
-.logo .name{font-family:Montserrat,sans-serif;font-weight:900;font-size:20px;letter-spacing:.5px;white-space:nowrap}
+.logo .name{font-family:Montserrat,sans-serif;font-weight:900;font-size:22px;letter-spacing:.5px;white-space:nowrap}
 .logo .name b{color:var(--red)}
-.logo .domain{display:block;font-size:9px;color:var(--gold);letter-spacing:2.2px;font-weight:700;margin-top:2px}
-nav.main{display:flex;gap:0;flex-wrap:wrap;order:3;width:100%;flex:none;justify-content:center;min-width:0}
-nav.main a{text-decoration:none;font-weight:600;font-size:13.5px;padding:7px 7px;border-radius:9px;color:var(--muted);white-space:nowrap}
+.logo .domain{display:block;font-size:9px;color:var(--gold);letter-spacing:2.4px;font-weight:700;margin-top:3px}
+nav.main{display:flex;gap:2px;flex-wrap:nowrap;order:3;width:100%;flex:none;min-width:0;
+  margin-top:2px;padding:8px 0 10px;border-top:1px solid var(--line)}
+nav.main a{flex:1 1 auto;display:flex;align-items:center;justify-content:center;text-align:center;
+  text-decoration:none;font-weight:600;font-size:13.5px;line-height:1.2;padding:9px 4px;
+  border-radius:9px;color:var(--muted);white-space:nowrap}
 nav.main a:hover{color:#fff;background:var(--panel2)}
 nav.main a.on{color:#fff;background:var(--red)}
-nav.main a.cadastro-link{background:var(--red);color:#fff;border-radius:999px;padding:7px 15px;margin:0 5px;font-weight:800}
+nav.main a.cadastro-link{background:var(--red);color:#fff;border-radius:999px;padding:9px 10px;margin:0 4px;font-weight:800}
 nav.main a.cadastro-link:hover{background:var(--red-d)}
 nav.main a.cadastro-link.on{box-shadow:inset 0 0 0 2px var(--gold)}
 nav.main a.mu-link{color:var(--gold)}
 nav.main a.mu-link.on{color:#fff}
-.search{margin-left:auto;display:flex;gap:6px;align-items:center;flex:none}
+.search{margin-left:auto;display:flex;gap:8px;align-items:center;flex:none}
 .search input{background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:999px;
-  padding:7px 13px;font:inherit;font-size:13.5px;width:152px;min-height:36px}
+  padding:8px 14px;font:inherit;font-size:13.5px;width:168px;height:42px;min-height:42px}
 .search input:focus{outline:2px solid var(--red);outline-offset:1px}
-.list-btn{background:var(--red);color:#fff;border:0;border-radius:999px;padding:7px 13px;font-weight:700;font-size:13.5px;white-space:nowrap;min-height:36px}
+.list-btn{background:var(--red);color:#fff;border:0;border-radius:999px;padding:8px 15px;font-weight:700;font-size:13.5px;white-space:nowrap;height:42px;min-height:42px}
+/* computador menor / tablet deitado: encolhe busca e login pra caber numa fileira só,
+   e o menu aperta a fonte em vez de quebrar desalinhado */
+@media (min-width:821px) and (max-width:1180px){
+  .logo .name{font-size:19px}
+  .search input{width:118px}
+  .list-btn{padding:8px 11px}
+  .member-fields input{width:80px}
+  nav.main{gap:0}
+  nav.main a{font-size:11.5px;letter-spacing:-.2px;padding:8px 1px}
+  nav.main a.cadastro-link{padding:8px 5px;margin:0 2px}
+}
 .list-btn:hover{background:var(--red-d)}
 .list-btn .count{background:#fff;color:var(--red-d);border-radius:999px;padding:0 7px;margin-left:5px;font-weight:800}
 
@@ -249,7 +266,7 @@ section{padding:58px 0 10px}
 .vote-btn{margin-top:9px;background:var(--panel2);border:1px solid var(--line);color:#fff;border-radius:10px;font-weight:800;padding:10px;width:100%}
 .vote-btn:hover{border-color:var(--gold);color:var(--gold)}
 .vote-card.voted .vote-btn{background:var(--gold);border-color:var(--gold);color:#1a1200}
-.vote-panel{background:linear-gradient(180deg,#191024,var(--panel) 55%);border:1px solid #43305e;border-radius:var(--radius);padding:20px;position:sticky;top:86px}
+.vote-panel{background:linear-gradient(180deg,#191024,var(--panel) 55%);border:1px solid #43305e;border-radius:var(--radius);padding:20px;position:sticky;top:140px}
 .vote-panel h3{margin:0 0 4px;font-size:22px}
 .vote-panel .hint{color:var(--muted);font-size:14px;margin:0 0 16px}
 .vote-count{font-weight:800;color:var(--gold)}
@@ -366,9 +383,9 @@ fieldset.field{border:0;padding:0;margin:0 0 18px}
 
 /* ---------- conta: entrar / criar conta / recuperar senha ---------- */
 /* caixinha de login no cabeçalho, no estilo do site (vermelho/dourado) */
-.member-box{flex:none;display:flex;align-items:center;gap:6px;min-width:0;max-width:100%;
+.member-box{flex:none;display:flex;align-items:center;gap:7px;min-width:0;max-width:100%;min-height:42px;
   background:linear-gradient(180deg,#1a0d14,#10131f 70%);border:1px solid rgba(245,185,66,.7);
-  border-radius:10px;padding:5px 8px;box-shadow:0 0 0 1px rgba(255,30,45,.3),0 6px 18px rgba(0,0,0,.4)}
+  border-radius:12px;padding:5px 10px;box-shadow:0 0 0 1px rgba(255,30,45,.3),0 6px 18px rgba(0,0,0,.4)}
 .member-box[hidden]{display:none}
 .member-box.invalid{border-color:var(--red);box-shadow:0 0 0 1px var(--red)}
 .member-box-title{font-family:Montserrat,sans-serif;font-weight:900;font-size:9.5px;letter-spacing:.5px;
@@ -492,7 +509,7 @@ footer .sig{color:var(--muted);font-weight:600}
   opacity:0;pointer-events:none;transition:.3s;z-index:90;max-width:92vw;text-align:center}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 
-section[id],div[id]{scroll-margin-top:72px}
+section[id],div[id]{scroll-margin-top:126px}
 
 /* ---------- abas: página principal × catálogo × privacidade/termos/contato ---------- */
 /* na página principal não aparece o texto comprido: só os botões do rodapé */
