@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
-<script>(function(){var v=location.hash.slice(1);document.documentElement.setAttribute("data-view",v.indexOf("noticia-")===0?"noticia":["catalogo","episodios","quiz","cadastro","adm","privacidade","termos","contato","noticias-animes","noticias-mangas","noticias-games"].indexOf(v)>-1?v:"inicio");})();</script>
+<script>(function(){var v=location.hash.slice(1);document.documentElement.setAttribute("data-view",v.indexOf("noticia-")===0?"noticia":["catalogo","episodios","lancamentos","quiz","cadastro","adm","privacidade","termos","contato","noticias-animes","noticias-mangas","noticias-games"].indexOf(v)>-1?v:"inicio");})();</script>
 <title>Mu na Veia — Animes &amp; Mu Online | munaveia.com.br</title>
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://munaveia.com.br/">
@@ -747,7 +747,7 @@ section[id],div[id]{scroll-margin-top:126px}
 
 /* ---------- abas: página principal × catálogo × privacidade/termos/contato ---------- */
 /* na página principal não aparece o texto comprido: só os botões do rodapé */
-html[data-view="inicio"] #catalogo,html[data-view="inicio"] #episodios,html[data-view="inicio"] #quiz,html[data-view="inicio"] #cadastro,html[data-view="inicio"] #adm,
+html[data-view="inicio"] #catalogo,html[data-view="inicio"] #episodios,html[data-view="inicio"] #lancamentos,html[data-view="inicio"] #quiz,html[data-view="inicio"] #cadastro,html[data-view="inicio"] #adm,
 html[data-view="inicio"] #privacidade,
 html[data-view="inicio"] #termos,html[data-view="inicio"] #contato,
 html[data-view="inicio"] #noticias-animes,html[data-view="inicio"] #noticias-mangas,
@@ -776,6 +776,12 @@ html[data-view="episodios"] .catalog-teaser,html[data-view="episodios"] .ad-wrap
 html[data-view="episodios"] .signup,html[data-view="episodios"] .mu-section,
 html[data-view="episodios"] section:not(#episodios){display:none}
 html[data-view="episodios"] #episodios{padding-top:30px}
+/* lançamentos: aba própria, sozinha na tela (fora da página principal, pra ela ficar mais leve) */
+html[data-view="lancamentos"] .hero,html[data-view="lancamentos"] .countdown,
+html[data-view="lancamentos"] .catalog-teaser,html[data-view="lancamentos"] .ad-wrap,
+html[data-view="lancamentos"] .signup,html[data-view="lancamentos"] .mu-section,
+html[data-view="lancamentos"] section:not(#lancamentos){display:none}
+html[data-view="lancamentos"] #lancamentos{padding-top:30px}
 /* quiz: aba própria, sozinho na tela (fora da página principal) */
 html[data-view="quiz"] .hero,html[data-view="quiz"] .countdown,
 html[data-view="quiz"] .catalog-teaser,html[data-view="quiz"] .ad-wrap,
@@ -1265,6 +1271,7 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
 <!-- ================= LANÇAMENTOS ================= -->
 <section id="lancamentos">
   <div class="wrap">
+    <a class="back-home" href="#inicio">← Voltar pra página principal</a>
     <div class="sec-head"><h2>📅 Lançamentos <span class="accent">que vêm aí</span></h2></div>
     <p class="sec-sub">A temporada de <b>inverno 2027</b> (janeiro a março no Japão) vem pesada: remake de One Piece, volta de One Punch Man e Sakamoto Days, e até Sekiro virando anime. Datas de estreia no Japão — podem mudar até o lançamento.</p>
 
@@ -5340,7 +5347,7 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
   });
 
   /* ---------- abas: página principal × catálogo × episódios × cadastro × privacidade/termos/contato ---------- */
-  var ABA_PROPRIA = {catalogo:1, episodios:1, quiz:1, cadastro:1, adm:1, privacidade:1, termos:1, contato:1,
+  var ABA_PROPRIA = {catalogo:1, episodios:1, lancamentos:1, quiz:1, cadastro:1, adm:1, privacidade:1, termos:1, contato:1,
     "noticias-animes":1, "noticias-mangas":1, "noticias-games":1, noticia:1};
   function currentView(){
     var v=document.documentElement.getAttribute("data-view");
