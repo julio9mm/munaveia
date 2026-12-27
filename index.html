@@ -113,7 +113,7 @@
 <meta name="description" content="Mu na Veia: top melhores animes, catálogo com 2000 animes com capa pra pesquisar, episódios da semana de segunda a domingo com horário de Brasília e onde assistir oficial, lançamentos de 2027, votação dos visitantes, notícias de animes, mangás e games em abas separadas (atualizações, lançamentos, mais vendidos, volumes do mês e recomendações), curiosidades, cadastro no site e o futuro servidor de Mu Online do munaveia.com.br.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&family=Archivo:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Montserrat:wght@700;800;900&family=Archivo:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#07080d; --bg2:#0b0d16; --panel:#111423; --panel2:#171b2e;
@@ -139,8 +139,20 @@ h1,h2,h3,.display{font-family:Montserrat,Archivo,sans-serif}
    2ª) menu ocupando a largura toda, itens distribuídos por igual, com divisor */
 .topbar-in{display:flex;align-items:center;gap:10px 14px;padding:12px 0 0;flex-wrap:wrap}
 .logo{text-decoration:none;line-height:1;flex:none}
-.logo .name{font-family:Montserrat,sans-serif;font-weight:900;font-style:italic;font-size:22px;letter-spacing:.5px;white-space:nowrap;color:#fff}
-.logo .name b{background:linear-gradient(92deg,#ff2a4d,#ff0033 55%,#ff4d1f);-webkit-background-clip:text;background-clip:text;color:transparent}
+/* MU NA VEIA de cima (topo e menu do celular) com a MESMA fonte e o
+   MESMO efeito do esboço e do título grandão logo abaixo: letra bem
+   grossa e inclinada, MU NA branco com sombra vermelha dura, VEIA
+   vermelho brilhando e o risco vermelho saindo pra direita.
+   Só CSS parado e leve — sem animação e sem fogo, pra não pesar. */
+.logo .name{position:relative;display:inline-block;padding-right:12px;
+  font-family:"Archivo Black",Montserrat,sans-serif;font-weight:400;font-size:21px;
+  letter-spacing:.2px;white-space:nowrap;color:#fff;transform:skewX(-9deg);
+  filter:drop-shadow(2px 2px 0 rgba(255,0,51,.8)) drop-shadow(0 0 10px rgba(255,30,45,.4))}
+.logo .name b{background:linear-gradient(94deg,#ff1744,#ff0033 48%,#ff4d1f 96%);
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.logo .name::after{content:"";position:absolute;right:-4px;bottom:1px;width:36px;height:4px;
+  background:linear-gradient(90deg,#ff0033,#ff4d1f,transparent);
+  clip-path:polygon(0 35%,100% 0,88% 100%,0 78%);transform:skewX(-28deg);opacity:.95}
 .logo .domain{display:block;font-size:9px;color:var(--gold);letter-spacing:2.4px;font-weight:700;margin-top:3px}
 nav.main{display:flex;gap:4px;flex-wrap:nowrap;order:3;width:100%;flex:none;min-width:0;
   margin-top:2px;padding:8px 0 10px;border-top:1px solid var(--line)}
@@ -207,7 +219,8 @@ nav.main .nav-sub a.on{background:var(--red);color:#fff}
 .list-btn:hover{background:var(--red-d)}
 .list-btn .count{background:#fff;color:var(--red-d);border-radius:999px;padding:0 7px;margin-left:5px;font-weight:800}
 
-/* ---------- hero: desenho do site (parado, sem efeito) ---------- */
+/* ---------- hero: desenho do site; o título tem o efeito do esboço
+   só em CSS parado e leve (sem fogo animado, que pesava o site) ---------- */
 .hero{position:relative;overflow:hidden;border-bottom:1px solid rgba(255,60,40,.35);background:#05060a}
 .hero-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:74% 26%;
   filter:saturate(1.3) contrast(1.09) brightness(.94)}
@@ -223,18 +236,40 @@ nav.main .nav-sub a.on{background:var(--red);color:#fff}
   letter-spacing:2px;padding:7px 16px;border-radius:999px;text-transform:uppercase}
 .hero .kicker::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--red);
   box-shadow:0 0 10px 2px rgba(255,30,45,.8);animation:blink 1.8s infinite}
-.hero h1{font-size:clamp(66px,11.5vw,150px);font-weight:900;font-style:italic;line-height:.88;
-  margin:20px 0 8px;letter-spacing:-1px}
-.hero h1 .mu-na{display:block;background:linear-gradient(180deg,#fff 30%,#cfd6e8);
+/* MU NA VEIA grandão, embaixo do topo: mesma fonte e mesmo efeito do
+   esboço (e do logo de cima) — letra grossa inclinada, MU NA branco
+   com sombra vermelha dura e riscos vermelhos atravessando, VEIA
+   vermelho brilhando com os riscos saindo pra direita. */
+.hero h1{position:relative;width:max-content;max-width:100%;
+  font-family:"Archivo Black",Montserrat,sans-serif;
+  font-size:clamp(60px,10.5vw,138px);font-weight:400;line-height:.94;
+  margin:22px 0 10px;letter-spacing:0;transform:skewX(-8deg);transform-origin:left center}
+/* riscos finos vermelhos saindo das letras, igual ao esboço */
+.hero h1::before,.hero h1::after{content:"";position:absolute;pointer-events:none;
+  transform:skewX(-26deg);opacity:.9;
+  -webkit-mask-image:linear-gradient(90deg,#000 45%,transparent 98%);
+  mask-image:linear-gradient(90deg,#000 45%,transparent 98%);
+  background:
+    linear-gradient(180deg,transparent 0 14%,rgba(255,0,51,.95) 20% 32%,transparent 40%),
+    linear-gradient(180deg,transparent 0 48%,rgba(255,77,31,.8) 54% 64%,transparent 72%),
+    linear-gradient(180deg,transparent 0 80%,rgba(255,0,51,.55) 85% 93%,transparent 100%)}
+.hero h1::before{top:.8em;left:64%;width:1.7em;height:.13em}
+.hero h1::after{top:1.34em;left:60%;width:1.9em;height:.16em}
+.hero h1 .mu-na{position:relative;display:block;width:max-content;max-width:100%;
+  padding-right:.1em;
+  background:linear-gradient(180deg,#fff 18%,#fff 56%,#c9d2e8 92%);
   -webkit-background-clip:text;background-clip:text;color:transparent;
-  filter:drop-shadow(0 5px 22px rgba(0,0,0,.75))}
-.hero h1 .veia{position:relative;display:inline-block;padding-right:.3em;
-  background:linear-gradient(94deg,#ff2a4d 8%,#ff0033 52%,#ff4d1f 96%);
+  filter:drop-shadow(3px 3px 0 rgba(255,0,51,.92)) drop-shadow(0 0 22px rgba(255,30,45,.4))
+    drop-shadow(0 8px 26px rgba(0,0,0,.8))}
+.hero h1 .veia{position:relative;display:inline-block;padding-right:.42em;
+  background:linear-gradient(96deg,#ff1744 0%,#ff0033 40%,#ff2a1f 74%,#ff6a00 106%);
   -webkit-background-clip:text;background-clip:text;color:transparent;
-  filter:drop-shadow(0 0 14px rgba(255,20,50,.45)) drop-shadow(0 6px 26px rgba(0,0,0,.7))}
-.hero h1 .veia::after{content:"";position:absolute;left:-4%;right:-8%;bottom:.06em;height:.075em;
-  background:linear-gradient(90deg,transparent,#ff1e3c 22%,#ff6a1f 78%,transparent);
-  transform:skewX(-24deg);filter:blur(1px);opacity:.9}
+  filter:drop-shadow(3px 3px 0 rgba(90,0,10,.92)) drop-shadow(0 0 28px rgba(255,20,50,.68))
+    drop-shadow(0 8px 28px rgba(0,0,0,.75))}
+.hero h1 .veia::after{content:"";position:absolute;left:-2%;right:-12%;bottom:.03em;height:.055em;
+  pointer-events:none;transform:skewX(-26deg);opacity:.95;
+  background:linear-gradient(90deg,transparent,#ff0033 18%,#ff4d1f 72%,transparent);
+  clip-path:polygon(0 42%,100% 8%,94% 100%,0 82%)}
 .hero p.lead{font-size:clamp(17px,2.3vw,20.5px);color:#e6e8f4;max-width:590px;margin:18px 0 28px;
   text-shadow:0 2px 14px rgba(0,0,0,.85)}
 .hero p.lead b{color:var(--gold)}
@@ -256,7 +291,7 @@ nav.main .nav-sub a.on{background:var(--red);color:#fff}
 @media (max-width:820px){
   .hero-bg{object-position:70% 24%}
   .hero-in{padding:44px 18px 38px}
-  .hero h1{font-size:clamp(58px,17vw,92px)}
+  .hero h1{font-size:clamp(52px,15.5vw,86px)}
   .hero-ctas{flex-direction:column;align-items:stretch;max-width:340px}
   .hero-ctas .btn{padding:14px 16px;font-size:14.5px;white-space:nowrap}
   .hero-stats{grid-template-columns:1fr 1fr;margin-top:32px}
@@ -994,6 +1029,13 @@ fieldset.field{border:0;padding:0;margin:0 0 18px}
 footer{border-top:1px solid var(--line);margin-top:60px;padding:28px 0 40px;color:var(--faint);font-size:14px}
 .footer-in{display:flex;gap:14px;flex-wrap:wrap;align-items:center;justify-content:space-between}
 footer .sig{color:var(--muted);font-weight:600}
+/* o MU NA VEIA lá de baixo (rodapé) na mesma fonte e mesmo efeito */
+footer .sig .brand{display:inline-block;transform:skewX(-9deg);padding-right:8px;
+  font-family:"Archivo Black",Montserrat,sans-serif;font-weight:400;font-size:15px;
+  letter-spacing:.2px;color:#fff;text-transform:uppercase;
+  filter:drop-shadow(1.5px 1.5px 0 rgba(255,0,51,.85)) drop-shadow(0 0 8px rgba(255,30,45,.35))}
+footer .sig .brand b{background:linear-gradient(94deg,#ff1744,#ff0033 48%,#ff4d1f 96%);
+  -webkit-background-clip:text;background-clip:text;color:transparent}
 
 /* parte de baixo no celular: Sobre + fontes + rodapé alinhados */
 @media (max-width:640px){
@@ -3320,7 +3362,7 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
 
 <footer>
   <div class="wrap footer-in">
-    <span class="sig">Mu na Veia © 2026 — Por Julio Oliveira</span>
+    <span class="sig"><span class="brand">MU NA <b>VEIA</b></span> © 2026 — Por Julio Oliveira</span>
     <nav class="footer-links" aria-label="Links institucionais">
       <a href="#sobre">Sobre</a>
       <a href="#privacidade">Política de Privacidade</a>
