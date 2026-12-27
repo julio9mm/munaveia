@@ -759,7 +759,7 @@ button.wl-title:hover{color:var(--gold)}
 section[id],div[id]{scroll-margin-top:126px}
 
 /* ---------- abas: página principal × páginas separadas ---------- */
-/* página principal leve, só com: capa, Top 10, 4 últimas notícias,
+/* página principal leve, só com: capa, Top 10, 6 principais notícias,
    partezinha do Mu Online, votação e um espaço de publicidade.
    Todo o resto (catálogo, episódios, lançamentos, arquivo de notícias,
    curiosidades, quiz, cadastro, Mu Online completo, sobre e textos
@@ -837,7 +837,7 @@ html[data-view="noticia"] .catalog-teaser,html[data-view="noticia"] .ad-wrap,
 html[data-view="noticia"] .mu-section,html[data-view="noticia"] .signup{display:none}
 html[data-view="noticia"] #noticia{padding-top:30px}
 /* arquivo completo de notícias, curiosidades e sobre: cada um na sua
-   página separada (na principal ficam só as 4 últimas notícias) */
+   página separada (na principal ficam só as 6 principais notícias) */
 html[data-view="noticias"] section:not(#noticias),
 html[data-view="curiosidades"] section:not(#curiosidades),
 html[data-view="sobre"] section:not(#sobre),
@@ -1218,8 +1218,8 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
   </div>
 </section>
 
-<!-- ================= ÚLTIMAS NOTÍCIAS (principal: só as 4 mais recentes) =================
-     Os cards são copiados automaticamente dos 4 primeiros de #newsGrid
+<!-- ================= ÚLTIMAS NOTÍCIAS (principal: só as 6 principais) =================
+     Os cards são copiados automaticamente dos 6 primeiros de #newsGrid
      (página de Notícias) — atualizar lá atualiza aqui junto. -->
 <section id="ultimas-noticias">
   <div class="wrap">
@@ -1498,7 +1498,7 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
 </section>
 
 <!-- ================= NOTÍCIAS (aba própria: arquivo completo) =================
-     Na página principal aparecem só as 4 últimas (#ultimas-noticias),
+     Na página principal aparecem só as 6 principais (#ultimas-noticias),
      copiadas automaticamente dos primeiros cards daqui. -->
 <section id="noticias">
   <div class="wrap">
@@ -1517,7 +1517,7 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
     </div>
 
     <!-- ATUALIZAR NOTÍCIAS: edite só os cards daqui (#newsGrid, página de
-         Notícias), os mais novos primeiro. Os 4 primeiros aparecem sozinhos
+         Notícias), os mais novos primeiro. Os 6 primeiros aparecem sozinhos
          nas "Últimas notícias" da página principal. Cada card leva
          data-area="animes", "mangas" ou "games" (pode ter dois,
          ex.: data-area="games animes" pra jogo que virou anime) e aparece
@@ -3887,13 +3887,13 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
   });
 
   /* ---------- últimas notícias da página principal ----------
-     Só as 4 mais recentes (os 4 primeiros cards do arquivo, que fica
+     Só as 6 principais (os 6 primeiros cards do arquivo, que fica
      na página de Notícias): cópia automática, então atualizar o arquivo
      atualiza a principal junto, sem editar nada duas vezes. */
   var latestGrid=document.getElementById("latestNewsGrid");
   if(latestGrid){
     document.querySelectorAll("#newsGrid .news-card").forEach(function(card,i){
-      if(i>=4) return;
+      if(i>=6) return;
       var copy=card.cloneNode(true);
       copy.removeAttribute("style"); /* o filtro do arquivo não esconde a cópia */
       latestGrid.appendChild(copy);
@@ -5449,7 +5449,7 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
   });
 
   /* ---------- abas: página principal leve × páginas separadas ----------
-     Na principal ficam só capa, Top 10, 4 últimas notícias, partezinha
+     Na principal ficam só capa, Top 10, 6 principais notícias, partezinha
      do Mu Online e votação; todo o resto abre em página separada. */
   var ABA_PROPRIA = {catalogo:1, episodios:1, lancamentos:1, quiz:1, cadastro:1, adm:1, privacidade:1, termos:1, contato:1,
     noticias:1, "noticias-animes":1, "noticias-mangas":1, "noticias-games":1, noticia:1,
