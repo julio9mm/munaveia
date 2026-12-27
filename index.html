@@ -5,6 +5,58 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <script>(function(){var v=location.hash.slice(1);document.documentElement.setAttribute("data-view",v.indexOf("noticia-")===0?"noticia":(v==="classes"||v==="roadmap")?"mu-online":["catalogo","episodios","lancamentos","quiz","cadastro","adm","privacidade","termos","contato","noticias","noticias-animes","noticias-mangas","noticias-games","curiosidades","sobre","mu-online"].indexOf(v)>-1?v:"inicio");})();</script>
+<script>
+/* Painel do usuário (Minha conta) e painel ADM: caminho direto e
+   independente do restante da página. O toque nesses links — o azul
+   da Área do Membro e os itens Minha conta/ADM do menu do celular —
+   abre a tela do painel na hora: fecha o menu, troca a página e volta
+   pro topo, mesmo dentro de aplicativo ou se alguma outra parte da
+   navegação falhar no caminho. O clique não é cancelado: o restante
+   (aba de entrar/criar conta, carregar os números do ADM) segue pelo
+   caminho normal logo em seguida. */
+(function(){
+  function abrirPainel(id){
+    document.documentElement.setAttribute("data-view",id);
+    var nav=document.getElementById("mainNav");
+    if(nav) nav.classList.remove("open");
+    if(document.body) document.body.style.overflow="";
+    var btn=document.getElementById("menuBtn");
+    if(btn){ btn.setAttribute("aria-expanded","false");
+      btn.setAttribute("aria-label","Abrir menu"); }
+    var ic=document.getElementById("menuBtnIcon");
+    if(ic) ic.textContent="☰";
+    var lb=document.getElementById("menuBtnLabel");
+    if(lb) lb.textContent="Menu";
+    if(nav) Array.prototype.forEach.call(nav.getElementsByTagName("a"),
+      function(a){ a.classList.toggle("on",a.getAttribute("href")==="#"+id); });
+    try{ if(location.hash!=="#"+id) history.pushState(null,"","#"+id); }
+    catch(e){ try{ location.hash=id; }catch(e2){} }
+    var raiz=document.documentElement;
+    raiz.style.scrollBehavior="auto";
+    try{ window.scrollTo(0,0); }catch(e){}
+    raiz.style.scrollBehavior="";
+  }
+  document.addEventListener("click",function(e){
+    var el=e.target;
+    while(el&&el!==document){
+      if(el.id==="admCardBtn"){ abrirPainel("adm"); return; }
+      if(el.tagName==="A"){
+        var h=el.getAttribute("href");
+        if(h==="#cadastro"||h==="#adm") abrirPainel(h.slice(1));
+        return;
+      }
+      el=el.parentNode;
+    }
+  },true);
+  /* chegou no endereço do painel (link, voltar do navegador): abre ele */
+  window.addEventListener("hashchange",function(){
+    var id=location.hash.slice(1);
+    if((id==="cadastro"||id==="adm")&&
+       document.documentElement.getAttribute("data-view")!==id)
+      abrirPainel(id);
+  });
+})();
+</script>
 <title>Mu na Veia — Animes &amp; Mu Online | munaveia.com.br</title>
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://munaveia.com.br/">
@@ -1007,13 +1059,13 @@ html[data-view="contato"] #contato{padding-top:30px}
 html[data-view="cadastro"] .hero,html[data-view="cadastro"] .countdown,
 html[data-view="cadastro"] .catalog-teaser,html[data-view="cadastro"] .ad-wrap,
 html[data-view="cadastro"] .mu-section,html[data-view="cadastro"] section{display:none}
-html[data-view="cadastro"] #cadastro{margin-top:0;padding-top:30px}
+html[data-view="cadastro"] #cadastro{display:block;margin-top:0;padding-top:30px}
 /* painel ADM: aba própria, sozinho na tela (o conteúdo só entra logado como dono) */
 html[data-view="adm"] .hero,html[data-view="adm"] .countdown,
 html[data-view="adm"] .catalog-teaser,html[data-view="adm"] .ad-wrap,
 html[data-view="adm"] .mu-section,html[data-view="adm"] .signup,
 html[data-view="adm"] section:not(#adm){display:none}
-html[data-view="adm"] #adm{padding-top:30px}
+html[data-view="adm"] #adm{display:block;padding-top:30px}
 /* página interna de uma notícia: sozinha na tela, como as outras abas */
 html[data-view="noticia"] section:not(#noticia),
 html[data-view="noticia"] .hero,html[data-view="noticia"] .countdown,
@@ -1074,6 +1126,10 @@ html[data-view="lancamentos"] .countdown{display:block}
   .member-links a{padding:2px 0}
   .member-logged-info{flex:1}
   .member-logged .member-links{flex:none;justify-content:flex-start;margin-left:0;font-size:11px}
+  /* logado, "Minha conta" (azul) e "Sair" com área de toque de verdade
+     no celular — antes era um textinho de 11px, fácil de errar o toque */
+  .member-logged .member-links{font-size:12.5px;gap:14px}
+  .member-logged .member-links a,.member-logged .member-links button{padding:7px 6px}
   /* menu no celular: o botão ☰ Menu abre uma tela de menu em tela cheia,
      no modelo do esboço aprovado — lista escura organizada por seções
      (Principal · Conteúdo · Conta), cada destino numa fileira com ícone à
@@ -1335,7 +1391,7 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
       <span class="member-logged-info">
         <b id="headerLoggedName">👤 Membro</b>
         <span class="member-links member-links-row">
-          <a href="#cadastro">Minha conta</a>
+          <a href="#cadastro" id="headerMinhaConta">Minha conta</a>
           <button type="button" id="headerLogout">Sair</button>
         </span>
       </span>
