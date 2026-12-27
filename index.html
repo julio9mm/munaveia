@@ -6,16 +6,20 @@
 <meta name="color-scheme" content="dark">
 <script>(function(){var v=location.hash.slice(1);document.documentElement.setAttribute("data-view",v.indexOf("noticia-")===0?"noticia":(v==="classes"||v==="roadmap")?"mu-online":["catalogo","episodios","lancamentos","quiz","cadastro","adm","privacidade","termos","contato","noticias","noticias-animes","noticias-mangas","noticias-games","curiosidades","sobre","mu-online"].indexOf(v)>-1?v:"inicio");})();</script>
 <script>
-/* Painel do usuário (Minha conta) e painel ADM: caminho direto e
-   independente do restante da página. O toque nesses links — o azul
-   da Área do Membro e os itens Minha conta/ADM do menu do celular —
-   abre a tela do painel na hora: fecha o menu, troca a página e volta
-   pro topo, mesmo dentro de aplicativo ou se alguma outra parte da
-   navegação falhar no caminho. O clique não é cancelado: o restante
-   (aba de entrar/criar conta, carregar os números do ADM) segue pelo
-   caminho normal logo em seguida. */
+/* Painel do usuário (Minha conta) e painel ADM: o toque nesses links
+   — o azul da Área do Membro e os itens Minha conta/ADM do menu do
+   celular — abre a tela do painel DIRETO aqui, sem mudar o endereço
+   da página (nada de #cadastro/#adm no toque). Dentro de aplicativo
+   no celular, mudar o endereço fazia a tela voltar pra página
+   principal antes de o painel aparecer — era por isso que Minha
+   conta e ADM "não abriam" no celular, mesmo funcionando no
+   computador. O toque é assumido por completo aqui (clique e toque
+   na tela): fecha o menu, troca a página, volta pro topo e avisa o
+   restante da página pra abrir a aba certa da conta / carregar os
+   números do ADM. Chegar pelo endereço (#cadastro/#adm num link)
+   continua abrindo o painel do mesmo jeito. */
 (function(){
-  function abrirPainel(id){
+  function abrirPainel(id,authTab,avisar){
     document.documentElement.setAttribute("data-view",id);
     var nav=document.getElementById("mainNav");
     if(nav) nav.classList.remove("open");
@@ -29,31 +33,72 @@
     if(lb) lb.textContent="Menu";
     if(nav) Array.prototype.forEach.call(nav.getElementsByTagName("a"),
       function(a){ a.classList.toggle("on",a.getAttribute("href")==="#"+id); });
-    try{ if(location.hash!=="#"+id) history.pushState(null,"","#"+id); }
-    catch(e){ try{ location.hash=id; }catch(e2){} }
     var raiz=document.documentElement;
     raiz.style.scrollBehavior="auto";
     try{ window.scrollTo(0,0); }catch(e){}
+    try{ raiz.scrollTop=0; }catch(e){}
+    try{ if(document.body) document.body.scrollTop=0; }catch(e){}
     raiz.style.scrollBehavior="";
+    if(avisar){
+      try{
+        document.dispatchEvent(new CustomEvent("mu-abrir-painel",
+          {detail:{id:id,authTab:authTab||null}}));
+      }catch(e){}
+    }
   }
-  document.addEventListener("click",function(e){
-    var el=e.target;
+  /* qual painel esse toque quer abrir (ou null se não é um deles) */
+  function painelDoToque(alvo){
+    var el=alvo;
     while(el&&el!==document){
-      if(el.id==="admCardBtn"){ abrirPainel("adm"); return; }
+      if(el.id==="admCardBtn") return {id:"adm",authTab:null};
       if(el.tagName==="A"){
         var h=el.getAttribute("href");
-        if(h==="#cadastro"||h==="#adm") abrirPainel(h.slice(1));
-        return;
+        if(h==="#cadastro"||h==="#adm")
+          return {id:h.slice(1),authTab:el.getAttribute("data-auth-open")};
+        return null;
       }
       el=el.parentNode;
     }
+    return null;
+  }
+  var ultimoToque=0;
+  document.addEventListener("click",function(e){
+    var p=painelDoToque(e.target);
+    if(!p) return;
+    /* o toque na tela já abriu: não abrir de novo pelo clique dele */
+    e.preventDefault();
+    e.stopPropagation();
+    if(e.stopImmediatePropagation) e.stopImmediatePropagation();
+    if(Date.now()-ultimoToque<800) return;
+    abrirPainel(p.id,p.authTab,true);
   },true);
+  /* toque na tela: em alguns aplicativos o clique do link não chega;
+     um toque curto e parado nesses itens abre o painel do mesmo jeito
+     (rolar o menu com o dedo não abre nada) */
+  var toqueInicio=null;
+  document.addEventListener("touchstart",function(e){
+    var p=painelDoToque(e.target);
+    var t=e.changedTouches&&e.changedTouches[0];
+    toqueInicio=(p&&t)?{p:p,x:t.clientX,y:t.clientY,quando:Date.now()}:null;
+  },{capture:true,passive:true});
+  document.addEventListener("touchend",function(e){
+    if(!toqueInicio) return;
+    var inicio=toqueInicio; toqueInicio=null;
+    var t=e.changedTouches&&e.changedTouches[0];
+    if(!t) return;
+    if(Math.abs(t.clientX-inicio.x)>14||Math.abs(t.clientY-inicio.y)>14) return;
+    if(Date.now()-inicio.quando>700) return;
+    e.preventDefault();
+    e.stopPropagation();
+    ultimoToque=Date.now();
+    abrirPainel(inicio.p.id,inicio.p.authTab,true);
+  },{capture:true,passive:false});
   /* chegou no endereço do painel (link, voltar do navegador): abre ele */
   window.addEventListener("hashchange",function(){
     var id=location.hash.slice(1);
     if((id==="cadastro"||id==="adm")&&
        document.documentElement.getAttribute("data-view")!==id)
-      abrirPainel(id);
+      abrirPainel(id,null,false);
   });
 })();
 </script>
@@ -1129,7 +1174,8 @@ html[data-view="lancamentos"] .countdown{display:block}
   /* logado, "Minha conta" (azul) e "Sair" com área de toque de verdade
      no celular — antes era um textinho de 11px, fácil de errar o toque */
   .member-logged .member-links{font-size:12.5px;gap:14px}
-  .member-logged .member-links a,.member-logged .member-links button{padding:7px 6px}
+  .member-logged .member-links a,.member-logged .member-links button{padding:7px 6px;
+    min-height:40px;display:inline-flex;align-items:center;touch-action:manipulation}
   /* menu no celular: o botão ☰ Menu abre uma tela de menu em tela cheia,
      no modelo do esboço aprovado — lista escura organizada por seções
      (Principal · Conteúdo · Conta), cada destino numa fileira com ícone à
@@ -3377,8 +3423,11 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
     try{ if(view==="adm") syncAdmVisibility(true); }catch(err){}
     try{ if(view==="episodios") epCarregar(false); }catch(err){}
     try{ if(id.indexOf("noticia-")===0) openNoticia(id.slice("noticia-".length)); }catch(err){}
+    /* Minha conta/ADM abrem sem mudar o endereço: no celular dentro
+       de aplicativo, trocar o endereço derrubava a abertura do painel */
     try{
-      if(location.hash!=="#"+id) history.pushState(null,"","#"+id);
+      if(id!=="cadastro"&&id!=="adm"&&location.hash!=="#"+id)
+        history.pushState(null,"","#"+id);
     }catch(err){ try{ location.hash=id; }catch(err2){} }
     /* topo na hora, sem rolagem suave: página curta (conta/ADM) aberta
        com a página anterior rolada pra baixo parecia que não abriu */
@@ -4604,7 +4653,9 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
       headerLoginForm.hidden=true;
       headerLogged.hidden=false;
       headerLoggedName.textContent="👤 "+name.split(" ")[0];
-      if(navCadastro) navCadastro.querySelector(".nav-label").textContent="Minha conta";
+      /* o item do menu fica sempre "Cadastro", mesmo logado —
+         "Minha conta" é só o link azul da Área do Membro */
+      if(navCadastro) navCadastro.querySelector(".nav-label").textContent="Cadastro";
       document.getElementById("memberAvatar").textContent=name.charAt(0).toUpperCase();
       document.getElementById("memberName").textContent=name;
       document.getElementById("memberCode").textContent=
@@ -5935,7 +5986,10 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
     try{ if(view==="catalogo"||view==="cadastro") ensureCatalog(); }catch(e){}
     try{ if(view==="adm") syncAdmVisibility(true); }catch(e){}
     try{ if(isNoticia) openNoticia(id.slice("noticia-".length)); }catch(e){}
-    if(location.hash!=="#"+id){
+    /* Minha conta/ADM abrem sem mudar o endereço (ver o script do
+       topo): no celular dentro de aplicativo, trocar o endereço
+       fazia a tela voltar pra principal e o painel não abria */
+    if(id!=="cadastro"&&id!=="adm"&&location.hash!=="#"+id){
       /* dentro de alguns aplicativos o pushState pode ser recusado;
          isso não pode travar a troca de página nem a rolagem pro topo */
       try{ history.pushState(null,"","#"+id); }
@@ -5980,6 +6034,23 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
   });
   window.addEventListener("hashchange",function(){
     goTo(location.hash.slice(1)||"inicio");
+  });
+  /* Minha conta/ADM abertos pelo toque (script do topo, sem mudar o
+     endereço): aqui abre a aba certa da conta e carrega o ADM */
+  document.addEventListener("mu-abrir-painel",function(e){
+    var d=(e&&e.detail)||{};
+    hideToast();
+    if(mainNav.classList.contains("open")) setMenu(false);
+    markNav(d.id);
+    if(d.id==="cadastro"){
+      try{
+        showAuthTab(d.authTab||((session&&session.user)?"login":"signup"));
+      }catch(err){}
+      try{ ensureCatalog(); }catch(err){}
+    }
+    if(d.id==="adm"){
+      try{ syncAdmVisibility(true); }catch(err){}
+    }
   });
   markNav(currentView());
   if(location.hash.indexOf("#noticia-")===0) openNoticia(location.hash.slice("#noticia-".length));
