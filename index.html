@@ -1105,6 +1105,7 @@ html[data-view="lancamentos"] .countdown{display:block}
   .nav-group-card{display:block;background:#101118;border:1px solid #22243a;
     border-radius:16px;overflow:hidden}
   nav.main a{display:flex;align-items:center;gap:14px;text-align:left;
+    touch-action:manipulation;-webkit-tap-highlight-color:transparent;
     white-space:normal;line-height:1.25;min-height:55px;padding:10px 16px;
     background:none;border:0;border-bottom:1px solid rgba(38,43,69,.55);
     border-radius:0;font-size:15.5px;font-weight:600;color:#ececf4}
@@ -3286,9 +3287,49 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
   if(menuClose) menuClose.addEventListener("click",function(){
     setMenu(false); menuBtn.focus();
   });
-  /* escolheu uma página, o menu fecha sozinho */
+  /* escolheu uma página, o menu fecha sozinho — e a troca de página é
+     garantida aqui mesmo, sem depender só do clique no link: no celular
+     (principalmente dentro de aplicativo) o toque em Minha conta/ADM
+     precisa fechar o menu, abrir a página escolhida e voltar pro topo,
+     mesmo se alguma outra parte da navegação falhar no caminho */
   mainNav.addEventListener("click",function(e){
-    if(e.target.closest("a")) setMenu(false);
+    var link=e.target.closest?e.target.closest("a"):null;
+    if(!link) return;
+    setMenu(false);
+    var href=link.getAttribute("href")||"";
+    if(href.charAt(0)!=="#") return;
+    var id=href.slice(1);
+    var ABAS={catalogo:1,episodios:1,lancamentos:1,quiz:1,cadastro:1,adm:1,
+      privacidade:1,termos:1,contato:1,noticias:1,"noticias-animes":1,
+      "noticias-mangas":1,"noticias-games":1,curiosidades:1,sobre:1,"mu-online":1};
+    var view=id.indexOf("noticia-")===0?"noticia"
+      :(id==="classes"||id==="roadmap")?"mu-online":(ABAS[id]?id:null);
+    if(!view) return; /* início/top/votação seguem o caminho normal */
+    e.preventDefault();
+    document.documentElement.setAttribute("data-view",view);
+    mainNav.querySelectorAll("a").forEach(function(a){
+      var h=a.getAttribute("href");
+      a.classList.toggle("on",h==="#"+view||
+        ((view.indexOf("noticias-")===0||view==="noticia")&&h==="#noticias"));
+    });
+    /* conta: abre na aba certa (entrar/criar conta); ADM: carrega os números */
+    try{
+      var abaConta=link.getAttribute("data-auth-open");
+      if(abaConta&&typeof showAuthTab==="function") showAuthTab(abaConta);
+    }catch(err){}
+    try{ if(view==="cadastro"||view==="catalogo") ensureCatalog(); }catch(err){}
+    try{ if(view==="adm") syncAdmVisibility(true); }catch(err){}
+    try{ if(view==="episodios") epCarregar(false); }catch(err){}
+    try{ if(id.indexOf("noticia-")===0) openNoticia(id.slice("noticia-".length)); }catch(err){}
+    try{
+      if(location.hash!=="#"+id) history.pushState(null,"","#"+id);
+    }catch(err){ try{ location.hash=id; }catch(err2){} }
+    /* topo na hora, sem rolagem suave: página curta (conta/ADM) aberta
+       com a página anterior rolada pra baixo parecia que não abriu */
+    var raiz=document.documentElement;
+    raiz.style.scrollBehavior="auto";
+    try{ window.scrollTo(0,0); }catch(err){}
+    raiz.style.scrollBehavior="";
   });
   document.addEventListener("keydown",function(e){
     if(e.key==="Escape" && mainNav.classList.contains("open")){
@@ -5832,24 +5873,45 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
     var changed = currentView()!==view;
     document.documentElement.setAttribute("data-view",view);
     markNav(view);
-    if(view==="episodios") epCarregar(false);
-    if(view==="catalogo"||view==="cadastro") ensureCatalog();
-    if(view==="adm") syncAdmVisibility(true);
-    if(isNoticia) openNoticia(id.slice("noticia-".length));
+    /* carregar o conteúdo da página nunca pode travar a troca de página:
+       se algo falhar aqui, a página escolhida abre do mesmo jeito */
+    try{ if(view==="episodios") epCarregar(false); }catch(e){}
+    try{ if(view==="catalogo"||view==="cadastro") ensureCatalog(); }catch(e){}
+    try{ if(view==="adm") syncAdmVisibility(true); }catch(e){}
+    try{ if(isNoticia) openNoticia(id.slice("noticia-".length)); }catch(e){}
     if(location.hash!=="#"+id){
       /* dentro de alguns aplicativos o pushState pode ser recusado;
          isso não pode travar a troca de página nem a rolagem pro topo */
       try{ history.pushState(null,"","#"+id); }
       catch(e){ try{ location.hash=id; }catch(e2){} }
     }
+    /* volta pro topo na hora ao trocar de página, sem depender do
+       behavior:"instant" (nem todo navegador de celular aceita, e aí a
+       página curta da conta/ADM abria lá embaixo, parecendo quebrada) */
+    function rolarNaHora(alvo){
+      var raiz=document.documentElement;
+      raiz.style.scrollBehavior="auto";
+      try{
+        if(alvo) alvo.scrollIntoView();
+        else window.scrollTo(0,0);
+      }catch(e){}
+      raiz.style.scrollBehavior="";
+    }
     if(isMuParte){
       var parte=document.getElementById(id);
-      if(parte) parte.scrollIntoView({behavior:changed?"instant":"smooth"});
+      if(parte){
+        if(changed) rolarNaHora(parte);
+        else parte.scrollIntoView({behavior:"smooth"});
+      }
     }else if(view!=="inicio" || id==="inicio" || !id){
-      window.scrollTo({top:0,behavior:changed?"instant":"smooth"});
+      if(changed) rolarNaHora(null);
+      else window.scrollTo({top:0,behavior:"smooth"});
     }else{
       var el=document.getElementById(id);
-      if(el) el.scrollIntoView({behavior:changed?"instant":"smooth"});
+      if(el){
+        if(changed) rolarNaHora(el);
+        else el.scrollIntoView({behavior:"smooth"});
+      }
     }
   }
   document.querySelectorAll('a[href^="#"]').forEach(function(a){
