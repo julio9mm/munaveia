@@ -1943,9 +1943,16 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
       <button class="chip" type="button" data-cat="games">Games</button>
     </div>
 
-    <!-- ATUALIZAR NOTÍCIAS: edite só os cards daqui (#newsGrid, página de
-         Notícias), os mais novos primeiro. Os 6 primeiros aparecem sozinhos
-         nas "Últimas notícias" da página principal. Cada card leva
+    <!-- ATUALIZAR NOTÍCIAS: a fonte principal é a tabela public.noticias
+         do Supabase; os cards daqui (#newsGrid, página de Notícias) são a
+         cópia de reserva do próprio site. Se a tabela ainda não existir,
+         falhar ou estiver vazia, o arquivo continua exatamente como está
+         aqui. Quando ela responde, a versão do banco vence no mesmo slug
+         e qualquer notícia nova que só exista nestes cards entra na
+         mesclagem, sem duplicar e sem sumir. Os 6 primeiros da lista final
+         aparecem sozinhos nas "Últimas notícias" da página principal.
+         Ao publicar notícia nova, salve no Supabase e mantenha também o
+         card aqui como reserva, os mais novos primeiro. Cada card leva
          data-area="animes", "mangas" ou "games" (pode ter dois,
          ex.: data-area="games animes" pra jogo que virou anime) e aparece
          automaticamente na aba separada do assunto. Não precisa mexer nas abas.
@@ -4216,12 +4223,16 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
   renderVisitorRanking();
   loadDbVotes();
 
-  /* ---------- notícias: página interna, busca e filtro ----------
-     Clicar num card abre a notícia dentro do próprio site (#noticia-<slug>),
-     com trailer no topo (ou imagem grande, sem trailer), texto completo e
-     fonte com link. Vale pras novas
-     (texto completo no <template class="news-full"> do card) e pras antigas
-     (usa o texto que o card já tem; o link antigo vira a fonte da página). */
+  /* ---------- notícias: banco primeiro, reserva no site ----------
+     A tabela public.noticias do Supabase é lida primeiro. Os cards
+     embutidos em #newsGrid aparecem de imediato como reserva: se a
+     tabela ainda não existir, falhar ou estiver vazia, nada muda. Se ela
+     responder, a versão do banco vence no mesmo slug e as notícias que
+     só existem nos cards entram na mesclagem sem duplicar — notícia nova
+     publicada só no site não some enquanto não for salva no banco.
+     Clicar num card abre a notícia dentro do próprio site
+     (#noticia-<slug>), com trailer no topo (ou imagem grande, sem
+     trailer), texto completo e fonte com link. */
   function newsSlugify(text){
     return text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"")
       .replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,60);
@@ -4256,7 +4267,10 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
   });
 
   function openNoticia(slug){
-    var card=document.querySelector('#newsGrid .news-card[data-slug="'+slug+'"]');
+    var card=null;
+    document.querySelectorAll("#newsGrid .news-card").forEach(function(item){
+      if(!card&&item.getAttribute("data-slug")===slug) card=item;
+    });
     var tagEl=document.getElementById("noticiaTag"),
         titleEl=document.getElementById("noticiaTitle"),
         whenEl=document.getElementById("noticiaWhen"),
@@ -4340,14 +4354,17 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
         sourceUrl=card.getAttribute("data-source-url"),
         related=card.getAttribute("data-related"),
         relatedLabel=card.getAttribute("data-related-label");
-    if(source&&sourceUrl){
-      sourceEl.innerHTML="Fonte: <b></b> · ";
+    if(source){
+      sourceEl.innerHTML="Fonte: <b></b>";
       sourceEl.querySelector("b").textContent=source;
-      var a=document.createElement("a");
-      a.href=sourceUrl; a.target="_blank"; a.rel="noopener";
-      a.textContent="Ler a matéria completa na fonte →";
-      sourceEl.appendChild(a);
-    }else if(related){
+      if(sourceUrl&&/^https?:\/\//i.test(sourceUrl)){
+        sourceEl.appendChild(document.createTextNode(" · "));
+        var a=document.createElement("a");
+        a.href=sourceUrl; a.target="_blank"; a.rel="noopener";
+        a.textContent="Ler a matéria completa na fonte →";
+        sourceEl.appendChild(a);
+      }
+    }else if(related&&/^#[a-z0-9-]+$/i.test(related)){
       sourceEl.innerHTML="Continue no Mu na Veia: ";
       var r=document.createElement("a");
       r.href=related; r.textContent=(relatedLabel||"Ver mais")+" →";
@@ -4380,8 +4397,11 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
     cards.forEach(function(card){
       var inCat=newsCat==="todas"||(card.getAttribute("data-cat")||"").split(" ").indexOf(newsCat)>-1;
       var title=card.querySelector("h3"), body=card.querySelector(".card-body > p:not(.news-src)");
+      var full=card.querySelector("template.news-full");
       var hay=newsNorm((title?title.textContent:"")+" "+(body?body.textContent:"")+" "+
+        (full&&full.content?full.content.textContent:"")+" "+
         (card.querySelector(".when")?card.querySelector(".when").textContent:"")+" "+
+        (card.querySelector(".news-tag")?card.querySelector(".news-tag").textContent:"")+" "+
         (card.getAttribute("data-source")||""));
       var show=inCat&&(!query||hay.indexOf(query)>-1);
       card.style.display=show?"":"none";
@@ -4403,36 +4423,27 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
   });
   var newsSearchEl=document.getElementById("newsSearch");
   if(newsSearchEl) newsSearchEl.addEventListener("input",applyNewsFilter);
-  applyNewsFilter();
-
   /* selo "▶ Trailer" no card de toda notícia que tem trailer, pra pessoa
      saber antes de clicar (entra antes da cópia pras abas, então vale lá também) */
-  document.querySelectorAll("#newsGrid .news-card[data-news-trailer] .poster").forEach(function(poster){
+  function addNewsTrailerBadge(card){
+    if(!card.getAttribute("data-news-trailer")) return;
+    var poster=card.querySelector(".poster");
+    if(!poster||poster.querySelector(".news-trailer-badge")) return;
     var badge=document.createElement("span");
     badge.className="news-trailer-badge";
     badge.textContent="▶ Trailer";
     poster.appendChild(badge);
-  });
-
-  /* ---------- últimas notícias da página principal ----------
-     Só as 6 principais (os 6 primeiros cards do arquivo, que fica
-     na página de Notícias): cópia automática, então atualizar o arquivo
-     atualiza a principal junto, sem editar nada duas vezes. */
-  var latestGrid=document.getElementById("latestNewsGrid");
-  if(latestGrid){
-    document.querySelectorAll("#newsGrid .news-card").forEach(function(card,i){
-      if(i>=6) return;
-      var copy=card.cloneNode(true);
-      copy.removeAttribute("style"); /* o filtro do arquivo não esconde a cópia */
-      latestGrid.appendChild(copy);
-    });
+  }
+  function refreshNewsTrailerBadges(){
+    document.querySelectorAll("#newsGrid .news-card").forEach(addNewsTrailerBadge);
   }
 
-  /* ---------- abas separadas de notícias: Animes · Mangás · Games ----------
-     Fonte única: os cards da seção #noticias (arquivo completo). Cada aba
-     recebe cópia dos cards do seu assunto (data-area), então atualizar o
-     arquivo atualiza as três abas junto, sem editar nada duas vezes.
-     Card sem data-area entra pelo data-cat (games/mangas) ou cai em animes. */
+  /* ---------- últimas notícias e abas separadas ----------
+     Fonte única: a lista final de #newsGrid (banco mesclado com a reserva
+     do site). A página principal recebe só os 6 primeiros cards; cada aba
+     recebe cópia dos cards do seu assunto (data-area). Card sem data-area
+     entra pelo data-cat (games/mangas) ou cai em animes. A função roda na
+     abertura, com a reserva, e de novo quando o banco responde. */
   var NEWS_AREA_LABEL={animes:"de animes",mangas:"de mangás",games:"de games"};
   function newsAreasOf(card){
     var area=(card.getAttribute("data-area")||"").split(/\s+/).filter(Boolean);
@@ -4442,19 +4453,258 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
     if(cat.indexOf("games")>-1) return ["games"];
     return ["animes"];
   }
-  document.querySelectorAll("[data-news-area-grid]").forEach(function(grid){
-    var area=grid.getAttribute("data-news-area-grid"), total=0;
-    document.querySelectorAll("#newsGrid .news-card").forEach(function(card){
-      if(newsAreasOf(card).indexOf(area)===-1) return;
-      var copy=card.cloneNode(true);
-      copy.removeAttribute("style"); /* o filtro da principal não esconde a cópia */
-      grid.appendChild(copy);
-      total++;
+  function renderNewsDerived(){
+    var cards=Array.prototype.slice.call(
+      document.querySelectorAll("#newsGrid .news-card"));
+    var latestGrid=document.getElementById("latestNewsGrid");
+    if(latestGrid){
+      latestGrid.innerHTML="";
+      cards.slice(0,6).forEach(function(card){
+        var copy=card.cloneNode(true);
+        copy.removeAttribute("style"); /* o filtro do arquivo não esconde a cópia */
+        latestGrid.appendChild(copy);
+      });
+    }
+    document.querySelectorAll("[data-news-area-grid]").forEach(function(grid){
+      var area=grid.getAttribute("data-news-area-grid"), total=0;
+      grid.innerHTML="";
+      cards.forEach(function(card){
+        if(newsAreasOf(card).indexOf(area)===-1) return;
+        var copy=card.cloneNode(true);
+        copy.removeAttribute("style"); /* o filtro do arquivo não esconde a cópia */
+        grid.appendChild(copy);
+        total++;
+      });
+      var count=document.querySelector('[data-news-count="'+area+'"]');
+      if(count) count.innerHTML="<b>"+total+"</b> "+(total===1?"notícia":"notícias")+" "+NEWS_AREA_LABEL[area]+" — as mesmas do arquivo de notícias, só que separadas por assunto.";
+      var empty=document.querySelector('[data-news-empty="'+area+'"]');
+      if(empty) empty.classList.toggle("show",total===0);
     });
-    var count=document.querySelector('[data-news-count="'+area+'"]');
-    if(count) count.innerHTML="<b>"+total+"</b> "+(total===1?"notícia":"notícias")+" "+NEWS_AREA_LABEL[area]+" — as mesmas do arquivo de notícias, só que separadas por assunto.";
-    var empty=document.querySelector('[data-news-empty="'+area+'"]');
-    if(empty) empty.classList.toggle("show",total===0);
+  }
+  refreshNewsTrailerBadges();
+  applyNewsFilter();
+  renderNewsDerived();
+
+  /* ---------- notícias salvas no Supabase (public.noticias) ----------
+     Leitura pública somente das notícias publicadas. A escrita fica
+     travada no banco pra conta dona autenticada; o site nunca grava
+     notícia. Se a tabela ainda não existir ou a leitura falhar, a
+     reserva embutida acima continua valendo, sem erro na tela. */
+  function newsText(value){ return value==null?"":String(value).trim(); }
+  function newsTokens(value,allowed){
+    var seen={}, out=[];
+    newsText(value).split(/\s+/).forEach(function(token){
+      if(allowed.indexOf(token)>-1&&!seen[token]){ seen[token]=1; out.push(token); }
+    });
+    return out;
+  }
+  function safeNewsImageUrl(value){
+    var url=newsText(value);
+    if(/^assets\/[A-Za-z0-9._\-\/]+$/.test(url)&&url.indexOf("..")===-1) return url;
+    if(/^https:\/\//i.test(url)) return url;
+    return "";
+  }
+  function sanitizeNewsHtml(value,inlineOnly){
+    var raw=newsText(value);
+    if(!raw) return "";
+    if(raw.indexOf("<")===-1){
+      if(inlineOnly) return esc(raw).replace(/\n/g,"<br>");
+      return raw.split(/\n\s*\n/).map(function(paragraph){
+        return "<p>"+esc(paragraph.trim()).replace(/\n/g,"<br>")+"</p>";
+      }).join("");
+    }
+    var tpl=document.createElement("template");
+    tpl.innerHTML=raw;
+    var allowed={P:1,BR:1,B:1,STRONG:1,I:1,EM:1,U:1,A:1,UL:1,OL:1,LI:1,
+      BLOCKQUOTE:1,H3:1,H4:1,SPAN:1};
+    var removeWithChildren={SCRIPT:1,STYLE:1,IFRAME:1,OBJECT:1,EMBED:1,
+      FORM:1,INPUT:1,BUTTON:1,IMG:1,VIDEO:1,AUDIO:1,SOURCE:1,LINK:1,META:1};
+    Array.prototype.slice.call(tpl.content.querySelectorAll("*")).reverse()
+      .forEach(function(el){
+        var parent=el.parentNode;
+        if(!parent) return;
+        if(removeWithChildren[el.tagName]||(inlineOnly&&el.tagName==="P")||
+           !allowed[el.tagName]){
+          if(removeWithChildren[el.tagName]){ parent.removeChild(el); return; }
+          while(el.firstChild) parent.insertBefore(el.firstChild,el);
+          parent.removeChild(el);
+          return;
+        }
+        Array.prototype.slice.call(el.attributes).forEach(function(attr){
+          var name=attr.name.toLowerCase();
+          if(el.tagName==="A"&&name==="href"&&
+             /^(https?:\/\/|mailto:|#)/i.test(attr.value)) return;
+          if(el.tagName==="A"&&name==="title") return;
+          el.removeAttribute(attr.name);
+        });
+        if(el.tagName==="A"&&/^https?:\/\//i.test(el.getAttribute("href")||"")){
+          el.setAttribute("target","_blank");
+          el.setAttribute("rel","noopener");
+        }
+      });
+    var clean=tpl.innerHTML.trim();
+    if(!inlineOnly&&clean&&!/<(p|ul|ol|blockquote|h3|h4)\b/i.test(clean))
+      clean="<p>"+clean+"</p>";
+    return clean;
+  }
+  function formatNewsDate(value){
+    var match=/^(\d{4})-(\d{2})-(\d{2})/.exec(newsText(value));
+    return match?match[3]+"/"+match[2]+"/"+match[1]:"";
+  }
+  function createNewsCardFromDb(row){
+    if(!row) return null;
+    var slug=newsText(row.slug), titulo=newsText(row.titulo);
+    if(!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)||!titulo) return null;
+    var categoria=newsText(row.categoria);
+    if(["animes","mangas","games"].indexOf(categoria)===-1) categoria="animes";
+    var areas=newsTokens(row.areas,["animes","mangas","games"]);
+    if(!areas.length) areas=[categoria];
+    var filtros=newsTokens(row.filtros,["ranking","lancamentos","mangas","games"]);
+    if(!filtros.length)
+      filtros=[categoria==="mangas"?"mangas":categoria==="games"?"games":"lancamentos"];
+    var etiqueta=newsText(row.etiqueta)||
+      (filtros.indexOf("ranking")>-1?"Ranking":
+       categoria==="mangas"?"Mangás":categoria==="games"?"Games":"Lançamentos");
+    var textoHtml=sanitizeNewsHtml(row.texto_html,false);
+    var resumoHtml=sanitizeNewsHtml(row.resumo_html,true);
+    if(!resumoHtml&&textoHtml){
+      var tmp=document.createElement("template");
+      tmp.innerHTML=textoHtml;
+      var firstP=tmp.content.querySelector("p");
+      resumoHtml=firstP?firstP.innerHTML:esc(tmp.content.textContent.trim());
+    }
+    var card=document.createElement("article");
+    card.className="card news-card";
+    card.setAttribute("data-cat",filtros.join(" "));
+    card.setAttribute("data-area",areas.join(" "));
+    card.setAttribute("data-slug",slug);
+    card.setAttribute("data-news-origin","supabase");
+    var fonteNome=newsText(row.fonte_nome), fonteUrl=newsText(row.fonte_url);
+    if(fonteNome) card.setAttribute("data-source",fonteNome);
+    if(/^https?:\/\//i.test(fonteUrl)) card.setAttribute("data-source-url",fonteUrl);
+    var related=newsText(row.link_relacionado);
+    if(/^#[a-z0-9-]+$/i.test(related)){
+      card.setAttribute("data-related",related);
+      var relatedLabel=newsText(row.link_relacionado_rotulo);
+      if(relatedLabel) card.setAttribute("data-related-label",relatedLabel);
+    }
+    var trailerId=newsText(row.trailer_youtube_id);
+    if(/^[A-Za-z0-9_-]{6,20}$/.test(trailerId)){
+      card.setAttribute("data-news-trailer",trailerId);
+      var trailerTitle=newsText(row.trailer_titulo);
+      var trailerNote=newsText(row.trailer_nota);
+      if(trailerTitle) card.setAttribute("data-news-trailer-title",trailerTitle);
+      if(trailerNote) card.setAttribute("data-news-trailer-note",trailerNote);
+    }
+    var imagem=safeNewsImageUrl(row.imagem_url);
+    var imagem2=safeNewsImageUrl(row.imagem2_url);
+    var poster=document.createElement("div");
+    poster.className="poster"+(imagem&&imagem2?" poster-duo":"");
+    [[imagem,row.imagem_alt],[imagem2,row.imagem2_alt]].forEach(function(pair){
+      if(!pair[0]) return;
+      var img=document.createElement("img");
+      img.src=pair[0];
+      img.alt=newsText(pair[1]);
+      img.loading="lazy";
+      poster.appendChild(img);
+    });
+    var tag=document.createElement("span");
+    tag.className="news-tag"+(categoria==="mangas"?" tag-manga":"");
+    tag.textContent=etiqueta;
+    poster.appendChild(tag);
+    card.appendChild(poster);
+    var body=document.createElement("div");
+    body.className="card-body";
+    var when=document.createElement("span");
+    when.className="when";
+    when.textContent=newsText(row.data_exibicao)||formatNewsDate(row.publicado_em);
+    body.appendChild(when);
+    var h3=document.createElement("h3");
+    var titleLink=document.createElement("a");
+    titleLink.className="news-title-link";
+    titleLink.href="#noticia-"+slug;
+    titleLink.textContent=titulo;
+    h3.appendChild(titleLink);
+    body.appendChild(h3);
+    var summary=document.createElement("p");
+    summary.innerHTML=resumoHtml;
+    body.appendChild(summary);
+    if(fonteNome){
+      var source=document.createElement("p");
+      source.className="news-src";
+      source.textContent="Fonte: "+fonteNome;
+      body.appendChild(source);
+    }
+    var link=document.createElement("a");
+    link.className="news-link";
+    link.href="#noticia-"+slug;
+    link.textContent="Ler a notícia aqui →";
+    body.appendChild(link);
+    card.appendChild(body);
+    if(textoHtml){
+      var full=document.createElement("template");
+      full.className="news-full";
+      full.innerHTML=textoHtml;
+      card.appendChild(full);
+    }
+    addNewsTrailerBadge(card);
+    return card;
+  }
+  function mergeNewsFromDb(rows){
+    var grid=document.getElementById("newsGrid");
+    if(!grid||!Array.isArray(rows)||!rows.length) return false;
+    var embedded=Array.prototype.slice.call(grid.querySelectorAll(".news-card"));
+    var seen={}, dbCards=[];
+    rows.forEach(function(row){
+      var card=createNewsCardFromDb(row);
+      if(!card) return;
+      var slug=card.getAttribute("data-slug");
+      if(seen[slug]) return;
+      seen[slug]=1;
+      dbCards.push(card);
+    });
+    if(!dbCards.length) return false;
+    /* Banco primeiro, na ordem salva nele. Notícia que só existe na
+       reserva entra na posição que ela ocupa nos cards do site: uma
+       nova embutida no topo continua no topo, e uma antiga que ainda
+       não foi importada não cai pro fim do arquivo. */
+    var merged=dbCards.slice();
+    embedded.forEach(function(card,index){
+      if(seen[card.getAttribute("data-slug")]) return;
+      merged.splice(Math.min(index,merged.length),0,card);
+    });
+    grid.innerHTML="";
+    merged.forEach(function(card){ grid.appendChild(card); });
+    grid.setAttribute("data-news-origin","supabase");
+    refreshNewsTrailerBadges();
+    applyNewsFilter();
+    renderNewsDerived();
+    if(location.hash.indexOf("#noticia-")===0)
+      openNoticia(location.hash.slice("#noticia-".length));
+    return true;
+  }
+  function loadNewsSupabase(){
+    var rows=[], pageSize=500;
+    var fields="slug,titulo,categoria,areas,filtros,etiqueta,data_exibicao,"+
+      "publicado_em,resumo_html,texto_html,imagem_url,imagem_alt,"+
+      "imagem2_url,imagem2_alt,trailer_youtube_id,trailer_titulo,"+
+      "trailer_nota,fonte_nome,fonte_url,link_relacionado,"+
+      "link_relacionado_rotulo,ordem";
+    function next(offset){
+      return sbFetch("/rest/v1/noticias?select="+fields+
+          "&publicado=eq.true&order=ordem.asc,publicado_em.desc.nullslast,id.desc",
+          {headers:{"Range-Unit":"items","Range":offset+"-"+(offset+pageSize-1)}})
+        .then(function(res){
+          if(!res.ok||!Array.isArray(res.data)) throw new Error("noticias");
+          rows=rows.concat(res.data);
+          if(res.data.length===pageSize) return next(offset+pageSize);
+          return rows;
+        });
+    }
+    return next(0);
+  }
+  loadNewsSupabase().then(mergeNewsFromDb).catch(function(){
+    /* tabela ainda não criada ou leitura falhou: fica a reserva do site */
   });
 
   /* botões "ir direto pra..." das páginas de Mangás e de Games:
