@@ -197,10 +197,34 @@ nav.main .nav-sub a.on{background:var(--red);color:#fff}
    estrutura (display:contents) e o menu continua a fileira de sempre */
 .nav-group,.nav-group-card{display:contents}
 .nav-group-label,.nav-head,.nav-ic,.nav-chev,.nav-badge{display:none}
-.search{margin-left:auto;display:flex;gap:8px;align-items:center;flex:none}
+.search{margin-left:auto;display:flex;gap:8px;align-items:center;flex:none;position:relative}
 .search input{background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:999px;
   padding:8px 14px;font:inherit;font-size:13.5px;width:168px;height:42px;min-height:42px}
 .search input:focus{outline:2px solid var(--red);outline-offset:1px}
+/* busca do topo: resultados de todo o site, agrupados por tipo
+   (a busca de dentro do Catálogo continua só do catálogo) */
+.gs-panel{position:absolute;top:calc(100% + 8px);right:0;z-index:80;
+  width:min(440px,calc(100vw - 24px));max-height:min(72vh,600px);overflow-y:auto;
+  overscroll-behavior:contain;background:var(--panel);border:1px solid var(--line);
+  border-radius:16px;box-shadow:0 24px 48px rgba(0,0,0,.6);padding:6px}
+.gs-panel[hidden]{display:none}
+.gs-group-title{font-family:Montserrat,Archivo,sans-serif;font-size:11.5px;font-weight:800;
+  letter-spacing:1.6px;text-transform:uppercase;color:var(--gold);padding:12px 10px 4px}
+.gs-item{display:flex;gap:11px;align-items:center;width:100%;text-align:left;background:none;
+  border:0;border-radius:11px;padding:8px 10px;color:var(--text);min-height:52px}
+.gs-item:hover,.gs-item.gs-active{background:var(--panel2)}
+.gs-thumb{flex:none;width:40px;height:52px;border-radius:8px;object-fit:cover;background:var(--panel2)}
+.gs-thumb-ic{flex:none;width:40px;height:52px;border-radius:8px;background:var(--panel2);
+  display:flex;align-items:center;justify-content:center;font-size:20px}
+.gs-item-text{min-width:0}
+.gs-item-title{display:block;font-weight:700;font-size:14.5px;line-height:1.3}
+.gs-item-meta{display:block;color:var(--muted);font-size:12.5px;line-height:1.35;margin-top:1px}
+.gs-more{justify-content:center;color:var(--gold);font-weight:700;font-size:13.5px;min-height:42px}
+.gs-note{color:var(--muted);font-size:13.5px;padding:12px 10px;line-height:1.45}
+.gs-flash{outline:2px solid var(--gold)!important;outline-offset:3px;
+  animation:gs-flash 1.1s ease 2}
+@keyframes gs-flash{50%{outline-color:var(--red)}}
+@media (prefers-reduced-motion:reduce){.gs-flash{animation:none}}
 .list-btn{background:var(--red);color:#fff;border:0;border-radius:999px;padding:8px 15px;font-weight:700;font-size:13.5px;white-space:nowrap;height:42px;min-height:42px}
 /* computador menor / tablet deitado: encolhe busca e login pra caber numa fileira só,
    e o menu aperta a fonte em vez de quebrar desalinhado */
@@ -1463,8 +1487,9 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
       </div>
     </nav>
     <div class="search">
-      <input id="searchInput" type="search" placeholder="Buscar anime…" aria-label="Buscar anime pelo nome entre os 2000 do catálogo">
+      <input id="searchInput" type="search" placeholder="Buscar no site…" autocomplete="off" aria-label="Buscar no site: animes do catálogo, notícias, lançamentos, episódios, mangás, games, curiosidades, quiz e votação" aria-controls="globalSearchResults" aria-expanded="false">
       <button class="list-btn" id="openList" type="button">Minha lista<span class="count" id="listCount">0</span></button>
+      <div class="gs-panel" id="globalSearchResults" role="region" aria-label="Resultados da busca no site" hidden></div>
     </div>
     <form class="member-box" id="headerLoginForm" aria-label="Área do Membro — entrar na sua conta">
       <span class="member-box-title"><span>👤 Área do</span><span>Membro</span></span>
@@ -4048,7 +4073,11 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
   searchInput.addEventListener("keydown",function(e){
     if(e.key==="Enter"){
       e.preventDefault();
-      goTo("catalogo");
+      /* com o painel de resultados aberto, Enter abre o destacado
+         (ou o primeiro); sem resultado, vai pro catálogo como antes */
+      if(typeof gsActivate==="function"&&!gsPanel.hidden&&gsResults.length)
+        gsActivate(gsActive>=0?gsActive:0);
+      else goTo("catalogo");
     }
   });
   catalogSort.addEventListener("change",function(){ ensureCatalog(); renderCatalog(true); });
@@ -4139,6 +4168,7 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
         buildFavOptions();
         updateChipCounts();
         renderCatalog(true);
+        refreshGlobalSearch();
         renderList(); /* capa/ano da Minha lista vêm do catálogo */
         return CATALOG;
       })
@@ -4146,10 +4176,352 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
         catalogState="error";
         catalogPromise=null;
         renderCatalog(true);
+        refreshGlobalSearch();
       });
     return catalogPromise;
   }
   renderCatalog(true);
+
+  /* ---------- busca do topo: todo o site, agrupado por tipo ----------
+     Só a busca do topo (searchInput) puxa todos os conteúdos: animes do
+     catálogo, notícias (incluindo as salvas no banco, que entram em
+     #newsGrid), lançamentos, episódios da semana, mangás, games,
+     curiosidades, quiz e votação. A busca de dentro da página do
+     Catálogo (catalogSearch) continua só do catálogo, sem mudar:
+     ela não abre este painel. */
+  var gsPanel=document.getElementById("globalSearchResults");
+  var gsResults=[], gsActive=-1, gsTimer=null, gsEpTentou=false, gsEpFalhou=false;
+  function gsClose(){
+    gsPanel.hidden=true; gsActive=-1;
+    searchInput.setAttribute("aria-expanded","false");
+  }
+  function gsOpen(){
+    gsPanel.hidden=false;
+    searchInput.setAttribute("aria-expanded","true");
+  }
+  function gsFlash(el){
+    if(!el) return;
+    el.classList.remove("gs-flash");
+    void el.offsetWidth;
+    el.classList.add("gs-flash");
+    setTimeout(function(){ el.classList.remove("gs-flash"); },2400);
+  }
+  function gsGoToEl(view,el){
+    goTo(view);
+    if(el) setTimeout(function(){
+      el.scrollIntoView({behavior:"smooth",block:"center"});
+      gsFlash(el);
+    },80);
+  }
+  function gsScore(q,words,title,hay){
+    var t=norm(title);
+    if(t===q) return 100;
+    if(t.indexOf(q)===0) return 85;
+    if(t.indexOf(q)>-1) return 70;
+    if(words.every(function(w){ return t.indexOf(w)>-1; })) return 55;
+    if(hay.indexOf(q)>-1) return 35;
+    return 15;
+  }
+  function gsMatch(q,words,hay){
+    return words.every(function(w){ return hay.indexOf(w)>-1; });
+  }
+  function gsText(el,sel){
+    var n=el?el.querySelector(sel):null;
+    return n?n.textContent.replace(/\s+/g," ").trim():"";
+  }
+  function gsImg(el){
+    var img=el?el.querySelector("img"):null;
+    return img?(img.getAttribute("src")||""):"";
+  }
+  function gsCollect(){
+    var raw=searchInput.value.trim(), q=norm(raw);
+    var words=q.split(/\s+/).filter(Boolean);
+    var groups=[], notes={};
+    function group(name,limit){
+      var g={name:name,limit:limit,items:[]};
+      groups.push(g); return g;
+    }
+    var gAnimes=group("Animes · Catálogo",5),
+        gNoticias=group("Notícias",5),
+        gLanc=group("Lançamentos",4),
+        gEp=group("Episódios da semana",4),
+        gMangas=group("Mangás",4),
+        gGames=group("Games",4),
+        gCurio=group("Curiosidades",3),
+        gQuiz=group("Quiz",3),
+        gVoto=group("Votação",4);
+    function add(g,title,meta,img,icon,hay,action){
+      if(!title||!gsMatch(q,words,hay)) return;
+      g.items.push({title:title,meta:meta,img:img||"",icon:icon||"",
+        score:gsScore(q,words,title,hay),ord:g.items.length,action:action});
+    }
+    function pageEntry(g,title,meta,icon,keywords,action){
+      add(g,title,meta,"",icon,norm(title+" "+keywords),action);
+    }
+    /* páginas inteiras, pra achar a seção pelo nome dela */
+    pageEntry(gAnimes,"Catálogo com 2000 animes","Ver o catálogo inteiro pra pesquisar","🔎",
+      "catalogo animes pesquisar lista 2000",function(){
+        catQuery=""; catalogSearch.value=""; searchInput.value="";
+        applyFilters(); renderCatalog(true); goTo("catalogo");
+      });
+    pageEntry(gNoticias,"Notícias do mundo anime","Arquivo completo de notícias","📰",
+      "noticias arquivo novidades",function(){ goTo("noticias"); });
+    pageEntry(gLanc,"Lançamentos que vêm aí","Estreias da temporada de inverno 2027","📅",
+      "lancamentos estreias temporada vem ai",function(){ goTo("lancamentos"); });
+    pageEntry(gEp,"Episódios da semana","Agenda de segunda a domingo, horário de Brasília","📅",
+      "episodios semana agenda horario streaming assistir hoje",
+      function(){ goTo("episodios"); });
+    pageEntry(gMangas,"Notícias de Mangás","Capítulos, volumes, mais vendidos e recomendações","📚",
+      "mangas manga volumes capitulos panini jbc bancas",
+      function(){ goTo("noticias-mangas"); });
+    pageEntry(gGames,"Notícias de Games","Atualizações, lançamentos e mais aguardados","🎮",
+      "games jogos videogame lancamentos games",
+      function(){ goTo("noticias-games"); });
+    pageEntry(gCurio,"Curiosidades de anime e de Mu","Toca em Revelar pra descobrir cada uma","💡",
+      "curiosidades revelar descobrir sabia",function(){ goTo("curiosidades"); });
+    pageEntry(gQuiz,"Quiz de anime (e de Mu)","Seis perguntas rápidas — qual seu nível de otaku?","🧠",
+      "quiz perguntas teste otaku nivel jogar",function(){ goTo("quiz"); });
+    pageEntry(gVoto,"Ranking dos visitantes — votação","Escolha até 3 animes favoritos por aparelho","🗳️",
+      "votacao votar ranking visitantes favoritos voto",
+      function(){ gsGoToEl("votacao",document.getElementById("votacao")); });
+
+    /* animes do catálogo (2000) — clique abre a ficha do anime */
+    var catalogTotal=0;
+    if(catalogState==="ready"){
+      CATALOG.forEach(function(item,idx){
+        var hay=norm(item[0]+" "+(item[3]||"")+" "+genreLabels(item[2]).join(" ")+" "+
+          (item[4]==="filme"?"filme":item[4]==="ova"?"ova":item[4]==="ona"?"ona streaming":"serie")+
+          " "+item[1]);
+        if(!gsMatch(q,words,hay)) return;
+        catalogTotal++;
+        gAnimes.items.push({title:item[0],
+          meta:item[1]+" · "+genreLabels(item[2]).slice(0,3).join(" · "),
+          img:item[6]||"",icon:"",score:gsScore(q,words,item[0],hay),
+          ord:idx,pop:item[7]||0,
+          action:function(){ openFicha(idx); }});
+      });
+    }else if(catalogState==="loading"){
+      notes[gAnimes.name]="⏳ Carregando os animes do catálogo…";
+    }
+
+    /* notícias: cards de #newsGrid, já com as do banco mescladas */
+    var newsTotal=0;
+    document.querySelectorAll("#newsGrid .news-card").forEach(function(card){
+      var title=gsText(card,"h3");
+      var tpl=card.querySelector("template.news-full");
+      var hay=norm(title+" "+gsText(card,".card-body > p:not(.news-src)")+" "+
+        (tpl&&tpl.content?tpl.content.textContent:"")+" "+
+        gsText(card,".news-tag")+" "+gsText(card,".when")+" "+
+        (card.getAttribute("data-source")||"")+" "+
+        (card.getAttribute("data-area")||""));
+      if(!gsMatch(q,words,hay)) return;
+      newsTotal++;
+      var slug=card.getAttribute("data-slug");
+      gNoticias.items.push({title:title,
+        meta:[gsText(card,".news-tag"),gsText(card,".when")].filter(Boolean).join(" · "),
+        img:gsImg(card),icon:"",score:gsScore(q,words,title,hay),
+        ord:gNoticias.items.length,
+        action:function(){ goTo("noticia-"+slug); }});
+    });
+
+    /* lançamentos que vêm aí (+ trailers oficiais da aba de animes) */
+    document.querySelectorAll("#lancamentos .searchable").forEach(function(card){
+      var title=gsText(card,"h3");
+      var meta=[gsText(card,".date-badge")||gsText(card,".d"),gsText(card,".meta")]
+        .filter(Boolean).join(" · ");
+      add(gLanc,title,meta,gsImg(card),"",
+        norm(title+" "+(card.getAttribute("data-title")||"")+" "+card.textContent),
+        function(){ gsGoToEl("lancamentos",card); });
+    });
+    document.querySelectorAll("#noticias-animes .trailer-card").forEach(function(card){
+      var title=gsText(card,"h4");
+      add(gLanc,title,"Trailer oficial · "+gsText(card,"p"),gsImg(card),"",
+        norm(title+" trailer oficial "+card.textContent),
+        function(){ gsGoToEl("noticias-animes",card); });
+    });
+
+    /* episódios da semana: agenda carregada do AniList (busca uma vez,
+       só quando a pessoa pesquisa no topo; a aba usa a mesma agenda) */
+    if(typeof epState!=="undefined"&&epState.carregado){
+      epState.itens.forEach(function(item){
+        var onde=item.onde.map(function(p){ return p.nome; }).join(", ");
+        add(gEp,item.titulo,
+          EP_DIAS_CURTOS[item.dia]+" · "+item.hora+" (Brasília)"+
+            (onde?" · "+onde:""),item.capa||"","",
+          norm(item.titulo+" "+item.alt+" "+onde+" episodios semana"),
+          function(){
+            goTo("episodios");
+            var epInput=document.getElementById("epSearch");
+            epInput.value=item.titulo;
+            epState.busca=item.titulo;
+            epState.diaSelecionado="todos";
+            epRender();
+          });
+      });
+    }else if(!gsEpFalhou){
+      notes[gEp.name]="⏳ Buscando os episódios da semana…";
+      if(!gsEpTentou&&typeof epCarregar==="function"){
+        gsEpTentou=true;
+        try{ epCarregar(false); }catch(e){}
+      }
+    }
+
+    /* mangás e games: conteúdo próprio das abas (cards, listas e trailers;
+       as notícias dessas abas já entram no grupo Notícias) */
+    function topicGroup(g,sectionId,view){
+      document.querySelectorAll("#"+sectionId+" .topic-card, #"+sectionId+
+          " .trailer-card").forEach(function(card){
+        var title=gsText(card,"h4");
+        var meta=gsText(card,".when")||gsText(card,"p");
+        add(g,title,meta,gsImg(card),"",
+          norm(title+" "+card.textContent),
+          function(){ gsGoToEl(view,card); });
+      });
+      document.querySelectorAll("#"+sectionId+" .date-list li, #"+sectionId+
+          " .rank-list li").forEach(function(li){
+        var title=gsText(li,"b");
+        var meta=li.textContent.replace(/\s+/g," ").trim();
+        if(meta.indexOf(title)===0) meta=meta.slice(title.length).trim();
+        add(g,title,meta.slice(0,90),"","📚",
+          norm(title+" "+li.textContent),
+          function(){ gsGoToEl(view,li); });
+      });
+    }
+    topicGroup(gMangas,"noticias-mangas","noticias-mangas");
+    topicGroup(gGames,"noticias-games","noticias-games");
+
+    /* curiosidades */
+    document.querySelectorAll("#curiosidades .curio").forEach(function(card){
+      var title=gsText(card,"h3");
+      add(gCurio,title,gsText(card,"p"),"",gsText(card,".ic")||"💡",
+        norm(title+" "+card.textContent),
+        function(){ gsGoToEl("curiosidades",card); });
+    });
+
+    /* quiz: perguntas e respostas */
+    if(typeof quizData!=="undefined"){
+      quizData.forEach(function(item,i){
+        add(gQuiz,item.q,"Quiz · pergunta "+(i+1)+" de "+quizData.length,"","🧠",
+          norm(item.q+" "+item.options.join(" ")+" "+item.why+" quiz"),
+          function(){ goTo("quiz"); });
+      });
+    }
+
+    /* votação dos visitantes */
+    document.querySelectorAll("#voteGrid .vote-card").forEach(function(card){
+      var title=gsText(card,"h3");
+      add(gVoto,title,"Votação · "+gsText(card,".meta"),gsImg(card),"",
+        norm((card.getAttribute("data-vote")||title)+" votacao votar ranking"),
+        function(){ gsGoToEl("votacao",card); });
+    });
+
+    /* ordena por relevância, tira título repetido no mesmo grupo e corta */
+    groups.forEach(function(g){
+      g.items.sort(function(a,b){
+        return b.score-a.score||(b.pop||0)-(a.pop||0)||a.ord-b.ord;
+      });
+      var seen={};
+      g.items=g.items.filter(function(item){
+        var key=norm(item.title);
+        if(seen[key]) return false;
+        seen[key]=1; return true;
+      }).slice(0,g.limit);
+    });
+    if(catalogTotal>gAnimes.limit){
+      gAnimes.items.push({title:"Ver todos os "+catalogTotal+
+          " animes no catálogo →",meta:"",img:"",icon:"",more:true,
+        action:function(){ goTo("catalogo"); }});
+    }
+    if(newsTotal>gNoticias.limit){
+      gNoticias.items.push({title:"Ver todas as "+newsTotal+
+          " notícias no arquivo →",meta:"",img:"",icon:"",more:true,
+        action:function(){
+          var input=document.getElementById("newsSearch");
+          if(input) input.value=raw;
+          goTo("noticias");
+          if(typeof applyNewsFilter==="function") applyNewsFilter();
+        }});
+    }
+    return {groups:groups,notes:notes};
+  }
+  function gsRender(){
+    if(searchInput.value.trim().length<2){ gsClose(); return; }
+    var found=gsCollect();
+    gsResults=[]; gsActive=-1;
+    var html="";
+    found.groups.forEach(function(g){
+      var note=found.notes[g.name];
+      if(!g.items.length&&!note) return;
+      html+='<div class="gs-group-title">'+esc(g.name)+"</div>";
+      if(note&&!g.items.length) html+='<div class="gs-note">'+esc(note)+"</div>";
+      g.items.forEach(function(item){
+        var idx=gsResults.length;
+        gsResults.push(item);
+        if(item.more){
+          html+='<button class="gs-item gs-more" type="button" id="gs-item-'+idx+
+            '" data-gs-index="'+idx+'">'+esc(item.title)+"</button>";
+          return;
+        }
+        html+='<button class="gs-item" type="button" id="gs-item-'+idx+
+          '" data-gs-index="'+idx+'">'+
+          (item.img
+            ? '<img class="gs-thumb" src="'+esc(item.img)+'" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">'
+            : '<span class="gs-thumb-ic" aria-hidden="true">'+esc(item.icon||"🎌")+"</span>")+
+          '<span class="gs-item-text"><span class="gs-item-title">'+esc(item.title)+
+          "</span>"+(item.meta?'<span class="gs-item-meta">'+esc(item.meta)+"</span>":"")+
+          "</span></button>";
+      });
+    });
+    if(!html){
+      html='<div class="gs-note">Nada no site bate com “'+
+        esc(searchInput.value.trim())+
+        '”. Tenta outro nome — vale anime, notícia, mangá, game, quiz… 🎌</div>';
+    }
+    gsPanel.innerHTML=html;
+    gsOpen();
+  }
+  function refreshGlobalSearch(){
+    /* conteúdo que chegou depois (catálogo, notícias do banco, episódios)
+       atualiza o painel aberto, sem reabrir painel fechado */
+    if(!gsPanel.hidden&&searchInput.value.trim().length>=2) gsRender();
+  }
+  function gsActivate(idx){
+    var item=gsResults[idx];
+    if(!item) return false;
+    gsClose();
+    searchInput.blur();
+    item.action();
+    return true;
+  }
+  searchInput.addEventListener("input",function(){
+    clearTimeout(gsTimer);
+    gsTimer=setTimeout(gsRender,120);
+  });
+  searchInput.addEventListener("focus",function(){
+    if(searchInput.value.trim().length>=2) gsRender();
+  });
+  searchInput.addEventListener("keydown",function(e){
+    if(e.key==="Escape"){ gsClose(); return; }
+    if(gsPanel.hidden||!gsResults.length) return;
+    if(e.key==="ArrowDown"||e.key==="ArrowUp"){
+      e.preventDefault();
+      gsActive+=e.key==="ArrowDown"?1:-1;
+      if(gsActive>=gsResults.length) gsActive=0;
+      if(gsActive<0) gsActive=gsResults.length-1;
+      gsPanel.querySelectorAll(".gs-item").forEach(function(el,i){
+        el.classList.toggle("gs-active",i===gsActive);
+        if(i===gsActive) el.scrollIntoView({block:"nearest"});
+      });
+    }
+  });
+  gsPanel.addEventListener("click",function(e){
+    var btn=e.target.closest?e.target.closest("[data-gs-index]"):null;
+    if(btn) gsActivate(parseInt(btn.getAttribute("data-gs-index"),10));
+  });
+  document.addEventListener("click",function(e){
+    if(gsPanel.hidden) return;
+    if(!e.target.closest||!e.target.closest(".search")) gsClose();
+  });
 
   /* ---------- banco de dados (Supabase) ----------
      Conta, perfil e votos ficam salvos no banco do site.
@@ -4890,6 +5262,7 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
     refreshNewsTrailerBadges();
     applyNewsFilter();
     renderNewsDerived();
+    refreshGlobalSearch();
     if(location.hash.indexOf("#noticia-")===0)
       openNoticia(location.hash.slice("#noticia-".length));
     return true;
@@ -6394,6 +6767,7 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
     }
     epLiveBadge.style.display=epState.fonte==="anilist"?"inline-flex":"none";
     syncButtons();
+    refreshGlobalSearch();
   }
   function epCarregar(forcar){
     if(epState.carregando||(epState.carregado&&!forcar)) return;
@@ -6410,6 +6784,8 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
       epRender();
     }).catch(function(){
       epState.carregando=false;
+      gsEpFalhou=true; /* busca do topo não fica esperando a agenda */
+      refreshGlobalSearch();
       if(sem.chave===EP_RESERVA_SEMANA){
         epState.itens=epDaReserva(sem); epState.fonte="reserva"; epState.carregado=true;
         epRender();
