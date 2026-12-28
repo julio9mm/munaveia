@@ -4305,7 +4305,12 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
       if(imgs.length>1) mediaEl.classList.add("duo");
       imgs.forEach(function(img){
         var big=document.createElement("img");
-        big.src=img.getAttribute("src"); big.alt=img.getAttribute("alt")||"";
+        big.alt=img.getAttribute("alt")||"";
+        big.onerror=function(){
+          big.remove();
+          if(!mediaEl.querySelector("img")) mediaEl.hidden=true;
+        };
+        big.src=img.getAttribute("src");
         mediaEl.appendChild(big);
       });
       mediaEl.hidden=imgs.length===0;
@@ -4334,9 +4339,10 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
       var poster=card.querySelector(".poster img");
       if(poster){
         var thumb=document.createElement("img");
-        thumb.src=poster.getAttribute("src");
         thumb.alt=poster.getAttribute("alt")||"";
         thumb.loading="lazy";
+        thumb.onerror=function(){ thumb.remove(); };
+        thumb.src=poster.getAttribute("src");
         tBtn.appendChild(thumb);
       }
       var play=document.createElement("span");
@@ -4500,9 +4506,23 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
   }
   function safeNewsImageUrl(value){
     var url=newsText(value);
-    if(/^assets\/[A-Za-z0-9._\-\/]+$/.test(url)&&url.indexOf("..")===-1) return url;
+    /* Só URL https pública vale como imagem vinda do banco. Caminho
+       relativo (assets/...) salvo na tabela não existe no site
+       publicado e virava imagem quebrada com o texto alternativo
+       aparecendo no card; nesse caso a mescla preserva a imagem
+       embutida do card do site (ver createNewsCardFromDb). */
     if(/^https:\/\//i.test(url)) return url;
     return "";
+  }
+  function resolveNewsImage(value,alt,embeddedImg){
+    var url=safeNewsImageUrl(value);
+    if(url) return {src:url,alt:newsText(alt)};
+    /* banco trouxe caminho relativo: fica a imagem embutida que já
+       funcionava no card/matéria do site, no mesmo lugar (1ª/2ª) */
+    if(newsText(value)&&embeddedImg&&embeddedImg.getAttribute("src"))
+      return {src:embeddedImg.getAttribute("src"),
+              alt:embeddedImg.getAttribute("alt")||newsText(alt)};
+    return null;
   }
   function sanitizeNewsHtml(value,inlineOnly){
     var raw=newsText(value);
@@ -4551,7 +4571,7 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
     var match=/^(\d{4})-(\d{2})-(\d{2})/.exec(newsText(value));
     return match?match[3]+"/"+match[2]+"/"+match[1]:"";
   }
-  function createNewsCardFromDb(row){
+  function createNewsCardFromDb(row,embeddedCard){
     if(!row) return null;
     var slug=newsText(row.slug), titulo=newsText(row.titulo);
     if(!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)||!titulo) return null;
@@ -4596,16 +4616,25 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
       if(trailerTitle) card.setAttribute("data-news-trailer-title",trailerTitle);
       if(trailerNote) card.setAttribute("data-news-trailer-note",trailerNote);
     }
-    var imagem=safeNewsImageUrl(row.imagem_url);
-    var imagem2=safeNewsImageUrl(row.imagem2_url);
+    var embeddedImgs=embeddedCard?
+      embeddedCard.querySelectorAll(".poster img"):[];
+    var imagens=[resolveNewsImage(row.imagem_url,row.imagem_alt,embeddedImgs[0]),
+                 resolveNewsImage(row.imagem2_url,row.imagem2_alt,embeddedImgs[1])]
+      .filter(Boolean);
     var poster=document.createElement("div");
-    poster.className="poster"+(imagem&&imagem2?" poster-duo":"");
-    [[imagem,row.imagem_alt],[imagem2,row.imagem2_alt]].forEach(function(pair){
-      if(!pair[0]) return;
+    poster.className="poster"+(imagens.length>1?" poster-duo":"");
+    imagens.forEach(function(imagem){
       var img=document.createElement("img");
-      img.src=pair[0];
-      img.alt=newsText(pair[1]);
+      img.alt=imagem.alt;
       img.loading="lazy";
+      /* se a imagem falhar, sai de cena e fica só o fundo do card,
+         sem imagem quebrada nem texto alternativo solto */
+      img.onerror=function(){
+        img.remove();
+        if(poster.querySelectorAll("img").length<2)
+          poster.classList.remove("poster-duo");
+      };
+      img.src=imagem.src;
       poster.appendChild(img);
     });
     var tag=document.createElement("span");
@@ -4654,9 +4683,13 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
     var grid=document.getElementById("newsGrid");
     if(!grid||!Array.isArray(rows)||!rows.length) return false;
     var embedded=Array.prototype.slice.call(grid.querySelectorAll(".news-card"));
+    var embeddedBySlug={};
+    embedded.forEach(function(card){
+      embeddedBySlug[card.getAttribute("data-slug")]=card;
+    });
     var seen={}, dbCards=[];
     rows.forEach(function(row){
-      var card=createNewsCardFromDb(row);
+      var card=createNewsCardFromDb(row,embeddedBySlug[newsText(row&&row.slug)]);
       if(!card) return;
       var slug=card.getAttribute("data-slug");
       if(seen[slug]) return;
