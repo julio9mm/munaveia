@@ -1866,7 +1866,7 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
 <section id="votacao">
   <div class="wrap">
     <div class="sec-head"><h2>🗳️ Ranking <span class="accent">dos visitantes</span></h2></div>
-    <p class="sec-sub">O Top 10 ali em cima é pela nota do MyAnimeList. <b>Este aqui é o ranking da galera do Mu na Veia:</b> escolha <b>até 3 animes favoritos</b> e veja o ranking se montar na hora. Os votos ficam <b>salvos no banco de dados</b>, somando todo mundo que passa por aqui. Dá pra trocar o voto quando quiser.</p>
+    <p class="sec-sub">O Top 10 ali em cima é pela nota do MyAnimeList. <b>Este aqui é o ranking da galera do Mu na Veia:</b> escolha <b>até 3 animes favoritos por aparelho</b> e veja o ranking se montar na hora. Os votos ficam <b>salvos no banco de dados</b>, somando todo mundo que passa por aqui, e suas escolhas ficam marcadas neste aparelho — atualizar a página não libera votar de novo. Pra trocar, é só tirar um voto e escolher outro.</p>
 
     <div class="vote-layout">
       <div class="vote-grid" id="voteGrid">
@@ -1914,13 +1914,13 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
 
       <aside class="vote-panel" aria-label="Ranking dos visitantes">
         <h3>🏆 Como tá o ranking</h3>
-        <p class="hint">Você escolheu <span class="vote-count" id="voteCount">0 de 3</span> favoritos · <span class="vote-count" id="voteTotal">carregando votos…</span>. Quem recebe voto sobe; no empate, vale a nota do MyAnimeList.</p>
+        <p class="hint">Você escolheu <span class="vote-count" id="voteCount">0 de 3</span> favoritos neste aparelho · <span class="vote-count" id="voteTotal">carregando votos…</span>. Quem recebe voto sobe; no empate, vale a nota do MyAnimeList.</p>
         <div id="visitorRanking"></div>
         <div class="vote-actions">
           <button class="small-btn" id="clearVotes" type="button">Limpar meus votos</button>
           <a class="small-btn" href="#cadastro" data-auth-open="login" style="text-decoration:none">✍️ Entrar pra comunidade</a>
         </div>
-        <p class="scope-note">Seu voto é salvo no banco de dados do site e soma com o de todos os visitantes — o ranking acima é o total de verdade, atualizado na hora.</p>
+        <p class="scope-note">São até 3 votos por aparelho: suas escolhas ficam guardadas neste navegador e continuam marcadas ao atualizar a página. Seu voto é salvo no banco de dados do site e soma com o de todos os visitantes — o ranking acima é o total de verdade, atualizado na hora.</p>
       </aside>
     </div>
   </div>
@@ -3342,12 +3342,12 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
     <a class="back-home" href="#inicio">← Voltar pra página principal</a>
     <div class="sec-head"><h2>Política de <span class="accent">Privacidade</span></h2></div>
     <div class="legal">
-      <p class="updated">Última atualização: 26 de dezembro de 2026 · munaveia.com.br</p>
+      <p class="updated">Última atualização: 28 de dezembro de 2026 · munaveia.com.br</p>
       <p>Esta política explica, em linguagem simples, quais dados o <b>Mu na Veia</b> trata quando você visita o site, pesquisa no catálogo de animes, vota, joga o quiz ou cria uma conta — e como a publicidade exibida aqui funciona.</p>
 
       <h3>1. Dados que você informa no site</h3>
       <p>Ao <b>criar uma conta</b>, guardamos seu <b>nome, e-mail, anime favorito e interesse</b> no banco de dados do site (Supabase), pra você entrar com seu login e ter seu perfil. Sua <b>senha é protegida pelo sistema de login</b> e não fica visível pra ninguém — nem pro dono do site. Usamos seu e-mail pra confirmar a conta, recuperar a senha quando você pedir e, no futuro, avisar de novidades do site e do servidor de Mu.</p>
-      <p>Os <b>votos</b> da votação dos visitantes e da enquete de classes também ficam salvos no banco, como <b>totais por anime/classe</b> — o ranking mostra só a soma, sem dizer quem votou em quê. A sua <b>lista de animes</b> (com o status <b>assistindo / já assisti</b> de cada um) fica salva na sua conta. Pra você não precisar entrar toda hora, o navegador guarda a <b>sessão da sua conta neste aparelho</b> até você tocar em <b>Sair</b> — a senha não fica guardada. Já o resultado do <b>quiz</b> fica só na visita atual. Também contamos as <b>visitas ao site de forma anônima</b> — 1 por aparelho por dia, só a página aberta e o horário, sem IP e sem identificar quem visitou (o navegador guarda apenas a data da última visita contada neste aparelho) — pra saber quantas pessoas passam por aqui; esse contador só o dono do site vê.</p>
+      <p>Os <b>votos</b> da votação dos visitantes e da enquete de classes também ficam salvos no banco, como <b>totais por anime/classe</b> — o ranking mostra só a soma, sem dizer quem votou em quê. Pra valerem só <b>até 3 votos por aparelho</b> na votação dos visitantes, o navegador guarda <b>neste aparelho</b> os nomes dos animes que você escolheu, assim atualizar a página não libera votar de novo nos mesmos animes. A sua <b>lista de animes</b> (com o status <b>assistindo / já assisti</b> de cada um) fica salva na sua conta. Pra você não precisar entrar toda hora, o navegador guarda a <b>sessão da sua conta neste aparelho</b> até você tocar em <b>Sair</b> — a senha não fica guardada. Já o resultado do <b>quiz</b> fica só na visita atual. Também contamos as <b>visitas ao site de forma anônima</b> — 1 por aparelho por dia, só a página aberta e o horário, sem IP e sem identificar quem visitou (o navegador guarda apenas a data da última visita contada neste aparelho) — pra saber quantas pessoas passam por aqui; esse contador só o dono do site vê.</p>
 
       <h3>2. Publicidade e cookies de anúncios</h3>
       <p>O Mu na Veia pode exibir anúncios do <b>Google AdSense</b> nos espaços marcados como <b>“Publicidade”</b>. Para isso:</p>
@@ -4248,10 +4248,40 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
     });
   }
 
-  /* ---------- votação dos visitantes (salva no banco) ---------- */
+  /* ---------- votação dos visitantes (salva no banco) ----------
+     Até 3 votos válidos por aparelho: as escolhas ficam guardadas no
+     navegador (localStorage) e são restauradas ao abrir/atualizar a
+     página, então o mesmo aparelho não vota de novo e não infla o
+     ranking. O aparelho só é atualizado depois que o banco confirma
+     a mudança; se o banco falhar, volta o estado anterior. */
   var MAX_VOTES=3;
-  var myVotes=[];
+  var VOTES_KEY="mu-na-veia-votos-aparelho";
   var voteCards=Array.prototype.slice.call(document.querySelectorAll("#voteGrid .vote-card"));
+  function loadMyVotes(){
+    var saved=null;
+    try{ saved=JSON.parse(localStorage.getItem(VOTES_KEY)||"null"); }catch(e){}
+    if(!Array.isArray(saved)) return [];
+    var valid={};
+    voteCards.forEach(function(card){ valid[card.getAttribute("data-vote")]=true; });
+    var votes=[];
+    saved.forEach(function(name){
+      if(typeof name==="string"&&valid[name]&&votes.indexOf(name)===-1&&
+         votes.length<MAX_VOTES) votes.push(name);
+    });
+    return votes;
+  }
+  /* confirmedVotes é o que o banco já confirmou (e o que fica no
+     aparelho); myVotes é o que a tela mostra, incluindo voto que
+     ainda está salvando. Assim um voto que falhar no banco nunca
+     entra no aparelho, mesmo com outro voto salvando junto. */
+  var confirmedVotes=loadMyVotes();
+  var myVotes=confirmedVotes.slice();
+  function saveConfirmedVotes(){
+    try{ localStorage.setItem(VOTES_KEY,
+      JSON.stringify(confirmedVotes.slice(0,MAX_VOTES))); }catch(e){}
+  }
+  var votesPending={};   /* anime com voto ainda salvando no banco */
+  var votesClearing=false;
   var rankingEl=document.getElementById("visitorRanking");
   var voteCountEl=document.getElementById("voteCount");
   var voteTotalEl=document.getElementById("voteTotal");
@@ -4297,33 +4327,66 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
   voteCards.forEach(function(card){
     card.querySelector(".vote-btn").addEventListener("click",function(){
       var name=card.getAttribute("data-vote");
+      if(votesClearing||votesPending[name]) return;
       var i=myVotes.indexOf(name);
       if(i>-1){
+        votesPending[name]=true;
         myVotes.splice(i,1); renderVisitorRanking();
         changeDbVote(name,-1).then(function(ok){
-          if(ok) showToast("Voto retirado de "+name);
-          else { myVotes.push(name); renderVisitorRanking(); }
+          delete votesPending[name];
+          if(ok){
+            var c=confirmedVotes.indexOf(name);
+            if(c>-1) confirmedVotes.splice(c,1);
+            saveConfirmedVotes();
+            showToast("Voto retirado de "+name);
+          }
+          else{
+            if(myVotes.indexOf(name)===-1)
+              myVotes.splice(Math.min(i,myVotes.length),0,name);
+            renderVisitorRanking();
+          }
         });
       }
       else if(myVotes.length>=MAX_VOTES){
-        showToast("Você já escolheu 3 favoritos — tira um pra votar em "+name+". 🗳️");
+        showToast("Você já escolheu 3 favoritos neste aparelho — tira um pra votar em "+name+". 🗳️");
       } else {
+        votesPending[name]=true;
         myVotes.push(name); renderVisitorRanking();
         changeDbVote(name,1).then(function(ok){
-          if(ok) showToast("🗳️ Voto salvo no banco: "+name+"!");
-          else { myVotes.splice(myVotes.indexOf(name),1); renderVisitorRanking(); }
+          delete votesPending[name];
+          if(ok){
+            if(confirmedVotes.indexOf(name)===-1) confirmedVotes.push(name);
+            saveConfirmedVotes();
+            showToast("🗳️ Voto salvo: "+name+"!");
+          }
+          else{
+            var j=myVotes.indexOf(name);
+            if(j>-1) myVotes.splice(j,1);
+            renderVisitorRanking();
+          }
         });
       }
     });
   });
   document.getElementById("clearVotes").addEventListener("click",function(){
+    if(votesClearing||Object.keys(votesPending).length) return;
     if(!myVotes.length){ showToast("Você ainda não votou em nenhum anime. 🎌"); return; }
     var prev=myVotes.slice();
+    votesClearing=true;
     myVotes=[]; renderVisitorRanking();
     Promise.all(prev.map(function(name){ return changeDbVote(name,-1); }))
       .then(function(results){
-        if(results.every(function(ok){return ok;})) showToast("Votos limpos — pode escolher de novo.");
-        else { myVotes=prev; renderVisitorRanking(); }
+        votesClearing=false;
+        /* só sai do aparelho o voto que o banco confirmou retirar;
+           o que falhar continua marcado, como estava */
+        myVotes=prev.filter(function(name,idx){ return !results[idx]; });
+        if(results.some(function(ok){return ok;})){
+          confirmedVotes=myVotes.slice();
+          saveConfirmedVotes();
+        }
+        renderVisitorRanking();
+        if(results.every(function(ok){return ok;}))
+          showToast("Votos limpos — pode escolher de novo.");
       });
   });
   renderVisitorRanking();
