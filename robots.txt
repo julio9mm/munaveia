@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /adm
+Disallow: /cadastro
+Disallow: /area-do-membro
+
+Sitemap: https://munaveia.com.br/sitemap.xml
