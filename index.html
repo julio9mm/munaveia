@@ -102,17 +102,19 @@
   });
 })();
 </script>
-<title>Mu na Veia — Animes, Catálogo, Lançamentos e Mu Online</title>
+
 <meta name="robots" content="index, follow">
-<link rel="canonical" href="https://munaveia.com.br/">
+
 <link rel="preload" as="image" href="assets/hero.webp" fetchpriority="high">
 <link rel="preconnect" href="https://jglyssmsmxynxqcpukay.supabase.co" crossorigin>
+<link rel="preconnect" href="https://media.kitsu.app">
+<link rel="dns-prefetch" href="https://kitsu.io">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
 <link rel="icon" type="image/png" sizes="512x512" href="assets/favicon.png">
 <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8731146733157995" crossorigin="anonymous"></script>
-<meta name="description" content="Anime no sangue e Mu na veia: top dos melhores animes, catálogo com 7000 animes pra pesquisar, lançamentos, notícias e o servidor de Mu Online em preparação.">
+
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&family=Archivo:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -165,6 +167,7 @@ nav.main a.adm-link{color:var(--gold);border:1px solid rgba(245,185,66,.65);bord
   padding:9px 12px;margin:0 4px;font-weight:800}
 nav.main a.adm-link:hover{color:#fff;border-color:var(--gold)}
 nav.main a.adm-link[hidden]{display:none}
+nav.main a.cadastro-link[hidden]{display:none}
 nav.main a.mu-link{color:var(--muted);font-weight:600}
 nav.main a.mu-link.on{color:#fff}
 /* botão do menu: só aparece no celular (no computador o menu fica aberto) */
@@ -380,6 +383,7 @@ section{padding:58px 0 10px}
 .cat-sort{background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:14px;
   padding:12px 14px;font:inherit;font-weight:600;min-height:52px}
 .cat-sort:focus{outline:2px solid var(--red);outline-offset:1px}
+.cat-intro{font-size:15px;line-height:1.45}
 .cat-count{color:var(--muted);margin:0 0 18px}
 .cat-count b{color:var(--gold)}
 .cat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:18px}
@@ -395,18 +399,50 @@ section{padding:58px 0 10px}
 }
 .cat-initials{font-family:Montserrat,sans-serif;font-weight:900;font-size:52px;letter-spacing:1px;
   color:rgba(255,255,255,.94);text-shadow:0 4px 22px rgba(0,0,0,.45);position:relative;z-index:0}
-.cat-year{position:absolute;top:10px;left:10px;z-index:3;background:rgba(7,8,13,.85);color:#fff;
+.cat-top{position:absolute;top:10px;left:10px;right:10px;z-index:3;display:flex;gap:6px;flex-wrap:wrap}
+.cat-year{background:rgba(7,8,13,.85);color:#fff;
   font-weight:800;font-size:13px;border-radius:999px;padding:3px 11px}
+.cat-score{background:rgba(7,8,13,.88);color:var(--gold);border:1px solid rgba(245,185,66,.55);
+  font-weight:800;font-size:13px;border-radius:999px;padding:2px 10px}
+.cat-score[hidden]{display:none}
+.cat-card .ficha-btn,.cat-card .add-btn{min-height:48px;line-height:1.25}
+/* esqueleto enquanto a primeira página (24 animes) chega do banco:
+   mesmo tamanho dos cards de verdade, pra página não pular */
+.cat-skel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+.cat-skel-tile{aspect-ratio:2/2.75;background:linear-gradient(140deg,var(--panel2),#1d2138)}
+.cat-skel-body{padding:16px;display:flex;flex-direction:column;gap:10px}
+.cat-skel-line{height:16px;border-radius:8px;background:var(--panel2)}
+.cat-skel-line.short{width:55%}
+.cat-skel-btn{height:48px;border-radius:10px;background:var(--panel2)}
+@media (prefers-reduced-motion:no-preference){
+  .cat-skel-tile,.cat-skel-line,.cat-skel-btn{animation:cat-pulse 1.2s ease-in-out infinite alternate}
+  @keyframes cat-pulse{from{opacity:.55}to{opacity:1}}
+}
+/* temporadas da mesma franquia dentro da ficha */
+.ficha-franquia{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.ficha-franquia button{background:var(--panel2);border:1px solid var(--line);color:var(--text);
+  border-radius:999px;padding:9px 15px;font-weight:700;font-size:14px;min-height:44px;text-align:left}
+.ficha-franquia button:hover{border-color:var(--gold);color:var(--gold)}
 .cat-format{position:absolute;bottom:10px;right:10px;z-index:3;background:rgba(7,8,13,.85);color:#fff;
   font-weight:700;font-size:12.5px;border-radius:999px;padding:3px 11px}
 .cat-card .card-body h3{font-size:17.5px}
 .cat-card .genre-tag{margin-bottom:12px;border-radius:12px;line-height:1.4}
 .cat-card .add-btn{margin-top:auto}
 .cat-more-wrap{text-align:center;margin-top:26px}
+@media (max-width:900px) and (min-width:641px){
+  .cat-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+}
 @media (max-width:640px){
-  .cat-grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+  /* 2 colunas no celular: nome e botões legíveis e fáceis de tocar */
+  .cat-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
   .cat-initials{font-size:33px}
   .cat-sort{width:100%}
+  .cat-card .card-body{padding:12px}
+  .cat-card .card-body h3{font-size:16px}
+  .cat-card .genre-tag{font-size:10.5px;padding:3px 8px}
+  .cat-card .ficha-btn,.cat-card .add-btn{font-size:14.5px;padding:10px 8px}
+  .cat-year,.cat-score{font-size:12px;padding:2px 9px}
+  .cat-format{font-size:11.5px;padding:2px 9px}
 }
 
 /* launches */
@@ -1103,9 +1139,9 @@ html[data-view="lancamentos"] .countdown{display:block}
   .topbar-in{padding:10px 12px;gap:8px 10px}
   .logo{order:1}
   .menu-btn{display:inline-flex;order:2;margin-left:auto}
-  .search{order:3;flex:1 1 100%;min-width:0;margin-left:0}
-  .search input{height:40px;min-height:40px}
-  .list-btn{height:40px;min-height:40px}
+  .search{order:3;flex:1 1 100%;min-width:0;margin-left:0;gap:6px}
+  .search input{height:42px;min-height:42px;padding:8px 13px;font-size:15px}
+  .list-btn{height:42px;min-height:42px;padding:8px 11px;font-size:13px;flex:none}
   .member-box{order:4}
   .search input{flex:1;width:auto;min-width:0}
   .member-box{flex:1 1 100%;flex-wrap:wrap;min-width:0;max-width:100%;gap:5px 8px;padding:6px 8px}
@@ -1315,6 +1351,8 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
 }
 </style>
 <noscript><style>@media (max-width:820px){.menu-btn,.nav-head{display:none}nav.main{display:block;position:static;overflow:visible;padding:4px 0 14px}}</style></noscript>
+<title>Mu na Veia — Animes, Catálogo, Lançamentos e Mu Online</title>
+<meta name="description" content="Anime no sangue e Mu na veia: top dos melhores animes, catálogo com 7000 animes pra pesquisar, lançamentos, notícias e o servidor de Mu Online em preparação.">
 <link rel="canonical" href="https://munaveia.com.br/">
 <meta property="og:title" content="Mu na Veia — Animes, Catálogo, Lançamentos e Mu Online">
 <meta property="og:description" content="Anime no sangue e Mu na veia: top dos melhores animes, catálogo com 7000 animes pra pesquisar, lançamentos, notícias e o servidor de Mu Online em preparação.">
@@ -1328,10 +1366,6 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "Mu na Veia", "url": "https://munaveia.com.br/", "inLanguage": "pt-BR"}</script>
 </head>
 <body>
-<noscript><h1>Mu na Veia — Animes, Catálogo, Lançamentos e Mu Online</h1>
-<p>Anime no sangue e Mu na veia. Aqui tem o top dos melhores animes, um catálogo com 7000 animes pra pesquisar e os lançamentos que vêm aí.</p>
-<p>Projeto independente feito por fãs, sem vínculo com antigos donos do domínio e sem ligação oficial com a Webzen.</p>
-<nav><a href="https://munaveia.com.br/top-animes/">Top Animes</a> <a href="https://munaveia.com.br/catalogo/">Catálogo</a> <a href="https://munaveia.com.br/noticias/">Notícias</a> <a href="https://munaveia.com.br/lancamentos/">Lançamentos</a> <a href="https://munaveia.com.br/mu-online/">Mu Online</a></nav></noscript>
 
 <header class="topbar">
   <div class="wrap topbar-in">
@@ -1574,11 +1608,11 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
   <div class="wrap">
     <a class="back-home" href="#inicio">← Voltar pra página principal</a>
     <div class="sec-head"><h2>🔎 Catálogo com <span class="accent">7000 animes</span> pra pesquisar</h2></div>
-    <p class="sec-sub">Do clássico <b>Astro Boy</b> (1963) aos sucessos mais recentes: são <b>7000 séries e filmes, todos com capa e quase todos com sinopse em português</b>, ordenados <b>dos mais vistos pros menos conhecidos</b>. Na ficha de cada anime, quando há informação oficial, aparece também <b>onde assistir</b> (Crunchyroll, Netflix, Prime Video ou YouTube). Pesquisa pelo nome — vale nome em japonês ou apelido, tipo <b>“Kimetsu”</b>, <b>“Shingeki”</b>, <b>“Cavaleiros do Zodíaco”</b> ou <b>“Super Campeões”</b> — filtra por gênero, ordena do seu jeito e monta sua lista. Achou um anime? Toca em <b>“Ver ficha e trailer”</b> pra ver episódios, nota, estúdio, onde assistir e o trailer oficial quando tiver.</p>
+    <p class="sec-sub cat-intro">7000 animes com capa, sinopse em português e onde assistir. Pesquisa por nome ou apelido.</p>
 
     <div class="cat-toolbar">
       <div class="cat-search">
-        <input id="catalogSearch" type="search" placeholder="Pesquisa aqui: Naruto, Kimetsu, romance, filme…" aria-label="Pesquisar no catálogo de 7000 animes">
+        <input id="catalogSearch" type="search" placeholder="Pesquisa: Naruto, Kimetsu, romance…" aria-label="Pesquisar no catálogo de 7000 animes">
       </div>
       <select class="cat-sort" id="catalogSort" aria-label="Ordenar o catálogo">
         <option value="vistos" selected>Ordenar: mais vistos</option>
@@ -1612,7 +1646,7 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
       <button class="small-btn" id="catalogClear" type="button">Limpar pesquisa e ver os 7000</button>
     </div>
     <div class="cat-more-wrap" id="catalogMoreWrap">
-      <button class="btn btn-ghost" id="catalogMore" type="button">Mostrar mais animes ↓</button>
+      <button class="btn btn-ghost" id="catalogMore" type="button">Carregar mais animes ↓</button>
     </div>
   </div>
 </section>
@@ -2973,11 +3007,10 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
             </div>
             <div class="field" id="fieldFav">
               <label for="signupFav">Seu anime favorito</label>
-              <select id="signupFav">
-                <option value="">Escolhe um anime…</option>
-                <option>Outro</option>
-              </select>
-              <span class="err">Escolhe seu anime favorito — vale “Outro” também. 🎌</span>
+              <input id="signupFav" type="text" list="signupFavList" autocomplete="off"
+                placeholder="Escreve e escolhe… ex.: Naruto">
+              <datalist id="signupFavList"></datalist>
+              <span class="err">Escreve seu anime favorito — vale qualquer um dos 7000. 🎌</span>
             </div>
             <fieldset class="field">
               <legend>Você veio pelo quê?</legend>
@@ -3443,7 +3476,7 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
       var abaConta=link.getAttribute("data-auth-open");
       if(abaConta&&typeof showAuthTab==="function") showAuthTab(abaConta);
     }catch(err){}
-    try{ if(view==="cadastro"||view==="catalogo") ensureCatalog(); }catch(err){}
+    try{ if(view==="catalogo") ensureCatalog(); }catch(err){}
     try{ if(view==="adm") syncAdmVisibility(true); }catch(err){}
     try{ if(view==="episodios") epCarregar(false); }catch(err){}
     try{ if(id.indexOf("noticia-")===0) openNoticia(id.slice("noticia-".length)); }catch(err){}
@@ -3524,19 +3557,14 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
     else wlHint.textContent="Entra na sua conta pra lista ficar salva. Sem entrar, ela vale só nesta visita.";
   }
   function wlCatalogItem(title){
-    /* acha o anime no catálogo (quando ele já foi carregado) */
-    if(typeof CATALOG==="undefined"||!CATALOG||!CATALOG.length) return null;
     var extra=WL_EXTRA[title];
     var alvo=(extra&&extra.catalogo)||title;
-    for(var i=0;i<CATALOG.length;i++)
-      if(CATALOG[i][0]===alvo) return {item:CATALOG[i],idx:i};
-    return null;
+    return (typeof catFindByTitle==="function")?catFindByTitle(alvo):null;
   }
   function wlInfo(title){
-    var achado=wlCatalogItem(title), extra=WL_EXTRA[title]||{};
-    var item=achado?achado.item:null;
+    var item=wlCatalogItem(title), extra=WL_EXTRA[title]||{};
     return {
-      idx:achado?achado.idx:null,
+      item:item,
       capa:extra.capa||(item?item[6]:""),
       ano:extra.ano||(item?item[1]:null),
       formato:item?(item[4]==="filme"?"Filme":item[4]==="ova"?"OVA":item[4]==="ona"?"ONA":""):"",
@@ -3635,9 +3663,9 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
     visiveis.forEach(function(title){
       var info=wlInfo(title), status=watchlistStatus[title]||null;
       var row=document.createElement("article");
-      row.className="wl-item"+(info.idx!==null?" wl-clickable":"");
+      row.className="wl-item"+(info.item?" wl-clickable":"");
       /* capa */
-      var cover=document.createElement(info.idx!==null?"button":"div");
+      var cover=document.createElement(info.item?"button":"div");
       cover.className="wl-cover";
       var h=0; for(var i=0;i<title.length;i++) h=((h<<5)-h+title.charCodeAt(i))|0;
       var pal=WL_PALETTES[Math.abs(h)%WL_PALETTES.length];
@@ -3654,20 +3682,20 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
         img.addEventListener("error",function(){ img.remove(); });
         cover.appendChild(img);
       }
-      if(info.idx!==null){
+      if(info.item){
         cover.type="button";
         cover.setAttribute("aria-label","Ver ficha de "+title);
-        cover.addEventListener("click",function(){ openFicha(info.idx); });
+        cover.addEventListener("click",function(){ openFicha(info.item); });
       }
       row.appendChild(cover);
       /* título, ano, nota e status */
       var infoEl=document.createElement("div"); infoEl.className="wl-info";
-      var tituloEl=document.createElement(info.idx!==null?"button":"h3");
+      var tituloEl=document.createElement(info.item?"button":"h3");
       tituloEl.className="wl-title"; tituloEl.textContent=title;
-      if(info.idx!==null){
+      if(info.item){
         tituloEl.type="button";
         tituloEl.setAttribute("aria-label","Ver ficha de "+title);
-        tituloEl.addEventListener("click",function(){ openFicha(info.idx); });
+        tituloEl.addEventListener("click",function(){ openFicha(info.item); });
       }
       infoEl.appendChild(tituloEl);
       var metaPartes=[];
@@ -3704,9 +3732,9 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
       rm.textContent="✕"; rm.setAttribute("aria-label","Remover "+title+" da lista");
       rm.addEventListener("click",function(){ toggleTitle(title); });
       row.appendChild(rm);
-      if(info.idx!==null){
+      if(info.item){
         row.addEventListener("click",function(e){
-          if(!e.target.closest("button")) openFicha(info.idx);
+          if(!e.target.closest("button")) openFicha(info.item);
         });
       }
       wlItems.appendChild(row);
@@ -3755,9 +3783,14 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
     drawer.classList.add("open"); drawer.setAttribute("aria-hidden","false");
     wlNotaRetryOk=true;
     renderList();
-    /* capa e ano vêm do catálogo: busca ele (uma vez) e redesenha a lista */
-    if(watchlist.length&&typeof ensureCatalog==="function")
-      ensureCatalog().then(function(){ renderList(); });
+    /* capa e ano vêm do catálogo: busca no banco só os títulos da
+       lista (nunca os 7000) e redesenha */
+    if(watchlist.length&&typeof fetchCatalogTitles==="function"){
+      var alvos=watchlist.map(function(t){
+        var extra=WL_EXTRA[t]; return (extra&&extra.catalogo)||t;
+      });
+      fetchCatalogTitles(alvos).then(function(){ renderList(); });
+    }
   }
   function closeDrawer(){ drawer.classList.remove("open"); drawer.setAttribute("aria-hidden","true"); }
   document.getElementById("openList").addEventListener("click",openDrawer);
@@ -3802,16 +3835,21 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
     });
   });
 
-  /* ---------- catálogo com 7000 animes (sinopses em português) ----------
-     item: [título, ano, gêneros, apelidos, formato, sinopse, capa, popularidade, onde_assistir]
-     onde_assistir: "Plataforma|url;Plataforma|url" (só oficial/Brasil; vazio = sem dado, nada inventado)
-     A lista NÃO fica embutida na página (pesaria o site): ela só é buscada
-     quando o visitante abre o catálogo ou pesquisa — primeiro da tabela
-     "animes" do Supabase e, se ela ainda não existir, da cópia leve em
-     assets/catalogo.json. Capas: pôster oficial de cada anime (Kitsu). */
-  var CATALOG=[];
-  var catalogState="idle"; /* idle | loading | ready | error */
-  var catalogPromise=null;
+  /* ---------- catálogo com 7000 animes, leve ao abrir ----------
+     item: [título, ano, gêneros, apelidos, formato, sinopse, capa,
+            popularidade, onde_assistir]
+     A página NÃO baixa os 7000: cada abertura/busca/filtro pede ao
+     banco (Supabase/PostgREST) só uma página de 24 animes, com os
+     campos leves do card (sem sinopse). Busca por nome/apelido,
+     gênero e ordenação vão no servidor, com Range + contagem.
+     Sinopse e onde assistir só são buscados ao abrir a ficha.
+     Se o banco falhar, entra a cópia de reserva assets/catalogo.json
+     e a paginação passa a ser local (só nesse caso a lista inteira
+     é baixada). Capas: miniatura oficial do Kitsu (small/medium). */
+  var CATALOG=[];           /* registro dos animes já carregados (ficha/lista) */
+  var CAT_BY_KEY={}, CAT_BY_TITLE={};
+  var catalogState="idle";   /* idle | loading | ready | error */
+  var catalogMode="server";  /* server | fallback */
   var GENRE_LABEL={acao:"Ação",aventura:"Aventura",fantasia:"Fantasia",drama:"Drama",comedia:"Comédia",
     romance:"Romance",ficcao:"Ficção científica",misterio:"Mistério",terror:"Terror",esporte:"Esporte",
     cotidiano:"Cotidiano",musica:"Música"};
@@ -3822,7 +3860,12 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
       catalogEmpty=document.getElementById("catalogEmpty"),
       catalogMore=document.getElementById("catalogMore"),
       catalogMoreWrap=document.getElementById("catalogMoreWrap");
-  var catQuery="", catGenre="todos", catShown=24, CAT_PAGE=24;
+  var CAT_PAGE=24, CAT_FIELDS="titulo,ano,generos,formato,capa,popularidade";
+  var catQuery="", catGenre="todos";
+  var catItems=[], catBuffer=[], catOffset=0, catTotal=null;
+  var catServerMore=true, catLoading=false, catSeq=0, catLoadedKey=null;
+  var catSeen={}, catSeenTitles=[], catFallbackList=null, catFallbackShown=0;
+  var catTimer=null, catNotaCache={}, catNotaPending={};
   var PALETTES=[["#ff1e2d","#7a0a18"],["#f5b942","#8a4b00"],["#3fe0ff","#0b4a63"],["#2ee66b","#0a5c2e"],
     ["#b06bff","#3d1470"],["#ff7a3d","#7a2a00"],["#ff4fa3","#6e0f3f"],["#4f7cff","#122a6e"]];
   function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
@@ -3835,92 +3878,666 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
     if(!sig.length) sig=words;
     return sig.slice(0,2).map(function(w){return w.charAt(0).toUpperCase();}).join("");
   }
-  function genreLabels(g){return g.split(" ").map(function(k){return GENRE_LABEL[k]||k;});}
-  function catalogFiltered(){
-    var q=norm(catQuery.trim());
-    var list=CATALOG.filter(function(item){
-      if(catGenre!=="todos" && item[2].split(" ").indexOf(catGenre)===-1) return false;
-      if(!q) return true;
-      var hay=norm(item[0]+" "+(item[3]||"")+" "+genreLabels(item[2]).join(" ")+" "+
-        (item[4]==="filme"?"filme":item[4]==="ova"?"ova":item[4]==="ona"?"ona streaming":"serie")+" "+item[1]);
-      return q.split(/\s+/).every(function(word){return hay.indexOf(word)>-1;});
-    });
-    var sort=catalogSort.value;
-    if(sort==="az") list=list.slice().sort(function(a,b){return a[0].localeCompare(b[0],"pt-BR");});
-    else if(sort==="recentes") list=list.slice().sort(function(a,b){return b[1]-a[1]||a[0].localeCompare(b[0],"pt-BR");});
-    else if(sort==="antigos") list=list.slice().sort(function(a,b){return a[1]-b[1]||a[0].localeCompare(b[0],"pt-BR");});
-    else list=list.slice().sort(function(a,b){return (b[7]||0)-(a[7]||0);}); /* mais vistos primeiro */
-    return list;
+  function genreLabels(g){return (g||"").split(" ").filter(Boolean).map(function(k){return GENRE_LABEL[k]||k;});}
+  function catNormTitle(s){
+    return norm(s).replace(/[^a-z0-9]+/g," ").trim().split(/\s+/)
+      .map(function(w){return w==="haikyu"?"haikyuu":w;}).join(" ");
   }
-  function renderCatalog(reset){
-    if(reset) catShown=CAT_PAGE;
+  /* franquia e temporada: reconhece "Season 2", "2nd Season",
+     "Second Season", "Final Season", "Part 2", algarismo romano no
+     fim (Overlord II), número no fim (One-Punch Man 2) e subtítulo
+     depois de ": " (Haikyuu!!: Karasuno..., Attack on Titan: The
+     Final Season). Nada é apagado: isso só agrupa a exibição. */
+  function franchiseInfo(title){
+    var t=String(title||"").trim(), base=t, season=false, colon=false;
+    var patterns=[
+      /\s*[:\-–—]\s*(the\s+)?final season.*$/i,
+      /\s+(season|temporada)\s*\d+.*$/i,
+      /\s+\d+(st|nd|rd|th)\s+season.*$/i,
+      /\s+(second|third|fourth|fifth|sixth)\s+season.*$/i,
+      /\s*[:\-–—]\s*part\s*\d+.*$/i,
+      /\s+part\s*\d+$/i,
+      /\s*[:\-–—]\s*cour\s*\d+.*$/i];
+    for(var i=0;i<patterns.length;i++){
+      if(patterns[i].test(base)){ base=base.replace(patterns[i],"").trim(); season=true; }
+    }
+    if(base.indexOf(": ")>-1){
+      var antes=base.split(": ")[0].trim();
+      if(antes.length>=4){ colon=true; base=antes; }
+    }
+    base=base.replace(/\s*\((?:19|20)\d\d\)\s*$/,"").trim();
+    if(/\s+(II|III|IV|V)$/.test(base)){ base=base.replace(/\s+(II|III|IV|V)$/,"").trim(); season=true; }
+    if(base.split(/\s+/).length>=3&&/\s[2-9]$/.test(base)){
+      base=base.replace(/\s[2-9]$/,"").trim(); season=true;
+    }
+    var key=catNormTitle(base), nt=catNormTitle(t);
+    /* exceções: obra principal com subtítulo / nome próprio */
+    if(nt==="fullmetal alchemist brotherhood"){ key=nt; base=t; colon=false; }
+    if(nt.indexOf("demon slayer")===0){ key="demon slayer"; }
+    if(nt.indexOf("fate stay night unlimited blade works")===0){
+      key="fate stay night unlimited blade works"; colon=false;
+    }
+    if(nt==="steins gate 0"){ key="steins gate"; base="Steins;Gate"; season=true; }
+    var principal=(!season&&!colon)||
+      nt==="fullmetal alchemist brotherhood"||
+      nt==="demon slayer kimetsu no yaiba";
+    return {key:key,base:base,season:season,colon:colon,principal:principal};
+  }
+  function catKey(item){ return catNormTitle(item[0])+"|"+(item[1]||"")+"|"+(item[6]||""); }
+  function registerItem(item){
+    var k=catKey(item), old=CAT_BY_KEY[k];
+    if(old){
+      if(!old[5]&&item[5]) old[5]=item[5];
+      if(!old[8]&&item[8]) old[8]=item[8];
+      if(item._full) old._full=true;
+      return old;
+    }
+    item._key=k;
+    item._fr=franchiseInfo(item[0]);
+    item._generosDb=item[2]||"";
+    CAT_BY_KEY[k]=item;
+    CATALOG.push(item);
+    var atual=CAT_BY_TITLE[item[0]];
+    if(!atual||(item[7]||0)>(atual[7]||0)) CAT_BY_TITLE[item[0]]=item;
+    return item;
+  }
+  function rowToItem(r){
+    return registerItem([r.titulo,r.ano,r.generos||"",r.apelidos||"",r.formato||"",
+      r.sinopse||"",r.capa||"",r.popularidade||0,r.onde_assistir||""]);
+  }
+  function catFindByTitle(title){
+    if(typeof CAT_BY_TITLE==="undefined"||!CAT_BY_TITLE) return null;
+    return CAT_BY_TITLE[title]||null;
+  }
+  /* gêneros da temporada = gêneros da principal (exibição e filtro).
+     A principal é buscada em lote, uma consulta só por página. */
+  function principalCandidates(item){
+    var fr=item._fr, cands=[];
+    function add(x){ if(x&&cands.indexOf(x)===-1&&x!==item[0]) cands.push(x); }
+    add(fr.base);
+    add(fr.base.replace(/Haikyu!!/g,"Haikyuu!!"));
+    if(fr.key==="demon slayer") add("Demon Slayer: Kimetsu no Yaiba");
+    if(fr.key==="code geass") add("Code Geass: Lelouch of the Rebellion");
+    if(fr.key==="fate stay night unlimited blade works")
+      add("Fate/stay night [Unlimited Blade Works]");
+    return cands;
+  }
+  function isSeasonLike(item){
+    if(item._fr.principal) return false;
+    if(item._fr.season) return true;
+    /* temporada com nome próprio depois de ": " (série, não filme/OVA) */
+    return item._fr.colon&&!item[4];
+  }
+  function applyGenreInheritance(items){
+    var need={}, jobs=[];
+    items.forEach(function(item){
+      if(item._herdou) return;
+      if(!isSeasonLike(item)){
+        /* temporada com nome próprio de uma palavra (Noragami Aragoto):
+           herda se a principal já estiver carregada */
+        if(item[4]) return;
+        var nt=catNormTitle(item[0]), best=null;
+        CATALOG.forEach(function(p){
+          if(p===item||!p._fr.principal) return;
+          var pn=catNormTitle(p[0]);
+          if(nt.indexOf(pn+" ")===0&&nt.slice(pn.length+1).indexOf(" ")===-1&&
+             (!best||pn.length>catNormTitle(best[0]).length)) best=p;
+        });
+        if(best&&best[2]){ item[2]=best[2]; item._herdou=true; }
+        return;
+      }
+      var cands=principalCandidates(item), found=null;
+      for(var i=0;i<cands.length;i++){
+        var p=catFindByTitle(cands[i]);
+        if(p&&p!==item){ found=p; break; }
+      }
+      if(found){ item[2]=found[2]||item[2]; item._herdou=true; return; }
+      cands.forEach(function(c){ need[c]=1; });
+      jobs.push(item);
+    });
+    var titles=Object.keys(need);
+    if(!jobs.length||!titles.length||catalogMode==="fallback")
+      return Promise.resolve();
+    var or="("+titles.map(function(t){
+      return 'titulo.eq."'+t.replace(/"/g,"")+'"';
+    }).join(",")+")";
+    return sbFetch("/rest/v1/animes?select="+CAT_FIELDS+
+        "&or="+encodeURIComponent(or))
+      .then(function(res){
+        if(res.ok&&Array.isArray(res.data)) res.data.forEach(rowToItem);
+        jobs.forEach(function(item){
+          var cands=principalCandidates(item);
+          for(var i=0;i<cands.length;i++){
+            var p=catFindByTitle(cands[i]);
+            if(p&&p!==item&&p[2]){ item[2]=p[2]; item._herdou=true; break; }
+          }
+        });
+      }).catch(function(){});
+  }
+  /* ---------- consulta paginada ao banco ---------- */
+  function catOrder(){
+    var sort=catalogSort.value;
+    if(sort==="az") return "titulo.asc";
+    if(sort==="recentes") return "ano.desc.nullslast,popularidade.desc.nullslast,titulo.asc";
+    if(sort==="antigos") return "ano.asc.nullslast,popularidade.desc.nullslast,titulo.asc";
+    return "popularidade.desc.nullslast,titulo.asc";
+  }
+  function catDedupeMode(){
+    /* mais vistos sem busca: só a principal de cada franquia no topo;
+       buscando pelo nome, todas as temporadas aparecem */
+    return catalogSort.value==="vistos"&&!catQuery.trim();
+  }
+  function catGenreClientMode(){
+    /* gênero vale o herdado da principal: com busca, ou fora da
+       ordenação "mais vistos" (onde só a principal aparece), o
+       filtro final é feito aqui sobre as páginas do servidor */
+    return catGenre!=="todos"&&
+      (!!catQuery.trim()||catalogSort.value!=="vistos");
+  }
+  var CAT_GENRE_WORD={acao:"acao",aventura:"aventura",fantasia:"fantasia",drama:"drama",
+    comedia:"comedia",romance:"romance",ficcao:"ficcao",cientifica:"ficcao",
+    misterio:"misterio",terror:"terror",esporte:"esporte",cotidiano:"cotidiano",musica:"musica"};
+  function catQueryParams(){
+    var params=[["select",CAT_FIELDS],["order",catOrder()]];
+    if(catGenre!=="todos"&&!catGenreClientMode())
+      params.push(["generos","ilike.*"+catGenre+"*"]);
+    else if(catGenreClientMode()&&!catQuery.trim())
+      /* entra também temporada (Season/Part/subtítulo) pra o filtro
+         enxergar o gênero herdado da principal, sem baixar tudo */
+      params.push(["or","(generos.ilike.*"+catGenre+
+        "*,titulo.ilike.*season*,titulo.ilike.*part *,titulo.ilike.*:*)"]);
+    var words=norm(catQuery).replace(/[^a-z0-9 ]+/g," ").split(/\s+/).filter(Boolean);
+    words.forEach(function(w){
+      if(CAT_GENRE_WORD[w]) params.push(["generos","ilike.*"+CAT_GENRE_WORD[w]+"*"]);
+      else if(w==="filme"||w==="ova"||w==="ona"||w==="especial")
+        params.push(["formato","eq."+w]);
+      else if(w==="serie"||w==="series")
+        params.push(["or","(formato.eq.,formato.is.null)"]);
+      else if(/^(19|20)\d\d$/.test(w)) params.push(["ano","eq."+w]);
+      else params.push(["or","(titulo.ilike.*"+w+"*,apelidos.ilike.*"+w+"*)"]);
+    });
+    return params.map(function(par){
+      return encodeURIComponent(par[0])+"="+encodeURIComponent(par[1]);
+    }).join("&");
+  }
+  function catBatchSize(){
+    /* filtro de gênero com herança varre páginas maiores do servidor
+       (a tela continua mostrando de 24 em 24) */
+    return (catGenreClientMode()&&!catQuery.trim())?96:CAT_PAGE;
+  }
+  function fetchCatalogBatch(offset){
+    var size=catBatchSize();
+    return sbFetch("/rest/v1/animes?"+catQueryParams(),{
+      prefer:"count=exact",
+      headers:{"Range-Unit":"items","Range":offset+"-"+(offset+size-1)}
+    }).then(function(res){
+      if(!res.ok||!Array.isArray(res.data)) throw new Error("supabase "+res.status);
+      var total=null, cr=res.headers&&res.headers.get?res.headers.get("content-range"):null;
+      if(cr&&cr.indexOf("/")>-1){
+        var n=parseInt(cr.split("/")[1],10);
+        if(!isNaN(n)) total=n;
+      }
+      return {rows:res.data,total:total,size:size};
+    });
+  }
+  function acceptItem(item){
+    if(catGenreClientMode()&&
+       (item[2]||"").split(" ").indexOf(catGenre)===-1) return;
+    if(!catGenreClientMode()&&catGenre!=="todos"&&item._herdou&&
+       (item[2]||"").split(" ").indexOf(catGenre)===-1) return;
+    if(catDedupeMode()){
+      var key=item._fr.key;
+      /* temporada com nome próprio depois da principal já mostrada
+         (ex.: Noragami Aragoto depois de Noragami) */
+      if(!catSeen[key]){
+        var nt=catNormTitle(item[0]);
+        for(var i=0;i<catSeenTitles.length;i++){
+          var st=catSeenTitles[i];
+          if(nt.indexOf(st.norm+" ")===0&&!item[4]){ key=st.key; break; }
+        }
+      }
+      var rep=catSeen[key];
+      if(rep){
+        /* a principal chegou depois da temporada (ex.: Assassination
+           Classroom): ela toma o lugar da temporada no card */
+        if(item._fr.principal&&!rep._fr.principal){
+          var lista=catItems.indexOf(rep)>-1?catItems:catBuffer;
+          var pos=lista.indexOf(rep);
+          if(pos>-1) lista[pos]=item;
+          catSeen[key]=item;
+          catSeenTitles.push({norm:catNormTitle(item[0]),key:key});
+        }
+        return;
+      }
+      catSeen[key]=item;
+      if(item._fr.principal)
+        catSeenTitles.push({norm:catNormTitle(item[0]),key:key});
+    }
+    catBuffer.push(item);
+  }
+  function catStateKey(){
+    return catQuery.trim()+"|"+catGenre+"|"+catalogSort.value;
+  }
+  function loadCatalogPage(target,seq,batches,progress){
+    if(seq!==catSeq) return Promise.resolve(false);
+    if(catItems.length+catBuffer.length>=target||!catServerMore||batches>=14)
+      return Promise.resolve(true);
+    return fetchCatalogBatch(catOffset).then(function(page){
+      if(seq!==catSeq) return false;
+      if(page.total!==null) catTotal=page.total;
+      catOffset+=page.rows.length;
+      if(page.rows.length<page.size) catServerMore=false;
+      var items=page.rows.map(rowToItem);
+      return applyGenreInheritance(items).then(function(){
+        if(seq!==catSeq) return false;
+        items.forEach(acceptItem);
+        /* primeiros cards já aparecem com a primeira página de 24,
+           sem esperar completar os 24 únicos da franquia */
+        if(progress&&catBuffer.length){
+          moveBufferToItems(target);
+          catalogState="ready";
+          renderCatalog();
+          fetchNotas(catItems);
+        }
+        return loadCatalogPage(target,seq,batches+1,progress);
+      });
+    });
+  }
+  function moveBufferToItems(target){
+    while(catItems.length<target&&catBuffer.length)
+      catItems.push(catBuffer.shift());
+  }
+  /* cache da primeira página (dados públicos, 24 cards leves):
+     na segunda visita os cards aparecem na hora e o banco confirma
+     em seguida; capas ficam no cache do navegador (Kitsu manda
+     cache de 1 ano) */
+  var CAT_CACHE_KEY="mu-na-veia-catalogo-p1-v2";
+  function saveFirstPageCache(){
+    if(catQuery.trim()||catGenre!=="todos"||catalogSort.value!=="vistos") return;
+    try{
+      localStorage.setItem(CAT_CACHE_KEY,JSON.stringify({
+        t:Date.now(),total:catTotal,offset:catOffset,
+        items:catItems.slice(0,CAT_PAGE).map(function(it){
+          return [it[0],it[1],it[2],it[4],it[6],it[7],it._nota||null];
+        })}));
+    }catch(e){}
+  }
+  function readFirstPageCache(){
+    try{
+      var c=JSON.parse(localStorage.getItem(CAT_CACHE_KEY)||"null");
+      if(!c||!Array.isArray(c.items)||!c.items.length) return null;
+      if(Date.now()-c.t>12*60*60*1000) return null;
+      return c;
+    }catch(e){ return null; }
+  }
+  function showCachedFirstPage(cache){
+    catItems=cache.items.map(function(a){
+      var item=registerItem([a[0],a[1],a[2]||"","",a[3]||"","",a[4]||"",a[5]||0,""]);
+      if(a[6]) item._nota=a[6];
+      catSeen[item._fr.key]=item;
+      if(item._fr.principal)
+        catSeenTitles.push({norm:catNormTitle(item[0]),key:item._fr.key});
+      return item;
+    });
+    catTotal=cache.total||7000;
+    catalogState="ready";
+    renderCatalog();
+  }
+  function resetCatalogState(){
+    catItems=[]; catBuffer=[]; catOffset=0; catTotal=null;
+    catServerMore=true; catSeen={}; catSeenTitles=[];
+    catFallbackList=null; catFallbackShown=0;
+  }
+  function loadCatalogReset(){
+    var seq=++catSeq;
+    catalogMode="server";
+    resetCatalogState();
+    catLoadedKey=catStateKey();
+    var isDefault=!catQuery.trim()&&catGenre==="todos"&&catalogSort.value==="vistos";
+    var cache=isDefault?readFirstPageCache():null;
+    if(cache){
+      showCachedFirstPage(cache);
+      catalogCount.innerHTML="⏳ Atualizando o catálogo…";
+      /* cards do cache ficam na tela; o estado interno recomeça pra
+         buscar a primeira página de verdade no banco */
+      resetCatalogState();
+    }else{
+      catalogState="loading";
+      renderCatalog();
+    }
+    catLoading=true;
+    return loadCatalogPage(CAT_PAGE,seq,0,!cache).then(function(ok){
+      if(seq!==catSeq||!ok) return;
+      catLoading=false;
+      moveBufferToItems(CAT_PAGE);
+      catalogState="ready";
+      renderCatalog();
+      saveFirstPageCache();
+      fetchNotas(catItems);
+    }).catch(function(){
+      if(seq!==catSeq) return;
+      catLoading=false;
+      if(cache){
+        resetCatalogState();
+        showCachedFirstPage(cache);
+        return;
+      }
+      return loadCatalogFallback(seq);
+    });
+  }
+  function loadCatalogMore(){
+    if(catLoading) return;
+    if(catalogMode==="fallback"){
+      catFallbackShown+=CAT_PAGE;
+      catItems=catFallbackList.slice(0,catFallbackShown);
+      renderCatalog();
+      fetchNotas(catItems);
+      return;
+    }
+    var target=catItems.length+CAT_PAGE, seq=catSeq;
+    if(catBuffer.length>=CAT_PAGE){
+      moveBufferToItems(target);
+      renderCatalog();
+      fetchNotas(catItems);
+      return;
+    }
+    catLoading=true;
+    catalogMore.disabled=true;
+    catalogMore.textContent="⏳ Carregando mais animes…";
+    loadCatalogPage(target,seq,0,true).then(function(ok){
+      catLoading=false;
+      catalogMore.disabled=false;
+      if(seq!==catSeq||!ok) return;
+      moveBufferToItems(target);
+      renderCatalog();
+      fetchNotas(catItems);
+    }).catch(function(){
+      catLoading=false;
+      catalogMore.disabled=false;
+      catalogMore.textContent="⚠️ Não carregou — toca pra tentar de novo";
+    });
+  }
+  /* reserva: só se o banco falhar (baixa a cópia local uma vez) */
+  function loadCatalogFallback(seq){
+    catalogState="loading";
+    renderCatalog();
+    return fetch("assets/catalogo.json").then(function(r){
+      if(!r.ok) throw new Error("catalogo.json "+r.status);
+      return r.json();
+    }).then(function(list){
+      if(seq!==catSeq) return;
+      if(!Array.isArray(list)||!list.length) throw new Error("catalogo vazio");
+      catalogMode="fallback";
+      var items=list.map(function(it){
+        var item=registerItem(Array.isArray(it)
+          ? [it[0],it[1],it[2]||"",it[3]||"",it[4]||"",it[5]||"",it[6]||"",it[7]||0,it[8]||""]
+          : [it.titulo,it.ano,it.generos||"",it.apelidos||"",it.formato||"",
+             it.sinopse||"",it.capa||"",it.popularidade||0,it.onde_assistir||""]);
+        item._full=true;
+        return item;
+      });
+      /* herança de gênero com a lista inteira na mão */
+      items.forEach(function(item){
+        if(!isSeasonLike(item)||item._herdou) return;
+        var cands=principalCandidates(item);
+        for(var i=0;i<cands.length;i++){
+          var p=catFindByTitle(cands[i]);
+          if(p&&p!==item&&p[2]){ item[2]=p[2]; item._herdou=true; break; }
+        }
+      });
+      var q=norm(catQuery.trim());
+      var filtered=items.filter(function(item){
+        if(catGenre!=="todos"&&(item[2]||"").split(" ").indexOf(catGenre)===-1)
+          return false;
+        if(!q) return true;
+        var hay=norm(item[0]+" "+(item[3]||"")+" "+genreLabels(item[2]).join(" ")+" "+
+          (item[4]==="filme"?"filme":item[4]==="ova"?"ova":item[4]==="ona"?"ona streaming":
+           item[4]==="especial"?"especial":"serie")+" "+item[1]);
+        return q.split(/\s+/).every(function(w){return hay.indexOf(w)>-1;});
+      });
+      var sort=catalogSort.value;
+      if(sort==="az") filtered.sort(function(a,b){return a[0].localeCompare(b[0],"pt-BR");});
+      else if(sort==="recentes") filtered.sort(function(a,b){return b[1]-a[1]||a[0].localeCompare(b[0],"pt-BR");});
+      else if(sort==="antigos") filtered.sort(function(a,b){return a[1]-b[1]||a[0].localeCompare(b[0],"pt-BR");});
+      else filtered.sort(function(a,b){return (b[7]||0)-(a[7]||0);});
+      if(catDedupeMode()){
+        var seen={}, seenTitles=[];
+        filtered=filtered.filter(function(item){
+          var key=item._fr.key, nt=catNormTitle(item[0]);
+          if(!seen[key]){
+            for(var i=0;i<seenTitles.length;i++){
+              if(nt.indexOf(seenTitles[i].norm+" ")===0&&!item[4]){
+                key=seenTitles[i].key; break;
+              }
+            }
+          }
+          if(seen[key]){
+            if(item._fr.principal&&!seen[key]._fr.principal){
+              var pos=filtered.indexOf(seen[key]);
+              /* troca feita depois, na lista final */
+              item._trocaPor=seen[key];
+              seen[key]=item;
+              return true;
+            }
+            return false;
+          }
+          seen[key]=item;
+          if(item._fr.principal) seenTitles.push({norm:nt,key:key});
+          return true;
+        }).filter(function(item){
+          return !filtered.some(function(other){return other._trocaPor===item;});
+        });
+      }
+      catFallbackList=filtered;
+      catTotal=filtered.length;
+      catFallbackShown=CAT_PAGE;
+      catItems=filtered.slice(0,CAT_PAGE);
+      catalogState="ready";
+      renderCatalog();
+      fetchNotas(catItems);
+    }).catch(function(){
+      if(seq!==catSeq) return;
+      catalogState="error";
+      renderCatalog();
+    });
+  }
+  function ensureCatalog(){
+    if(catLoadedKey!==catStateKey()||catalogState==="idle"||catalogState==="error")
+      return loadCatalogReset();
+    return Promise.resolve(catItems);
+  }
+  function scheduleCatalogLoad(){
+    clearTimeout(catTimer);
+    catalogCount.innerHTML="⏳ Buscando…";
+    catTimer=setTimeout(function(){ loadCatalogReset(); },350);
+  }
+  /* nota real do card: média do Kitsu (mesma fonte das capas),
+     buscada em lote pros 24 da página; sem nota na fonte, o selo
+     simplesmente não aparece — nota nunca é inventada */
+  function kitsuId(item){
+    var m=String(item[6]||"").match(/media\.kitsu\.app\/anime\/(?:poster_images\/)?(\d+)\//);
+    return m?m[1]:null;
+  }
+  function paintNota(item){
+    if(!item._nota) return;
+    var id=kitsuId(item);
+    if(!id) return;
+    document.querySelectorAll('[data-nota-id="'+id+'"]').forEach(function(el){
+      el.textContent="★ "+item._nota;
+      el.hidden=false;
+    });
+  }
+  function fetchNotas(items){
+    var faltam={};
+    items.forEach(function(item){
+      var id=kitsuId(item);
+      if(!id) return;
+      if(item._nota){ paintNota(item); return; }
+      if(id in catNotaCache){
+        if(catNotaCache[id]){ item._nota=catNotaCache[id]; paintNota(item); }
+        return;
+      }
+      if(!catNotaPending[id]) faltam[id]=item;
+    });
+    var ids=Object.keys(faltam);
+    if(!ids.length) return;
+    ids.forEach(function(id){ catNotaPending[id]=1; });
+    fetch("https://kitsu.io/api/edge/anime?filter[id]="+ids.join(",")+
+        "&fields[anime]=averageRating&page[limit]="+Math.min(ids.length,40),
+        {headers:{"Accept":"application/vnd.api+json"}})
+      .then(function(r){ if(!r.ok) throw new Error("kitsu "+r.status); return r.json(); })
+      .then(function(j){
+        (j.data||[]).forEach(function(row){
+          var nota=row.attributes&&row.attributes.averageRating;
+          catNotaCache[row.id]=nota
+            ? (Math.round(parseFloat(nota))/10).toFixed(1).replace(".",",") : null;
+        });
+        ids.forEach(function(id){
+          delete catNotaPending[id];
+          if(!(id in catNotaCache)) catNotaCache[id]=null;
+          if(catNotaCache[id]&&faltam[id]){
+            faltam[id]._nota=catNotaCache[id];
+            paintNota(faltam[id]);
+          }
+        });
+        saveFirstPageCache();
+      }).catch(function(){
+        ids.forEach(function(id){ delete catNotaPending[id]; });
+      });
+  }
+  function coverImg(item,index){
+    if(!item[6]) return "";
+    var src=item[6], srcset="";
+    var m=src.match(/^(https:\/\/media\.kitsu\.app\/anime\/poster_images\/\d+\/)medium\.jpg$/);
+    if(m){
+      /* miniatura no card: small (284px) ou medium (390px), nunca a original */
+      src=m[1]+"small.jpg";
+      srcset=' srcset="'+m[1]+'small.jpg 284w, '+m[1]+'medium.jpg 390w"'+
+        ' sizes="(max-width:640px) 46vw, (max-width:900px) 30vw, 220px"';
+    }
+    var eager=index<6;
+    return '<img class="cat-cover" src="'+esc(src)+'"'+srcset+
+      ' alt="Capa de '+esc(item[0])+'" width="390" height="554"'+
+      ' loading="'+(eager?"eager":"lazy")+'" decoding="async"'+
+      (index<2?' fetchpriority="high"':"")+
+      ' referrerpolicy="no-referrer" onerror="this.remove()">';
+  }
+  function skeletonHtml(){
+    var card='<div class="cat-skel" aria-hidden="true"><div class="cat-skel-tile"></div>'+
+      '<div class="cat-skel-body"><div class="cat-skel-line"></div>'+
+      '<div class="cat-skel-line short"></div><div class="cat-skel-btn"></div>'+
+      '<div class="cat-skel-btn"></div></div></div>';
+    var html="";
+    for(var i=0;i<12;i++) html+=card;
+    return html;
+  }
+  function renderCatalog(){
+    if(catalogState==="loading"){
+      catalogGrid.innerHTML=skeletonHtml();
+      catalogGrid.style.display="";
+      catalogGrid.setAttribute("aria-busy","true");
+      catalogEmpty.classList.remove("show");
+      catalogMoreWrap.style.display="none";
+      catalogCount.innerHTML=catQuery.trim()
+        ? "⏳ Buscando “"+esc(catQuery.trim())+"” no catálogo…"
+        : "⏳ Carregando os primeiros <b>24 animes</b> do catálogo…";
+      return;
+    }
+    if(catalogState==="error"){
+      catalogGrid.innerHTML="";
+      catalogGrid.style.display="none";
+      catalogEmpty.classList.remove("show");
+      catalogMoreWrap.style.display="none";
+      catalogCount.innerHTML="⚠️ Não consegui carregar o catálogo agora. Confere a internet e "+
+        '<button class="small-btn" type="button" id="catalogRetry">Tentar de novo</button>';
+      return;
+    }
     if(catalogState!=="ready"){
       catalogGrid.innerHTML="";
       catalogGrid.style.display="none";
       catalogEmpty.classList.remove("show");
       catalogMoreWrap.style.display="none";
-      if(catalogState==="loading")
-        catalogCount.innerHTML="⏳ Carregando os <b>7000 animes</b> do catálogo…";
-      else if(catalogState==="error")
-        catalogCount.innerHTML="⚠️ Não consegui carregar o catálogo agora. Confere a internet e "+
-          '<button class="small-btn" type="button" id="catalogRetry">Tentar de novo</button>';
-      else catalogCount.textContent="";
+      catalogCount.textContent="";
       return;
     }
-    var list=catalogFiltered();
-    var visible=list.slice(0,catShown);
-    catalogGrid.innerHTML=visible.map(function(item){
+    catalogGrid.removeAttribute("aria-busy");
+    catalogGrid.innerHTML=catItems.map(function(item,index){
       var pal=PALETTES[hashStr(item[0])%PALETTES.length];
       var labels=genreLabels(item[2]).slice(0,3).join(" · ");
-      var format=item[4]==="filme"?"🎬 Filme":item[4]==="ova"?"📼 OVA":item[4]==="ona"?"🌐 ONA":"📺 Série";
+      var format=item[4]==="filme"?"🎬 Filme":item[4]==="ova"?"📼 OVA":
+        item[4]==="ona"?"🌐 ONA":item[4]==="especial"?"✨ Especial":
+        item[4]==="musica"?"🎵 Clipe":"📺 Série";
+      var id=kitsuId(item);
       return '<article class="cat-card">'+
-        '<div class="cat-tile" data-ficha="'+CATALOG.indexOf(item)+'" title="Ver ficha completa" style="background:linear-gradient(140deg,'+pal[0]+','+pal[1]+')">'+
+        '<div class="cat-tile" data-ficha-key="'+esc(encodeURIComponent(item._key))+
+          '" title="Ver ficha completa" style="background:linear-gradient(140deg,'+pal[0]+','+pal[1]+')">'+
           '<span class="cat-initials" aria-hidden="true">'+esc(initials(item[0]))+'</span>'+
-          /* capa oficial do anime; se ela não carregar, some e ficam as iniciais no fundo colorido */
-          (item[6]?'<img class="cat-cover" src="'+esc(item[6])+'" alt="Capa de '+esc(item[0])+'" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">':"")+
-          '<span class="cat-year">'+item[1]+'</span>'+
+          coverImg(item,index)+
+          '<span class="cat-top"><span class="cat-year">'+(item[1]||"—")+'</span>'+
+          (id?'<span class="cat-score" data-nota-id="'+id+'" title="Nota média no Kitsu"'+
+            (item._nota?"":" hidden")+'>'+(item._nota?"★ "+item._nota:"")+'</span>':"")+
+          '</span>'+
           '<span class="cat-format">'+format+'</span>'+
         '</div>'+
         '<div class="card-body"><h3>'+esc(item[0])+'</h3>'+
-        '<span class="genre-tag">'+esc(labels)+'</span>'+
-        '<button class="ficha-btn" type="button" data-ficha="'+CATALOG.indexOf(item)+'">📋 Ver ficha e trailer</button>'+
+        (labels?'<span class="genre-tag">'+esc(labels)+'</span>':"")+
+        '<button class="ficha-btn" type="button" data-ficha-key="'+
+          esc(encodeURIComponent(item._key))+'">📋 Ver ficha e trailer</button>'+
         '<button class="add-btn" type="button" data-add="'+esc(item[0])+'">+ Minha lista</button>'+
         '</div></article>';
     }).join("");
-    var total=list.length;
-    if(catQuery.trim()||catGenre!=="todos"){
-      catalogCount.innerHTML="<b>"+total+"</b> de "+CATALOG.length+" animes encontrados"+
-        (catQuery.trim()?' para “'+esc(catQuery.trim())+'”':"")+" · mostrando "+visible.length;
-    } else {
-      catalogCount.innerHTML="<b>"+CATALOG.length+" animes</b> no catálogo, dos mais vistos pros menos conhecidos · mostrando "+visible.length+
-        " — usa a pesquisa ou os gêneros pra achar o seu";
+    var hasMore=catalogMode==="fallback"
+      ? catItems.length<catFallbackList.length
+      : (catBuffer.length>0||catServerMore);
+    if(!catItems.length){
+      catalogCount.innerHTML="Nenhum anime encontrado"+
+        (catQuery.trim()?' para “'+esc(catQuery.trim())+'”':"")+".";
+    }else if(catQuery.trim()||catGenre!=="todos"){
+      if(catGenreClientMode()&&hasMore){
+        catalogCount.innerHTML="Resultados"+
+          (catQuery.trim()?' para “'+esc(catQuery.trim())+'”':"")+
+          " · mostrando <b>"+catItems.length+"</b> — carrega mais pra ver o resto";
+      }else{
+        var total=catGenreClientMode()?catItems.length+catBuffer.length:catTotal;
+        catalogCount.innerHTML="<b>"+(total===null?catItems.length:total)+"</b> de 7000 animes encontrados"+
+          (catQuery.trim()?' para “'+esc(catQuery.trim())+'”':"")+
+          " · mostrando "+catItems.length;
+      }
+    }else{
+      catalogCount.innerHTML="<b>7000 animes</b> no catálogo, dos mais vistos pros menos conhecidos · mostrando "+
+        catItems.length+" — usa a pesquisa ou os gêneros pra achar o seu";
     }
-    catalogEmpty.classList.toggle("show",total===0);
-    catalogGrid.style.display=total?"":"none";
-    var remaining=total-visible.length;
-    catalogMoreWrap.style.display=remaining>0?"":"none";
-    if(remaining>0) catalogMore.textContent="Mostrar mais animes ↓ (faltam "+remaining+")";
+    catalogEmpty.classList.toggle("show",catItems.length===0);
+    catalogGrid.style.display=catItems.length?"":"none";
+    catalogMoreWrap.style.display=hasMore?"":"none";
+    if(hasMore&&!catLoading)
+      catalogMore.textContent="Carregar mais animes ↓";
     syncButtons();
   }
   catalogGrid.addEventListener("click",function(e){
-    var ficha=e.target.closest("[data-ficha]");
-    if(ficha){ openFicha(parseInt(ficha.getAttribute("data-ficha"),10)); return; }
+    var ficha=e.target.closest("[data-ficha-key]");
+    if(ficha){
+      var item=CAT_BY_KEY[decodeURIComponent(ficha.getAttribute("data-ficha-key"))];
+      if(item) openFicha(item);
+      return;
+    }
     var btn=e.target.closest("[data-add]");
     if(btn) toggleTitle(btn.getAttribute("data-add"));
   });
-  catalogMore.addEventListener("click",function(){ catShown+=CAT_PAGE; renderCatalog(false); });
+  catalogMore.addEventListener("click",loadCatalogMore);
   catalogSearch.addEventListener("input",function(){
     /* só filtra o catálogo: filtrar as seções de cima faria a página pular */
     catQuery=catalogSearch.value;
     searchInput.value=catalogSearch.value;
-    ensureCatalog();
-    renderCatalog(true);
+    scheduleCatalogLoad();
   });
   searchInput.addEventListener("input",function(){
     catQuery=searchInput.value;
     catalogSearch.value=searchInput.value;
-    if(catQuery.trim()) ensureCatalog();
-    renderCatalog(true);
+    /* digitando no topo, quem busca é o painel do site; o catálogo
+       só carrega quando a pessoa entra nele (ou já está nele) */
+    if(document.documentElement.getAttribute("data-view")==="catalogo")
+      scheduleCatalogLoad();
   });
   searchInput.addEventListener("keydown",function(e){
     if(e.key==="Enter"){
@@ -3929,17 +4546,22 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
          (ou o primeiro); sem resultado, vai pro catálogo como antes */
       if(typeof gsActivate==="function"&&!gsPanel.hidden&&gsResults.length)
         gsActivate(gsActive>=0?gsActive:0);
-      else goTo("catalogo");
+      else { goTo("catalogo"); ensureCatalog(); }
     }
   });
-  catalogSort.addEventListener("change",function(){ ensureCatalog(); renderCatalog(true); });
+  /* placeholder da busca do topo legível no celular, sem corte */
+  function syncSearchPlaceholder(){
+    searchInput.placeholder=window.innerWidth<=640?"Buscar…":"Buscar no site…";
+  }
+  syncSearchPlaceholder();
+  window.addEventListener("resize",syncSearchPlaceholder);
+  catalogSort.addEventListener("change",function(){ loadCatalogReset(); });
   document.querySelectorAll("#catalogChips .chip").forEach(function(chip){
     chip.addEventListener("click",function(){
       document.querySelectorAll("#catalogChips .chip").forEach(function(c){c.classList.remove("on");});
       chip.classList.add("on");
       catGenre=chip.getAttribute("data-genre");
-      ensureCatalog();
-      renderCatalog(true);
+      loadCatalogReset();
     });
   });
   document.getElementById("catalogClear").addEventListener("click",function(){
@@ -3948,98 +4570,84 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
     document.querySelectorAll("#catalogChips .chip").forEach(function(c){
       c.classList.toggle("on",c.getAttribute("data-genre")==="todos");
     });
-    applyFilters(); renderCatalog(true); catalogSearch.focus();
+    applyFilters(); loadCatalogReset(); catalogSearch.focus();
   });
   catalogCount.addEventListener("click",function(e){
-    if(e.target.id==="catalogRetry") ensureCatalog();
+    if(e.target.id==="catalogRetry") loadCatalogReset();
   });
-  /* anime favorito do cadastro: os 7000 do catálogo (preenche quando a lista chega) */
-  var favSelect=document.getElementById("signupFav");
-  function buildFavOptions(){
-    if(!favSelect||!CATALOG.length) return;
-    var atual=favSelect.value;
-    var sortedTitles=CATALOG.map(function(i){return i[0];})
-      .sort(function(a,b){return a.localeCompare(b,"pt-BR");});
-    favSelect.innerHTML='<option value="">Escolhe um anime (são '+CATALOG.length+'!)…</option>'+
-      sortedTitles.map(function(t){return "<option>"+esc(t)+"</option>";}).join("")+
-      "<option>Outro</option>";
-    if(atual) favSelect.value=atual;
-  }
-  if(favSelect) favSelect.addEventListener("focus",ensureCatalog);
-  /* contagem de cada gênero nos chips, direto do catálogo */
-  function updateChipCounts(){
-    document.querySelectorAll("#catalogChips .chip").forEach(function(chip){
-      var g=chip.getAttribute("data-genre");
-      var n=g==="todos"?CATALOG.length:CATALOG.filter(function(item){
-        return item[2].split(" ").indexOf(g)>-1;
-      }).length;
-      chip.textContent=(g==="todos"?"Todos":GENRE_LABEL[g]||g)+" · "+n;
+  /* anime favorito do cadastro: sugestões buscadas no banco ao digitar,
+     sem baixar o catálogo inteiro pra montar uma lista de opções */
+  var favInput=document.getElementById("signupFav");
+  var favList=document.getElementById("signupFavList");
+  var favTimer=null, favSeq=0;
+  if(favInput&&favList) favInput.addEventListener("input",function(){
+    var q=favInput.value.trim(), seq=++favSeq;
+    clearTimeout(favTimer);
+    if(q.length<2){ favList.innerHTML=""; return; }
+    favTimer=setTimeout(function(){
+      var words=norm(q).replace(/[^a-z0-9 ]+/g," ").split(/\s+/).filter(Boolean);
+      var params=words.map(function(w){
+        return "or="+encodeURIComponent("(titulo.ilike.*"+w+"*,apelidos.ilike.*"+w+"*)");
+      }).join("&");
+      sbFetch("/rest/v1/animes?select=titulo&order=popularidade.desc.nullslast&"+params,
+        {headers:{"Range-Unit":"items","Range":"0-9"}})
+      .then(function(res){
+        if(seq!==favSeq||!res.ok||!Array.isArray(res.data)) return;
+        favList.innerHTML=res.data.map(function(r){
+          return '<option value="'+esc(r.titulo)+'"></option>';
+        }).join("");
+      }).catch(function(){});
+    },300);
+  });
+  /* busca leve de animes pro painel do topo e pra Minha lista:
+     só os títulos pedidos, nunca a lista inteira */
+  function searchCatalogServer(q,limit){
+    var words=norm(q).replace(/[^a-z0-9 ]+/g," ").split(/\s+/).filter(Boolean);
+    if(!words.length) return Promise.resolve({items:[],total:0});
+    var params=["select="+CAT_FIELDS,"order=popularidade.desc.nullslast,titulo.asc"];
+    words.forEach(function(w){
+      if(CAT_GENRE_WORD[w]) params.push("generos="+encodeURIComponent("ilike.*"+CAT_GENRE_WORD[w]+"*"));
+      else if(w==="filme"||w==="ova"||w==="ona"||w==="especial")
+        params.push("formato=eq."+w);
+      else if(/^(19|20)\d\d$/.test(w)) params.push("ano=eq."+w);
+      else params.push("or="+encodeURIComponent("(titulo.ilike.*"+w+"*,apelidos.ilike.*"+w+"*)"));
     });
-  }
-  /* busca a lista uma vez só, quando o catálogo é aberto ou pesquisado */
-  function loadCatalogSupabase(){
-    var rows=[], pageSize=1000;
-    function next(offset){
-      return sbFetch("/rest/v1/animes?select=titulo,ano,generos,apelidos,formato,sinopse,capa,popularidade,onde_assistir"+
-          "&order=popularidade.desc.nullslast,titulo.asc",
-          {headers:{"Range-Unit":"items","Range":offset+"-"+(offset+pageSize-1)}})
-        .then(function(res){
-          if(!res.ok||!Array.isArray(res.data)) throw new Error("supabase");
-          rows=rows.concat(res.data);
-          if(res.data.length===pageSize&&offset<20000) return next(offset+pageSize);
-          return rows;
-        });
-    }
-    return next(0);
-  }
-  function loadCatalogJson(){
-    return fetch("assets/catalogo.json").then(function(r){
-      if(!r.ok) throw new Error("catalogo.json "+r.status);
-      return r.json();
-    });
-  }
-  function ensureCatalog(){
-    if(catalogState==="ready") return Promise.resolve(CATALOG);
-    if(catalogState==="loading"&&catalogPromise) return catalogPromise;
-    catalogState="loading";
-    renderCatalog(true);
-    catalogPromise=loadCatalogSupabase()
-      .then(function(rows){
-        /* tabela pronta e populada: usa o banco; senão, a cópia leve do site */
-        if(rows&&rows.length>=6000) return rows.map(function(r){
-          return [r.titulo,r.ano,r.generos||"",r.apelidos||"",r.formato||"",
-                  r.sinopse||"",r.capa||"",r.popularidade||0,r.onde_assistir||""];
-        });
-        return loadCatalogJson();
-      })
-      .catch(function(){ return loadCatalogJson(); })
-      .then(function(list){
-        if(!Array.isArray(list)||!list.length) throw new Error("catalogo vazio");
-        /* normaliza: aceita lista de arrays (com ou sem onde_assistir no
-           fim) e lista de objetos, sempre no formato interno acima */
-        CATALOG=list.map(function(it){
-          if(Array.isArray(it)) return [it[0],it[1],it[2]||"",it[3]||"",it[4]||"",
-            it[5]||"",it[6]||"",it[7]||0,it[8]||""];
-          return [it.titulo,it.ano,it.generos||"",it.apelidos||"",it.formato||"",
-            it.sinopse||"",it.capa||"",it.popularidade||0,it.onde_assistir||""];
-        });
-        catalogState="ready";
-        buildFavOptions();
-        updateChipCounts();
-        renderCatalog(true);
-        refreshGlobalSearch();
-        renderList(); /* capa/ano da Minha lista vêm do catálogo */
-        return CATALOG;
-      })
-      .catch(function(){
-        catalogState="error";
-        catalogPromise=null;
-        renderCatalog(true);
-        refreshGlobalSearch();
+    return sbFetch("/rest/v1/animes?"+params.join("&"),{
+      prefer:"count=exact",
+      headers:{"Range-Unit":"items","Range":"0-"+(limit-1)}
+    }).then(function(res){
+      if(!res.ok||!Array.isArray(res.data)) throw new Error("supabase "+res.status);
+      var total=res.data.length, cr=res.headers&&res.headers.get
+        ? res.headers.get("content-range") : null;
+      if(cr&&cr.indexOf("/")>-1){
+        var n=parseInt(cr.split("/")[1],10);
+        if(!isNaN(n)) total=n;
+      }
+      var items=res.data.map(rowToItem);
+      return applyGenreInheritance(items).then(function(){
+        return {items:items,total:total};
       });
-    return catalogPromise;
+    });
   }
-  renderCatalog(true);
+  function fetchCatalogTitles(titles){
+    var faltam=titles.filter(function(t){ return t&&!catFindByTitle(t); });
+    if(!faltam.length) return Promise.resolve();
+    var lotes=[];
+    for(var i=0;i<faltam.length;i+=40) lotes.push(faltam.slice(i,i+40));
+    return lotes.reduce(function(cadeia,lote){
+      return cadeia.then(function(){
+        var or="("+lote.map(function(t){
+          return 'titulo.eq."'+String(t).replace(/"/g,"")+'"';
+        }).join(",")+")";
+        return sbFetch("/rest/v1/animes?select="+CAT_FIELDS+
+            "&or="+encodeURIComponent(or))
+          .then(function(res){
+            if(res.ok&&Array.isArray(res.data)) res.data.forEach(rowToItem);
+          }).catch(function(){});
+      });
+    },Promise.resolve());
+  }
+  renderCatalog();
 
   /* ---------- busca do topo: todo o site, agrupado por tipo ----------
      Só a busca do topo (searchInput) puxa todos os conteúdos: animes do
@@ -4050,6 +4658,20 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
      ela não abre este painel. */
   var gsPanel=document.getElementById("globalSearchResults");
   var gsResults=[], gsActive=-1, gsTimer=null, gsEpTentou=false, gsEpFalhou=false;
+  var gsAnimeCache={q:null,items:null,total:0,pending:null};
+  function gsFetchAnimes(q,raw){
+    if(gsAnimeCache.pending===q) return;
+    gsAnimeCache.pending=q;
+    searchCatalogServer(raw,6).then(function(res){
+      if(gsAnimeCache.pending!==q) return;
+      gsAnimeCache={q:q,items:res.items,total:res.total,pending:null};
+      refreshGlobalSearch();
+    }).catch(function(){
+      if(gsAnimeCache.pending!==q) return;
+      gsAnimeCache={q:q,items:[],total:0,pending:null};
+      refreshGlobalSearch();
+    });
+  }
   function gsClose(){
     gsPanel.hidden=true; gsActive=-1;
     searchInput.setAttribute("aria-expanded","false");
@@ -4121,7 +4743,11 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
     pageEntry(gAnimes,"Catálogo com 7000 animes","Ver o catálogo inteiro pra pesquisar","🔎",
       "catalogo animes pesquisar lista 7000",function(){
         catQuery=""; catalogSearch.value=""; searchInput.value="";
-        applyFilters(); renderCatalog(true); goTo("catalogo");
+        catGenre="todos";
+        document.querySelectorAll("#catalogChips .chip").forEach(function(c){
+          c.classList.toggle("on",c.getAttribute("data-genre")==="todos");
+        });
+        applyFilters(); goTo("catalogo"); loadCatalogReset();
       });
     pageEntry(gNoticias,"Notícias do mundo anime","Arquivo completo de notícias","📰",
       "noticias arquivo novidades",function(){ goTo("noticias"); });
@@ -4144,23 +4770,22 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
       "votacao votar ranking visitantes favoritos voto",
       function(){ gsGoToEl("votacao",document.getElementById("votacao")); });
 
-    /* animes do catálogo (7000) — clique abre a ficha do anime */
+    /* animes do catálogo (7000): consulta paginada ao banco, só os
+       primeiros resultados + o total — clique abre a ficha */
     var catalogTotal=0;
-    if(catalogState==="ready"){
-      CATALOG.forEach(function(item,idx){
-        var hay=norm(item[0]+" "+(item[3]||"")+" "+genreLabels(item[2]).join(" ")+" "+
-          (item[4]==="filme"?"filme":item[4]==="ova"?"ova":item[4]==="ona"?"ona streaming":"serie")+
-          " "+item[1]);
-        if(!gsMatch(q,words,hay)) return;
-        catalogTotal++;
+    if(gsAnimeCache.q===q&&gsAnimeCache.items){
+      catalogTotal=gsAnimeCache.total;
+      gsAnimeCache.items.forEach(function(item,idx){
+        var hay=norm(item[0]+" "+genreLabels(item[2]).join(" ")+" "+item[1]);
         gAnimes.items.push({title:item[0],
           meta:item[1]+" · "+genreLabels(item[2]).slice(0,3).join(" · "),
           img:item[6]||"",icon:"",score:gsScore(q,words,item[0],hay),
           ord:idx,pop:item[7]||0,
-          action:function(){ openFicha(idx); }});
+          action:function(){ openFicha(item); }});
       });
-    }else if(catalogState==="loading"){
-      notes[gAnimes.name]="⏳ Carregando os animes do catálogo…";
+    }else{
+      notes[gAnimes.name]="⏳ Buscando animes no catálogo…";
+      gsFetchAnimes(q,raw);
     }
 
     /* notícias: cards de #newsGrid, já com as do banco mescladas */
@@ -4289,7 +4914,7 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
     if(catalogTotal>gAnimes.limit){
       gAnimes.items.push({title:"Ver todos os "+catalogTotal+
           " animes no catálogo →",meta:"",img:"",icon:"",more:true,
-        action:function(){ goTo("catalogo"); }});
+        action:function(){ goTo("catalogo"); ensureCatalog(); }});
     }
     if(newsTotal>gNoticias.limit){
       gNoticias.items.push({title:"Ver todas as "+newsTotal+
@@ -4354,7 +4979,7 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
   }
   searchInput.addEventListener("input",function(){
     clearTimeout(gsTimer);
-    gsTimer=setTimeout(gsRender,120);
+    gsTimer=setTimeout(gsRender,300);
   });
   searchInput.addEventListener("focus",function(){
     if(searchInput.value.trim().length>=2) gsRender();
@@ -5409,16 +6034,16 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
     /* logado, a aba vira a tela do usuário (carteirinha no topo);
        deslogado, volta a ser a tela de entrar/criar conta */
     if(cadastroSection) cadastroSection.classList.toggle("logged",logged);
-    if(navCadastro) navCadastro.setAttribute("data-auth-open",logged?"login":"signup");
+    if(navCadastro){
+      navCadastro.hidden=logged;
+      navCadastro.setAttribute("data-auth-open",logged?"login":"signup");
+    }
     if(logged){
       var meta=session.user.user_metadata||{};
       var name=(memberData&&memberData.name)||meta.nome||session.user.email.split("@")[0];
       headerLoginForm.hidden=true;
       headerLogged.hidden=false;
       headerLoggedName.textContent="👤 "+name.split(" ")[0];
-      /* o item do menu fica sempre "Cadastro", mesmo logado —
-         "Minha conta" é só o link azul da Área do Membro */
-      if(navCadastro) navCadastro.querySelector(".nav-label").textContent="Cadastro";
       document.getElementById("memberAvatar").textContent=name.charAt(0).toUpperCase();
       document.getElementById("memberName").textContent=name;
       document.getElementById("memberCode").textContent=
@@ -6183,7 +6808,7 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
       specHtml("Episódios",d.episodios)+
       specHtml("Duração",d.duracao)+
       specHtml("Status",d.status)+
-      specHtml("Nota",d.nota)+
+      specHtml("Nota",d.nota||(item._nota?item._nota+" / 10 (Kitsu)":null))+
       specHtml("Estúdio",d.estudio)+
       specHtml("Temporada",d.temporada)+
       specHtml("Gêneros",d.generos||b.generos)+
@@ -6238,19 +6863,89 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
         '</div></div>'+
       '<div class="ficha-body">'+aviso+
         '<div class="spec-grid">'+specs+'</div>'+onde+
+        '<div id="fichaFranquia"></div>'+
         sinopse+trailer+
         '<div class="ficha-actions">'+
           '<button class="btn btn-red" type="button" data-add="'+esc(b.titulo)+'">+ Minha lista</button>'+
           '<button class="btn btn-ghost" type="button" id="fichaBack">← Voltar ao catálogo</button>'+
         '</div>'+fonte+'</div>';
     syncButtons();
+    paintFranquia(item);
     var back=document.getElementById("fichaBack");
     if(back) back.addEventListener("click",closeFicha);
     var retry=document.getElementById("fichaRetry");
     if(retry) retry.addEventListener("click",function(){ buscarFicha(item,true); });
   }
-  function openFicha(idx){
-    var item=CATALOG[idx]; if(!item) return;
+  var franquiaCache={};
+  function paintFranquia(item){
+    var box=document.getElementById("fichaFranquia");
+    if(!box) return;
+    var lista=franquiaCache[item._fr.key];
+    if(!lista||!lista.length){ box.innerHTML=""; return; }
+    var outros=lista.filter(function(o){ return o!==item; });
+    if(!outros.length){ box.innerHTML=""; return; }
+    box.innerHTML='<h3>🎞️ Temporadas e filmes da franquia</h3>'+
+      '<div class="ficha-franquia">'+outros.map(function(o){
+        return '<button type="button" data-franquia-key="'+
+          esc(encodeURIComponent(o._key))+'">'+esc(o[0])+
+          (o[1]?' <small>('+o[1]+')</small>':"")+'</button>';
+      }).join("")+'</div>';
+  }
+  function loadFranquia(item){
+    var key=item._fr.key;
+    if(franquiaCache[key]){ paintFranquia(item); return; }
+    if(catalogMode==="fallback"){
+      franquiaCache[key]=CATALOG.filter(function(o){
+        return o._fr.key===key;
+      }).sort(function(a,b){ return (a[1]||9999)-(b[1]||9999); });
+      paintFranquia(item);
+      return;
+    }
+    var busca=item._fr.base.replace(/[!?]/g,"").trim();
+    if(busca.length<3) return;
+    sbFetch("/rest/v1/animes?select="+CAT_FIELDS+
+        "&titulo="+encodeURIComponent("ilike.*"+busca+"*")+
+        "&order=ano.asc.nullslast,popularidade.desc.nullslast",
+        {headers:{"Range-Unit":"items","Range":"0-39"}})
+    .then(function(res){
+      if(!res.ok||!Array.isArray(res.data)) return;
+      var items=res.data.map(rowToItem).filter(function(o){
+        return o._fr.key===key||
+          catNormTitle(o[0]).indexOf(catNormTitle(item._fr.base)+" ")===0;
+      });
+      franquiaCache[key]=items;
+      if(fichaAtual&&fichaAtual._fr.key===key) paintFranquia(fichaAtual);
+    }).catch(function(){});
+  }
+  function ensureFichaFull(item){
+    if(item._full) return Promise.resolve(item);
+    var params=["select=titulo,ano,generos,apelidos,formato,sinopse,capa,popularidade,onde_assistir",
+      "titulo="+encodeURIComponent("eq."+item[0])];
+    if(item[1]) params.push("ano=eq."+item[1]);
+    return sbFetch("/rest/v1/animes?"+params.join("&"),
+        {headers:{"Range-Unit":"items","Range":"0-4"}})
+      .then(function(res){
+        if(res.ok&&Array.isArray(res.data)&&res.data.length){
+          var row=res.data.filter(function(r){ return r.capa===item[6]; })[0]||res.data[0];
+          item[3]=row.apelidos||item[3];
+          item[5]=row.sinopse||item[5];
+          item[8]=row.onde_assistir||item[8];
+          item._full=true;
+        }
+        return item;
+      }).catch(function(){ return item; });
+  }
+  function openFicha(alvo){
+    var item=Array.isArray(alvo)?alvo
+      :(typeof alvo==="number"?CATALOG[alvo]:catFindByTitle(alvo));
+    if(!item){
+      if(typeof alvo==="string")
+        fetchCatalogTitles([alvo]).then(function(){
+          var achado=catFindByTitle(alvo);
+          if(achado) openFicha(achado);
+        });
+      return;
+    }
     fichaAtual=item;
     fichaModal.classList.add("open");
     fichaModal.setAttribute("aria-hidden","false");
@@ -6258,6 +6953,12 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
     fichaModal.querySelector(".modal-panel").scrollTop=0;
     document.getElementById("fichaClose").focus();
     buscarFicha(item,false);
+    loadFranquia(item);
+    ensureFichaFull(item).then(function(){
+      if(fichaAtual!==item) return;
+      var cache=fichaCache[item[0]];
+      renderFicha(item,cache?cache.d:null,cache?cache.estado:"carregando");
+    });
   }
   function closeFicha(){
     fichaModal.classList.remove("open");
@@ -6272,6 +6973,12 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
     if(e.key==="Escape"&&fichaModal.classList.contains("open")) closeFicha();
   });
   fichaContent.addEventListener("click",function(e){
+    var fr=e.target.closest("[data-franquia-key]");
+    if(fr){
+      var item=CAT_BY_KEY[decodeURIComponent(fr.getAttribute("data-franquia-key"))];
+      if(item) openFicha(item);
+      return;
+    }
     var btn=e.target.closest("[data-add]");
     if(btn) toggleTitle(btn.getAttribute("data-add"));
   });
@@ -6763,7 +7470,7 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
     /* carregar o conteúdo da página nunca pode travar a troca de página:
        se algo falhar aqui, a página escolhida abre do mesmo jeito */
     try{ if(view==="episodios") epCarregar(false); }catch(e){}
-    try{ if(view==="catalogo"||view==="cadastro") ensureCatalog(); }catch(e){}
+    try{ if(view==="catalogo") ensureCatalog(); }catch(e){}
     try{ if(view==="adm") syncAdmVisibility(true); }catch(e){}
     try{ if(isNoticia) openNoticia(id.slice("noticia-".length)); }catch(e){}
     /* Minha conta/ADM abrem sem mudar o endereço (ver o script do
@@ -6826,7 +7533,6 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
       try{
         showAuthTab(d.authTab||((session&&session.user)?"login":"signup"));
       }catch(err){}
-      try{ ensureCatalog(); }catch(err){}
     }
     if(d.id==="adm"){
       try{ syncAdmVisibility(true); }catch(err){}
@@ -6835,7 +7541,7 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
   markNav(currentView());
   if(location.hash.indexOf("#noticia-")===0) openNoticia(location.hash.slice("#noticia-".length));
   if(currentView()==="episodios") epCarregar(false);
-  if(currentView()==="catalogo"||currentView()==="cadastro") ensureCatalog();
+  if(currentView()==="catalogo") ensureCatalog();
   if(currentView()==="adm") syncAdmVisibility(true);
   if(location.hash==="#classes"||location.hash==="#roadmap"){
     var parteInicial=document.getElementById(location.hash.slice(1));
