@@ -4,19 +4,154 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
-<script>(function(){var v=location.hash.slice(1);document.documentElement.setAttribute("data-view",v.indexOf("noticia-")===0?"noticia":(v==="classes"||v==="roadmap")?"mu-online":["catalogo","episodios","lancamentos","quiz","cadastro","adm","privacidade","termos","contato","noticias","noticias-animes","noticias-mangas","noticias-games","curiosidades","sobre","mu-online"].indexOf(v)>-1?v:"inicio");})();</script>
+<script>
+/* URLs limpas oficiais (sem #): cada página do menu tem seu caminho
+   (/catalogo/, /top-animes/, /lancamentos/, /noticias/, /sobre/,
+   /mu-online/ e demais), igual ao canonical e ao sitemap. A troca de
+   página continua dentro do próprio app, com history.pushState, e o
+   voltar/avançar do navegador funciona pelo popstate. Link antigo com
+   # (#catalogo, #noticia-<slug>...) é redirecionado na hora, com
+   replaceState, pra URL limpa correspondente — link já compartilhado
+   não quebra. Abrir direto por um caminho limpo mostra a seção dele.
+   O prefixo é o que vem antes da seção no endereço: no site oficial é
+   vazio (munaveia.com.br/catalogo/); em prévia dentro de outra pasta
+   ele é preservado, pra navegação não sair da prévia. */
+window.MuRotas=(function(){
+  var CAMINHOS={inicio:"/",top:"/top-animes/",catalogo:"/catalogo/",
+    episodios:"/episodios-da-semana/",lancamentos:"/lancamentos/",
+    votacao:"/votacao/",noticias:"/noticias/",
+    "noticias-animes":"/noticias/animes/","noticias-mangas":"/noticias/mangas/",
+    "noticias-games":"/noticias/games/",curiosidades:"/curiosidades/",
+    quiz:"/quiz/",cadastro:"/cadastro/",adm:"/adm/",sobre:"/sobre/",
+    "mu-online":"/mu-online/",privacidade:"/privacidade/",termos:"/termos/",
+    contato:"/contato/",classes:"/mu-online/#classes",roadmap:"/mu-online/#roadmap"};
+  var ABAS={catalogo:1,episodios:1,lancamentos:1,quiz:1,cadastro:1,adm:1,
+    privacidade:1,termos:1,contato:1,noticias:1,"noticias-animes":1,
+    "noticias-mangas":1,"noticias-games":1,curiosidades:1,sobre:1,"mu-online":1};
+  var IDS_POR_CAMINHO={};
+  Object.keys(CAMINHOS).forEach(function(id){
+    var c=CAMINHOS[id];
+    if(c.indexOf("#")===-1) IDS_POR_CAMINHO[c]=id;
+  });
+  function caminhoDe(id){
+    if(!id) return null;
+    if(id.indexOf("noticia-")===0){
+      var slug=id.slice("noticia-".length);
+      return /^[a-z0-9-]+$/i.test(slug)?"/noticias/"+slug+"/":null;
+    }
+    return CAMINHOS[id]||null;
+  }
+  function idDoHash(hash){
+    if(!hash||hash.charAt(0)!=="#") return null;
+    var v=hash.slice(1);
+    /* #access_token=.../#error=... são a volta dos links do e-mail
+       (login), não página: ficam intocados pra conta tratar */
+    return caminhoDe(v)?v:null;
+  }
+  function detectarPrefixo(pathname){
+    var caminhos=Object.keys(IDS_POR_CAMINHO).sort(function(a,b){return b.length-a.length;});
+    for(var i=0;i<caminhos.length;i++){
+      var c=caminhos[i];
+      if(c==="/") continue;
+      if(pathname===c||pathname===c.slice(0,-1)) return "";
+      if(pathname.slice(-c.length)===c) return pathname.slice(0,-c.length);
+      var semBarra=c.slice(0,-1);
+      if(pathname.slice(-semBarra.length)===semBarra)
+        return pathname.slice(0,-semBarra.length);
+    }
+    var m=/^(.*)\/noticias\/[a-z0-9-]+\/?$/i.exec(pathname);
+    if(m) return m[1];
+    return pathname.replace(/\/index\.html?$/i,"").replace(/\/$/,"");
+  }
+  var prefixo=detectarPrefixo(location.pathname);
+  /* arquivos do site (assets/...) sempre a partir da raiz: sem isto,
+     depois do pushState pra /catalogo/ (ou abrindo direto por uma
+     pasta de seção) o navegador procuraria /catalogo/assets/... */
+  try{
+    var base=document.createElement("base");
+    base.href=prefixo+"/";
+    document.head.appendChild(base);
+  }catch(e){}
+  function idDoCaminho(pathname,estrito){
+    var resto=pathname;
+    if(prefixo&&resto.indexOf(prefixo)===0) resto=resto.slice(prefixo.length);
+    if(!resto) resto="/";
+    if(resto.charAt(0)!=="/") resto="/"+resto;
+    resto=resto.replace(/\/index\.html?$/i,"/");
+    if(resto.length>1&&resto.charAt(resto.length-1)!=="/") resto+="/";
+    if(IDS_POR_CAMINHO[resto]) return IDS_POR_CAMINHO[resto];
+    var m=/^\/noticias\/([a-z0-9-]+)\/$/i.exec(resto);
+    if(m) return "noticia-"+m[1];
+    /* caminho desconhecido (/anime/<slug>/ do SEO, arquivo etc.):
+       abrindo direto cai na principal; como link, não é interceptado */
+    return estrito?null:"inicio";
+  }
+  function idDaUrl(){
+    var legado=idDoHash(location.hash);
+    if(legado) return {id:legado,legado:true};
+    return {id:idDoCaminho(location.pathname),legado:false};
+  }
+  function idDoHref(href){
+    if(!href) return null;
+    if(href.charAt(0)==="#") return idDoHash(href);
+    var caminho=href;
+    var abs=/^https?:\/\/([^\/]+)(\/.*)?$/i.exec(href);
+    if(abs){
+      var host=abs[1].toLowerCase();
+      if(host!=="munaveia.com.br"&&host!=="www.munaveia.com.br"&&
+         host!==location.host.toLowerCase()) return null;
+      caminho=abs[2]||"/";
+    }
+    if(caminho.charAt(0)!=="/") return null;
+    var hash="";
+    var corte=caminho.indexOf("#");
+    if(corte>-1){ hash=caminho.slice(corte); caminho=caminho.slice(0,corte); }
+    var idHash=idDoHash(hash);
+    if(idHash&&(idHash==="classes"||idHash==="roadmap")) return idHash;
+    /* link limpo oficial aberto de dentro da prévia: vale a seção dele */
+    return idDoCaminho(caminho,true);
+  }
+  function navegar(id,modo){
+    var caminho=caminhoDe(id);
+    if(!caminho) return false;
+    var destino=prefixo+caminho;
+    if(location.pathname+location.search+location.hash===destino) return true;
+    try{
+      history[modo==="replace"?"replaceState":"pushState"]({muId:id},"",destino);
+      return true;
+    }catch(e){
+      /* dentro de alguns aplicativos o pushState pode ser recusado;
+         isso não pode travar a troca de página */
+      try{ location.hash=id; }catch(e2){}
+      return false;
+    }
+  }
+  function vistaDe(id){
+    if(id.indexOf("noticia-")===0) return "noticia";
+    if(id==="classes"||id==="roadmap") return "mu-online";
+    return ABAS[id]?id:"inicio";
+  }
+  var inicial=idDaUrl();
+  if(inicial.legado) navegar(inicial.id,"replace");
+  document.documentElement.setAttribute("data-view",vistaDe(inicial.id));
+  return {caminhoDe:caminhoDe,idDoHash:idDoHash,idDoHref:idDoHref,
+    idDaUrl:idDaUrl,navegar:navegar,vistaDe:vistaDe,
+    idInicial:inicial.id,prefixo:prefixo};
+})();
+</script>
 <script>
 /* Painel do usuário (Minha conta) e painel ADM: o toque nesses links
    — o azul da Área do Membro e os itens Minha conta/ADM do menu do
-   celular — abre a tela do painel DIRETO aqui, sem mudar o endereço
-   da página (nada de #cadastro/#adm no toque). Dentro de aplicativo
-   no celular, mudar o endereço fazia a tela voltar pra página
-   principal antes de o painel aparecer — era por isso que Minha
-   conta e ADM "não abriam" no celular, mesmo funcionando no
-   computador. O toque é assumido por completo aqui (clique e toque
-   na tela): fecha o menu, troca a página, volta pro topo e avisa o
-   restante da página pra abrir a aba certa da conta / carregar os
-   números do ADM. Chegar pelo endereço (#cadastro/#adm num link)
+   celular — abre a tela do painel DIRETO aqui e só então troca o
+   endereço pra URL limpa (/cadastro/, /adm/), com pushState. Antes o
+   endereço mudava pelo # e, dentro de aplicativo no celular, isso
+   fazia a tela voltar pra página principal antes de o painel
+   aparecer — era por isso que Minha conta e ADM "não abriam" no
+   celular, mesmo funcionando no computador. O toque é assumido por
+   completo aqui (clique e toque na tela): fecha o menu, troca a
+   página, volta pro topo e avisa o restante da página pra abrir a
+   aba certa da conta / carregar os números do ADM. Chegar pelo
+   endereço (/cadastro/, /adm/ ou link antigo #cadastro/#adm)
    continua abrindo o painel do mesmo jeito. */
 (function(){
   function abrirPainel(id,authTab,avisar){
@@ -32,7 +167,9 @@
     var lb=document.getElementById("menuBtnLabel");
     if(lb) lb.textContent="Menu";
     if(nav) Array.prototype.forEach.call(nav.getElementsByTagName("a"),
-      function(a){ a.classList.toggle("on",a.getAttribute("href")==="#"+id); });
+      function(a){ a.classList.toggle("on",
+        window.MuRotas&&MuRotas.idDoHref(a.getAttribute("href"))===id); });
+    if(window.MuRotas) MuRotas.navegar(id,"push");
     var raiz=document.documentElement;
     raiz.style.scrollBehavior="auto";
     try{ window.scrollTo(0,0); }catch(e){}
@@ -52,9 +189,9 @@
     while(el&&el!==document){
       if(el.id==="admCardBtn") return {id:"adm",authTab:null};
       if(el.tagName==="A"){
-        var h=el.getAttribute("href");
-        if(h==="#cadastro"||h==="#adm")
-          return {id:h.slice(1),authTab:el.getAttribute("data-auth-open")};
+        var id=window.MuRotas?MuRotas.idDoHref(el.getAttribute("href")):null;
+        if(id==="cadastro"||id==="adm")
+          return {id:id,authTab:el.getAttribute("data-auth-open")};
         return null;
       }
       el=el.parentNode;
@@ -93,26 +230,22 @@
     ultimoToque=Date.now();
     abrirPainel(inicio.p.id,inicio.p.authTab,true);
   },{capture:true,passive:false});
-  /* chegou no endereço do painel (link, voltar do navegador): abre ele */
-  window.addEventListener("hashchange",function(){
-    var id=location.hash.slice(1);
-    if((id==="cadastro"||id==="adm")&&
-       document.documentElement.getAttribute("data-view")!==id)
-      abrirPainel(id,null,false);
-  });
+  /* chegou no endereço do painel (link, voltar do navegador): quem
+     abre é o roteador principal (popstate/hashchange), que também
+     carrega os números do ADM e redireciona link antigo com # */
 })();
 </script>
 
 <meta name="robots" content="index, follow">
 
-<link rel="preload" as="image" href="assets/hero.webp" fetchpriority="high">
+<link rel="preload" as="image" href="/assets/hero.webp" fetchpriority="high">
 <link rel="preconnect" href="https://jglyssmsmxynxqcpukay.supabase.co" crossorigin>
 <link rel="preconnect" href="https://media.kitsu.app">
 <link rel="dns-prefetch" href="https://kitsu.io">
-<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
-<link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
-<link rel="icon" type="image/png" sizes="512x512" href="assets/favicon.png">
-<link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16.png">
+<link rel="icon" type="image/png" sizes="512x512" href="/assets/favicon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8731146733157995" crossorigin="anonymous"></script>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -201,6 +334,20 @@ nav.main .nav-sub a.on{background:var(--red);color:#fff}
 .nav-group,.nav-group-card{display:contents}
 .nav-group-label,.nav-head,.nav-ic,.nav-chev,.nav-badge{display:none}
 .search{margin-left:auto;display:flex;gap:8px;align-items:center;flex:none;position:relative}
+/* lupa da busca do topo: só aparece no celular (ver @media abaixo);
+   no computador a barra continua aberta como sempre */
+.search-toggle{display:none;align-items:center;justify-content:center;flex:none;
+  width:42px;height:42px;min-height:42px;border-radius:50%;
+  background:var(--panel);border:1px solid var(--line);color:#fff;padding:0}
+.search-toggle svg{width:20px;height:20px}
+.search-toggle .ic-fechar{display:none}
+.search.open .search-toggle{background:var(--red);border-color:var(--red)}
+.search.open .search-toggle .ic-lupa{display:none}
+.search.open .search-toggle .ic-fechar{display:block}
+/* no Catálogo a busca do topo some (lá já tem a busca grande do
+   catálogo); o botão Minha lista continua no topo */
+html[data-view="catalogo"] .search-toggle,
+html[data-view="catalogo"] #searchInput{display:none}
 .search input{background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:999px;
   padding:8px 14px;font:inherit;font-size:13.5px;width:168px;height:42px;min-height:42px}
 .search input:focus{outline:2px solid var(--red);outline-offset:1px}
@@ -1139,11 +1286,18 @@ html[data-view="lancamentos"] .countdown{display:block}
   .topbar-in{padding:10px 12px;gap:8px 10px}
   .logo{order:1}
   .menu-btn{display:inline-flex;order:2;margin-left:auto}
-  .search{order:3;flex:1 1 100%;min-width:0;margin-left:0;gap:6px}
-  .search input{height:42px;min-height:42px;padding:8px 13px;font-size:15px}
+  /* busca do topo no celular: só a lupa, ao lado de Minha lista —
+     nada de barra cortada ("Buscar no si..."). Tocando na lupa, a
+     barra grande abre embaixo, ocupando a largura toda. */
+  .search{order:3;flex:1 1 100%;min-width:0;margin-left:0;gap:8px;
+    flex-wrap:wrap;justify-content:flex-end}
+  .search-toggle{display:inline-flex}
+  .search input{display:none}
+  .search.open input{display:block;order:3;flex:1 1 100%;width:100%;min-width:0;
+    height:48px;min-height:48px;padding:10px 16px;font-size:16px}
   .list-btn{height:42px;min-height:42px;padding:8px 11px;font-size:13px;flex:none}
   .member-box{order:4}
-  .search input{flex:1;width:auto;min-width:0}
+  .gs-panel{left:0;right:0;width:auto}
   .member-box{flex:1 1 100%;flex-wrap:wrap;min-width:0;max-width:100%;gap:5px 8px;padding:6px 8px}
   .member-box-title{flex:none;flex-direction:row;gap:4px}
   #headerLoginForm .member-box-title{order:1}
@@ -1369,8 +1523,8 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
 
 <header class="topbar">
   <div class="wrap topbar-in">
-    <a class="logo" href="#inicio" aria-label="Mu na Veia — início">
-      <span class="name"><img src="assets/mu-na-veia-logo.webp" alt="" width="355" height="56" decoding="async"></span>
+    <a class="logo" href="/" aria-label="Mu na Veia — início">
+      <span class="name"><img src="/assets/mu-na-veia-logo.webp" alt="" width="355" height="56" decoding="async"></span>
       <span class="domain">MUNAVEIA.COM.BR</span>
     </a>
     <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="mainNav" aria-label="Abrir menu">
@@ -1378,50 +1532,54 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
     </button>
     <nav class="main" id="mainNav" aria-label="Menu principal">
       <div class="nav-head">
-        <span class="logo" aria-hidden="true"><span class="name"><img src="assets/mu-na-veia-logo.webp" alt="" width="355" height="56" decoding="async"></span><span class="domain">MUNAVEIA.COM.BR</span></span>
+        <span class="logo" aria-hidden="true"><span class="name"><img src="/assets/mu-na-veia-logo.webp" alt="" width="355" height="56" decoding="async"></span><span class="domain">MUNAVEIA.COM.BR</span></span>
         <button class="nav-close" id="menuClose" type="button" aria-label="Fechar menu">✕</button>
       </div>
       <div class="nav-group">
         <span class="nav-group-label">Principal</span>
         <div class="nav-group-card">
-          <a href="#inicio"><span class="nav-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></svg></span><span class="nav-label">Início</span><span class="nav-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></span></a>
-          <a href="#top"><span class="nav-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 2.7 5.6 6.1.8-4.4 4.2 1.1 6.1-5.5-3-5.5 3 1.1-6.1L3.2 9.4l6.1-.8z"/></svg></span><span class="nav-label">Top Animes</span><span class="nav-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></span></a>
-          <a href="#catalogo"><span class="nav-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span><span class="nav-label">Catálogo (7000)</span><span class="nav-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></span></a>
-          <a href="#episodios"><span class="nav-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18"/><path d="M8 3v4M16 3v4"/></svg></span><span class="nav-label">Episódios da semana</span><span class="nav-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></span></a>
-          <a href="#lancamentos"><span class="nav-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5z"/></svg></span><span class="nav-label">Lançamentos</span><span class="nav-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></span></a>
-          <a href="#votacao"><span class="nav-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8.5 12.5 2.5 2.5 4.5-5"/></svg></span><span class="nav-label">Votação</span><span class="nav-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></span></a>
+          <a href="/"><span class="nav-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></svg></span><span class="nav-label">Início</span><span class="nav-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></span></a>
+          <a href="/top-animes/"><span class="nav-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 2.7 5.6 6.1.8-4.4 4.2 1.1 6.1-5.5-3-5.5 3 1.1-6.1L3.2 9.4l6.1-.8z"/></svg></span><span class="nav-label">Top Animes</span><span class="nav-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></span></a>
+          <a href="/catalogo/"><span class="nav-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span><span class="nav-label">Catálogo (7000)</span><span class="nav-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></span></a>
+          <a href="/episodios-da-semana/"><span class="nav-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18"/><path d="M8 3v4M16 3v4"/></svg></span><span class="nav-label">Episódios da semana</span><span class="nav-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></span></a>
+          <a href="/lancamentos/"><span class="nav-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5z"/></svg></span><span class="nav-label">Lançamentos</span><span class="nav-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></span></a>
+          <a href="/votacao/"><span class="nav-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8.5 12.5 2.5 2.5 4.5-5"/></svg></span><span class="nav-label">Votação</span><span class="nav-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></span></a>
         </div>
       </div>
       <div class="nav-group">
         <span class="nav-group-label">Conteúdo</span>
         <div class="nav-group-card">
           <span class="nav-drop">
-            <a href="#noticias" aria-haspopup="true"><span class="nav-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h13v14H6a2 2 0 0 1-2-2z"/><path d="M17 9h2.5a.5.5 0 0 1 .5.5V17a2 2 0 0 1-2 2"/><path d="M7.5 9H14M7.5 13H14"/></svg></span><span class="nav-label">Notícias<span class="caret" aria-hidden="true">▾</span></span><span class="nav-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></span></a>
+            <a href="/noticias/" aria-haspopup="true"><span class="nav-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h13v14H6a2 2 0 0 1-2-2z"/><path d="M17 9h2.5a.5.5 0 0 1 .5.5V17a2 2 0 0 1-2 2"/><path d="M7.5 9H14M7.5 13H14"/></svg></span><span class="nav-label">Notícias<span class="caret" aria-hidden="true">▾</span></span><span class="nav-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></span></a>
             <span class="nav-sub" role="group" aria-label="Notícias por assunto">
-              <a href="#noticias-animes"><span class="nav-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="m8 3 4 4 4-4"/></svg></span><span class="nav-label"><span class="sub-full">Notícias de&nbsp;</span>Animes</span><span class="nav-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></span></a>
-              <a href="#noticias-mangas"><span class="nav-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6c-2-1.5-4.5-2-8-2v14c3.5 0 6 .5 8 2 2-1.5 4.5-2 8-2V4c-3.5 0-6 .5-8 2z"/><path d="M12 6v14"/></svg></span><span class="nav-label"><span class="sub-full">Notícias de&nbsp;</span>Mangás</span><span class="nav-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></span></a>
-              <a href="#noticias-games"><span class="nav-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 8h10a5 5 0 0 1 5 5c0 2.8-2.2 5-5 5-1.2 0-2.3-.4-3.2-1.2L12.6 15h-1.2l-1.2 1.8C9.3 17.6 8.2 18 7 18a5 5 0 0 1-5-5 5 5 0 0 1 5-5z"/><path d="M7.5 11v4M5.5 13h4"/></svg></span><span class="nav-label"><span class="sub-full">Notícias de&nbsp;</span>Games</span><span class="nav-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></span></a>
+              <a href="/noticias/animes/"><span class="nav-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="m8 3 4 4 4-4"/></svg></span><span class="nav-label"><span class="sub-full">Notícias de&nbsp;</span>Animes</span><span class="nav-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></span></a>
+              <a href="/noticias/mangas/"><span class="nav-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6c-2-1.5-4.5-2-8-2v14c3.5 0 6 .5 8 2 2-1.5 4.5-2 8-2V4c-3.5 0-6 .5-8 2z"/><path d="M12 6v14"/></svg></span><span class="nav-label"><span class="sub-full">Notícias de&nbsp;</span>Mangás</span><span class="nav-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></span></a>
+              <a href="/noticias/games/"><span class="nav-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 8h10a5 5 0 0 1 5 5c0 2.8-2.2 5-5 5-1.2 0-2.3-.4-3.2-1.2L12.6 15h-1.2l-1.2 1.8C9.3 17.6 8.2 18 7 18a5 5 0 0 1-5-5 5 5 0 0 1 5-5z"/><path d="M7.5 11v4M5.5 13h4"/></svg></span><span class="nav-label"><span class="sub-full">Notícias de&nbsp;</span>Games</span><span class="nav-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></span></a>
             </span>
           </span>
-          <a href="#curiosidades"><span class="nav-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 1 3.5 10.9c-.7.5-1 1-1 2.1h-5c0-1.1-.3-1.6-1-2.1A6 6 0 0 1 12 3z"/><path d="M9.5 19.5h5M10.5 22h3"/></svg></span><span class="nav-label">Curiosidades</span><span class="nav-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></span></a>
-          <a href="#quiz"><span class="nav-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.3A2.6 2.6 0 1 1 12 12v1"/><path d="M12 17h.01"/></svg></span><span class="nav-label">Quiz</span><span class="nav-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></span></a>
+          <a href="/curiosidades/"><span class="nav-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 1 3.5 10.9c-.7.5-1 1-1 2.1h-5c0-1.1-.3-1.6-1-2.1A6 6 0 0 1 12 3z"/><path d="M9.5 19.5h5M10.5 22h3"/></svg></span><span class="nav-label">Curiosidades</span><span class="nav-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></span></a>
+          <a href="/quiz/"><span class="nav-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.3A2.6 2.6 0 1 1 12 12v1"/><path d="M12 17h.01"/></svg></span><span class="nav-label">Quiz</span><span class="nav-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></span></a>
         </div>
       </div>
       <div class="nav-group">
         <span class="nav-group-label">Conta</span>
         <div class="nav-group-card">
-          <a class="cadastro-link" id="navCadastro" href="#cadastro" data-auth-open="signup"><span class="nav-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="8" r="4"/><path d="M3.5 20c.8-3.2 3.4-5 6.5-5 1.6 0 3 .5 4.1 1.4"/><path d="M18 15v6M15 18h6"/></svg></span><span class="nav-label">Cadastro</span><span class="nav-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></span></a>
-          <a class="adm-link" id="navAdm" href="#adm" hidden><span class="nav-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/></svg></span><span class="nav-label">ADM</span><span class="nav-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></span></a>
-          <a href="#sobre"><span class="nav-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg></span><span class="nav-label">Sobre</span><span class="nav-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></span></a>
+          <a class="cadastro-link" id="navCadastro" href="/cadastro/" data-auth-open="signup"><span class="nav-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="8" r="4"/><path d="M3.5 20c.8-3.2 3.4-5 6.5-5 1.6 0 3 .5 4.1 1.4"/><path d="M18 15v6M15 18h6"/></svg></span><span class="nav-label">Cadastro</span><span class="nav-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></span></a>
+          <a class="adm-link" id="navAdm" href="/adm/" hidden><span class="nav-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/></svg></span><span class="nav-label">ADM</span><span class="nav-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></span></a>
+          <a href="/sobre/"><span class="nav-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg></span><span class="nav-label">Sobre</span><span class="nav-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></span></a>
         </div>
       </div>
       <div class="nav-group nav-group-mu">
         <div class="nav-group-card">
-          <a class="mu-link" href="#mu-online"><span class="nav-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 4.5 14 14"/><path d="M19.5 4.5 10 14"/><path d="m14.5 13.5 5 5"/><path d="m9.5 13.5-5 5"/><path d="M4 8.5v-4h4"/><path d="M20 8.5v-4h-4"/></svg></span><span class="nav-label">Mu Online</span><span class="nav-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></span></a>
+          <a class="mu-link" href="/mu-online/"><span class="nav-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 4.5 14 14"/><path d="M19.5 4.5 10 14"/><path d="m14.5 13.5 5 5"/><path d="m9.5 13.5-5 5"/><path d="M4 8.5v-4h4"/><path d="M20 8.5v-4h-4"/></svg></span><span class="nav-label">Mu Online</span><span class="nav-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></span></a>
         </div>
       </div>
     </nav>
-    <div class="search">
+    <div class="search" id="topSearch">
+      <button class="search-toggle" id="searchToggle" type="button" aria-expanded="false" aria-controls="searchInput" aria-label="Abrir busca">
+        <svg class="ic-lupa" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+        <svg class="ic-fechar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
       <input id="searchInput" type="search" placeholder="Buscar no site…" autocomplete="off" aria-label="Buscar no site: animes do catálogo, notícias, lançamentos, episódios, mangás, games, curiosidades, quiz e votação" aria-controls="globalSearchResults" aria-expanded="false">
       <button class="list-btn" id="openList" type="button">Minha lista<span class="count" id="listCount">0</span></button>
       <div class="gs-panel" id="globalSearchResults" role="region" aria-label="Resultados da busca no site" hidden></div>
@@ -1434,8 +1592,8 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
       </span>
       <button class="member-ok" id="headerLoginBtn" type="submit">OK</button>
       <span class="member-links">
-        <a href="#cadastro" data-auth-open="forgot">Esqueceu sua senha?</a>
-        <a href="#cadastro" data-auth-open="signup">Cadastre-se</a>
+        <a href="/cadastro/" data-auth-open="forgot">Esqueceu sua senha?</a>
+        <a href="/cadastro/" data-auth-open="signup">Cadastre-se</a>
       </span>
     </form>
     <div class="member-box member-logged" id="headerLogged" hidden>
@@ -1443,7 +1601,7 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
       <span class="member-logged-info">
         <b id="headerLoggedName">👤 Membro</b>
         <span class="member-links member-links-row">
-          <a href="#cadastro" id="headerMinhaConta">Minha conta</a>
+          <a href="/cadastro/" id="headerMinhaConta">Minha conta</a>
           <button type="button" id="headerLogout">Sair</button>
         </span>
       </span>
@@ -1453,11 +1611,11 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
 
 <!-- ================= HERO ================= -->
 <div class="hero" id="inicio">
-  <img class="hero-bg" src="assets/hero.webp" fetchpriority="high" decoding="async" alt="Ilustração: heróis de anime diante de um cavaleiro sombrio de asas e espada flamejante, com um castelo gótico e lua vermelha ao fundo">
+  <img class="hero-bg" src="/assets/hero.webp" fetchpriority="high" decoding="async" alt="Ilustração: heróis de anime diante de um cavaleiro sombrio de asas e espada flamejante, com um castelo gótico e lua vermelha ao fundo">
   <div class="hero-shade"></div>
   <div class="wrap hero-in">
     <span class="kicker">Animes + Mu Online</span>
-    <h1><span class="sr-only">Mu na Veia</span><img src="assets/mu-na-veia-hero.webp" alt="" width="795" height="430" fetchpriority="high" decoding="async"></h1>
+    <h1><span class="sr-only">Mu na Veia</span><img src="/assets/mu-na-veia-hero.webp" alt="" width="795" height="430" fetchpriority="high" decoding="async"></h1>
     <p class="lead">Anime no sangue e Mu na veia. Aqui tem o <b>top dos melhores animes</b>, um <b>catálogo com 7000 animes pra pesquisar</b> e os <b>lançamentos que vêm aí</b>.</p>
     <p class="hero-disclaimer">Projeto independente feito por fãs, sem vínculo com antigos donos do domínio e sem ligação oficial com a Webzen.</p>
     <div class="hero-stats">
@@ -1465,7 +1623,7 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
       <div class="stat"><div class="n green">7000</div><div class="l">animes no catálogo pra pesquisar</div></div>
       <div class="stat"><div class="n cyan">Jan–Fev 2027</div><div class="l">próximas estreias da temporada</div></div>
     </div>
-    <a class="mu-strip" href="#mu-online"><span>Servidor de Mu Online em preparação — acompanhe as novidades</span><span class="arr" aria-hidden="true">→</span></a>
+    <a class="mu-strip" href="/mu-online/"><span>Servidor de Mu Online em preparação — acompanhe as novidades</span><span class="arr" aria-hidden="true">→</span></a>
   </div>
 </div>
 
@@ -1487,7 +1645,7 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
 <section id="top">
   <div class="wrap">
     <div class="sec-head"><h2>🏆 Top 10 <span class="accent">melhores animes</span> de todos os tempos</h2></div>
-    <p class="sec-sub">Ranking pela nota do <b>MyAnimeList</b> (consultado em 30/12/2026), uma obra por franquia. Frieren destronou Fullmetal Alchemist: Brotherhood, que liderou por mais de uma década. Na revisão entraram o filme <b>Chainsaw Man: Arco da Reze</b> e <b>Steel Ball Run</b> (JoJo); <b>Gintama°</b> também está com 9,05, empatado com o filme que representa a franquia aqui. Use os filtros ou a busca no topo — e monte sua lista com o botão <b>+ Minha lista</b>. Quer mais opções pra pesquisar? Abre a aba <a href="#catalogo"><b>Catálogo (7000)</b></a> no menu — a lista completa fica lá, separada da página principal.</p>
+    <p class="sec-sub">Ranking pela nota do <b>MyAnimeList</b> (consultado em 30/12/2026), uma obra por franquia. Frieren destronou Fullmetal Alchemist: Brotherhood, que liderou por mais de uma década. Na revisão entraram o filme <b>Chainsaw Man: Arco da Reze</b> e <b>Steel Ball Run</b> (JoJo); <b>Gintama°</b> também está com 9,05, empatado com o filme que representa a franquia aqui. Use os filtros ou a busca no topo — e monte sua lista com o botão <b>+ Minha lista</b>. Quer mais opções pra pesquisar? Abre a aba <a href="/catalogo/"><b>Catálogo (7000)</b></a> no menu — a lista completa fica lá, separada da página principal.</p>
 
     <div class="chips" id="genreChips" role="group" aria-label="Filtrar por gênero">
       <button class="chip on" type="button" data-genre="todos">Todos</button>
@@ -1500,7 +1658,7 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
 
     <div class="grid-top" id="topGrid">
       <article class="card searchable" data-genre="fantasia drama" data-title="frieren beyond journey's end sousou no frieren">
-        <div class="poster"><img src="assets/frieren.jpg" alt="Pôster de Frieren: Beyond Journey's End, com Frieren, Fern e Stark numa caverna de cristais" loading="lazy" decoding="async">
+        <div class="poster"><img src="/assets/frieren.jpg" alt="Pôster de Frieren: Beyond Journey's End, com Frieren, Fern e Stark numa caverna de cristais" loading="lazy" decoding="async">
           <span class="rank first">1º</span><span class="score"><span>★</span> 9,24</span></div>
         <div class="card-body">
           <h3>Frieren: Beyond Journey's End</h3>
@@ -1512,7 +1670,7 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
       </article>
 
       <article class="card searchable" data-genre="acao fantasia drama" data-title="fullmetal alchemist brotherhood">
-        <div class="poster"><img src="assets/fma.jpg" alt="Pôster de Fullmetal Alchemist: Brotherhood, com Edward e Alphonse Elric e o elenco" loading="lazy" decoding="async">
+        <div class="poster"><img src="/assets/fma.jpg" alt="Pôster de Fullmetal Alchemist: Brotherhood, com Edward e Alphonse Elric e o elenco" loading="lazy" decoding="async">
           <span class="rank">2º</span><span class="score"><span>★</span> 9,11</span></div>
         <div class="card-body">
           <h3>Fullmetal Alchemist: Brotherhood</h3>
@@ -1524,7 +1682,7 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
       </article>
 
       <article class="card searchable" data-genre="ficcao drama" data-title="steins gate steins;gate">
-        <div class="poster"><img src="assets/steins.jpg" alt="Pôster de Steins;Gate, com Okabe e o grupo do laboratório" loading="lazy" decoding="async">
+        <div class="poster"><img src="/assets/steins.jpg" alt="Pôster de Steins;Gate, com Okabe e o grupo do laboratório" loading="lazy" decoding="async">
           <span class="rank">3º</span><span class="score"><span>★</span> 9,07</span></div>
         <div class="card-body">
           <h3>Steins;Gate</h3>
@@ -1536,7 +1694,7 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
       </article>
 
       <article class="card searchable" data-genre="acao drama" data-title="attack on titan shingeki no kyojin ataque dos titas">
-        <div class="poster"><img src="assets/aot.jpg" alt="Pôster de Attack on Titan, com Eren, Mikasa, Levi e o Titã Colossal" loading="lazy" decoding="async">
+        <div class="poster"><img src="/assets/aot.jpg" alt="Pôster de Attack on Titan, com Eren, Mikasa, Levi e o Titã Colossal" loading="lazy" decoding="async">
           <span class="rank">4º</span><span class="score"><span>★</span> 9,06</span></div>
         <div class="card-body">
           <h3>Attack on Titan</h3>
@@ -1597,16 +1755,16 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
 <section id="ultimas-noticias">
   <div class="wrap">
     <div class="sec-head"><h2>📰 Últimas <span class="accent">notícias</span></h2></div>
-    <p class="sec-sub">O que saiu de mais novo no mundo anime, mangá e games. <b>Clica numa notícia pra ler ela inteira aqui no Mu na Veia</b> — o arquivo completo, com busca, fica na página de <a href="#noticias"><b>Notícias</b></a>.</p>
+    <p class="sec-sub">O que saiu de mais novo no mundo anime, mangá e games. <b>Clica numa notícia pra ler ela inteira aqui no Mu na Veia</b> — o arquivo completo, com busca, fica na página de <a href="/noticias/"><b>Notícias</b></a>.</p>
     <div class="news-grid" id="latestNewsGrid"></div>
-    <div class="more-row"><a class="btn btn-ghost" href="#noticias">📰 Ver todas as notícias →</a></div>
+    <div class="more-row"><a class="btn btn-ghost" href="/noticias/">📰 Ver todas as notícias →</a></div>
   </div>
 </section>
 
 <!-- ================= CATÁLOGO 7000 ANIMES (aba própria) ================= -->
 <section id="catalogo">
   <div class="wrap">
-    <a class="back-home" href="#inicio">← Voltar pra página principal</a>
+    <a class="back-home" href="/">← Voltar pra página principal</a>
     <div class="sec-head"><h2>🔎 Catálogo com <span class="accent">7000 animes</span> pra pesquisar</h2></div>
     <p class="sec-sub cat-intro">7000 animes com capa, sinopse em português e onde assistir. Pesquisa por nome ou apelido.</p>
 
@@ -1656,7 +1814,7 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
 <!-- ================= EPISÓDIOS DA SEMANA (aba própria) ================= -->
 <section id="episodios">
   <div class="wrap">
-    <a class="back-home" href="#inicio">← Voltar pra página principal</a>
+    <a class="back-home" href="/">← Voltar pra página principal</a>
     <div class="sec-head"><h2>📅 Episódios <span class="accent">da semana</span></h2></div>
     <p class="sec-sub">De <b>segunda a domingo</b>, todos os animes em exibição com <b>capa, nome, número do episódio, horário de Brasília</b> e <b>onde assistir oficial</b> (Crunchyroll, Netflix, Prime Video, Disney+ e outras plataformas). A agenda <b>atualiza sozinha toda semana</b> — é só voltar aqui pra conferir o que sai hoje. Toca no nome da plataforma pra abrir a página oficial do anime.</p>
 
@@ -1687,7 +1845,7 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
 <!-- ================= LANÇAMENTOS ================= -->
 <section id="lancamentos">
   <div class="wrap">
-    <a class="back-home" href="#inicio">← Voltar pra página principal</a>
+    <a class="back-home" href="/">← Voltar pra página principal</a>
     <div class="sec-head"><h2>📅 Lançamentos <span class="accent">que vêm aí</span></h2></div>
     <p class="sec-sub">As estreias de <b>janeiro e fevereiro de 2027</b> vêm pesadas: remake de One Piece, volta de One Punch Man e Sakamoto Days, e até Sekiro virando anime. Datas de estreia no Japão — podem mudar até o lançamento.</p>
 
@@ -1713,7 +1871,7 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
       <div class="mini searchable" data-title="the guy she was interested in wasn't a guy at all romance"><span class="d">8 jan 2027 · Crunchyroll</span>
         <h3>The Guy She Was Interested In Wasn't a Guy at All</h3><p>O romance queridinho das redes ganha anime — música, escola e um mal-entendido.</p></div>
       <article class="card launch searchable" data-genre="acao comedia" data-title="one punch man saitama garou temporada 3">
-        <div class="poster"><img src="assets/opm.jpg" alt="Pôster de One Punch Man com Saitama desferindo um soco" loading="lazy" decoding="async">
+        <div class="poster"><img src="/assets/opm.jpg" alt="Pôster de One Punch Man com Saitama desferindo um soco" loading="lazy" decoding="async">
           <span class="date-badge">9 JAN 2027</span><span class="plat">3ª temporada · parte 2</span></div>
         <div class="card-body">
           <h3>One Punch Man — 3ª temp. parte 2</h3>
@@ -1724,7 +1882,7 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
         </div>
       </article>
       <article class="card launch searchable" data-genre="comedia acao fantasia" data-title="mashle magic and muscles temporada 3">
-        <div class="poster"><img src="assets/mashle.webp" alt="Arte de Mashle com Mash e os colegas diante da academia de magia" loading="lazy" decoding="async">
+        <div class="poster"><img src="/assets/mashle.webp" alt="Arte de Mashle com Mash e os colegas diante da academia de magia" loading="lazy" decoding="async">
           <span class="date-badge">9 JAN 2027</span><span class="plat">Onde: <b>Crunchyroll</b></span></div>
         <div class="card-body">
           <h3>Mashle — 3ª temporada</h3>
@@ -1735,7 +1893,7 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
         </div>
       </article>
       <article class="card launch searchable" data-genre="acao fantasia ficcao" data-title="shangri-la frontier temporada 3 jogo vr">
-        <div class="poster"><img src="assets/shangri.jpg" alt="Arte de Shangri-La Frontier com o protagonista de cabeça de pássaro e o grupo" loading="lazy" decoding="async">
+        <div class="poster"><img src="/assets/shangri.jpg" alt="Arte de Shangri-La Frontier com o protagonista de cabeça de pássaro e o grupo" loading="lazy" decoding="async">
           <span class="date-badge">10 JAN 2027</span><span class="plat">Onde: <b>Crunchyroll</b></span></div>
         <div class="card-body">
           <h3>Shangri-La Frontier — 3ª temporada</h3>
@@ -1750,7 +1908,7 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
       <div class="mini searchable" data-title="the world's finest assassin temporada 2"><span class="d">13 jan 2027 · Crunchyroll</span>
         <h3>The World's Finest Assassin — 2ª temp.</h3><p>O mais aguardado da temporada nas listas de espera: o assassino renascido em outro mundo volta.</p></div>
       <article class="card launch searchable" data-genre="acao comedia" data-title="sakamoto days temporada 2">
-        <div class="poster"><img src="assets/sakamoto.jpg" alt="Arte de Sakamoto Days com Sakamoto e o elenco em pose de ação" loading="lazy" decoding="async">
+        <div class="poster"><img src="/assets/sakamoto.jpg" alt="Arte de Sakamoto Days com Sakamoto e o elenco em pose de ação" loading="lazy" decoding="async">
           <span class="date-badge">18 JAN 2027</span><span class="plat">Onde: <b>Netflix</b></span></div>
         <div class="card-body">
           <h3>Sakamoto Days — 2ª temporada</h3>
@@ -1761,7 +1919,7 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
         </div>
       </article>
       <article class="card launch searchable" data-genre="acao" data-title="the one piece remake wit studio luffy">
-        <div class="poster"><img src="assets/onepiece.webp" alt="Arte de One Piece com Luffy de braços cruzados diante do navio Thousand Sunny" loading="lazy" decoding="async">
+        <div class="poster"><img src="/assets/onepiece.webp" alt="Arte de One Piece com Luffy de braços cruzados diante do navio Thousand Sunny" loading="lazy" decoding="async">
           <span class="date-badge">4 FEV 2027</span><span class="plat">Onde: <b>Netflix</b></span></div>
         <div class="card-body">
           <h3>THE ONE PIECE (remake)</h3>
@@ -1787,42 +1945,42 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
     <div class="vote-layout">
       <div class="vote-grid" id="voteGrid">
         <article class="vote-card" data-vote="Frieren: Beyond Journey's End" data-score="9.24">
-          <div class="poster"><img src="assets/frieren.jpg" alt="Pôster de Frieren: Beyond Journey's End" loading="lazy" decoding="async"></div>
+          <div class="poster"><img src="/assets/frieren.jpg" alt="Pôster de Frieren: Beyond Journey's End" loading="lazy" decoding="async"></div>
           <div class="card-body"><h3>Frieren</h3><div class="meta">★ 9,24 no MyAnimeList</div>
           <button class="vote-btn" type="button">🗳️ Votar</button></div>
         </article>
         <article class="vote-card" data-vote="Fullmetal Alchemist: Brotherhood" data-score="9.11">
-          <div class="poster"><img src="assets/fma.jpg" alt="Pôster de Fullmetal Alchemist: Brotherhood" loading="lazy" decoding="async"></div>
+          <div class="poster"><img src="/assets/fma.jpg" alt="Pôster de Fullmetal Alchemist: Brotherhood" loading="lazy" decoding="async"></div>
           <div class="card-body"><h3>Fullmetal Alchemist: Brotherhood</h3><div class="meta">★ 9,11 no MyAnimeList</div>
           <button class="vote-btn" type="button">🗳️ Votar</button></div>
         </article>
         <article class="vote-card" data-vote="Steins;Gate" data-score="9.07">
-          <div class="poster"><img src="assets/steins.jpg" alt="Pôster de Steins;Gate" loading="lazy" decoding="async"></div>
+          <div class="poster"><img src="/assets/steins.jpg" alt="Pôster de Steins;Gate" loading="lazy" decoding="async"></div>
           <div class="card-body"><h3>Steins;Gate</h3><div class="meta">★ 9,07 no MyAnimeList</div>
           <button class="vote-btn" type="button">🗳️ Votar</button></div>
         </article>
         <article class="vote-card" data-vote="Attack on Titan" data-score="9.06">
-          <div class="poster"><img src="assets/aot.jpg" alt="Pôster de Attack on Titan" loading="lazy" decoding="async"></div>
+          <div class="poster"><img src="/assets/aot.jpg" alt="Pôster de Attack on Titan" loading="lazy" decoding="async"></div>
           <div class="card-body"><h3>Attack on Titan</h3><div class="meta">★ 9,06 no MyAnimeList</div>
           <button class="vote-btn" type="button">🗳️ Votar</button></div>
         </article>
         <article class="vote-card" data-vote="Hunter x Hunter (2011)" data-score="9.03">
-          <div class="poster"><img src="assets/hxh.jpg" alt="Pôster de Hunter x Hunter" loading="lazy" decoding="async"></div>
+          <div class="poster"><img src="/assets/hxh.jpg" alt="Pôster de Hunter x Hunter" loading="lazy" decoding="async"></div>
           <div class="card-body"><h3>Hunter x Hunter</h3><div class="meta">★ 9,03 no MyAnimeList</div>
           <button class="vote-btn" type="button">🗳️ Votar</button></div>
         </article>
         <article class="vote-card" data-vote="One Piece" data-score="8.90">
-          <div class="poster"><img src="assets/onepiece.webp" alt="Arte de One Piece com Luffy diante do Thousand Sunny" loading="lazy" decoding="async"></div>
+          <div class="poster"><img src="/assets/onepiece.webp" alt="Arte de One Piece com Luffy diante do Thousand Sunny" loading="lazy" decoding="async"></div>
           <div class="card-body"><h3>One Piece</h3><div class="meta">O remake chega em fev/2027</div>
           <button class="vote-btn" type="button">🗳️ Votar</button></div>
         </article>
         <article class="vote-card" data-vote="One Punch Man" data-score="8.80">
-          <div class="poster"><img src="assets/opm.jpg" alt="Pôster de One Punch Man com Saitama" loading="lazy" decoding="async"></div>
+          <div class="poster"><img src="/assets/opm.jpg" alt="Pôster de One Punch Man com Saitama" loading="lazy" decoding="async"></div>
           <div class="card-body"><h3>One Punch Man</h3><div class="meta">3ª temporada parte 2 em jan/2027</div>
           <button class="vote-btn" type="button">🗳️ Votar</button></div>
         </article>
         <article class="vote-card" data-vote="Sakamoto Days" data-score="8.70">
-          <div class="poster"><img src="assets/sakamoto.jpg" alt="Arte de Sakamoto Days com Sakamoto e o elenco" loading="lazy" decoding="async"></div>
+          <div class="poster"><img src="/assets/sakamoto.jpg" alt="Arte de Sakamoto Days com Sakamoto e o elenco" loading="lazy" decoding="async"></div>
           <div class="card-body"><h3>Sakamoto Days</h3><div class="meta">2ª temporada em jan/2027</div>
           <button class="vote-btn" type="button">🗳️ Votar</button></div>
         </article>
@@ -1834,7 +1992,7 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
         <div id="visitorRanking"></div>
         <div class="vote-actions">
           <button class="small-btn" id="clearVotes" type="button">Limpar meus votos</button>
-          <a class="small-btn" href="#cadastro" data-auth-open="login" style="text-decoration:none">✍️ Entrar pra comunidade</a>
+          <a class="small-btn" href="/cadastro/" data-auth-open="login" style="text-decoration:none">✍️ Entrar pra comunidade</a>
         </div>
         <p class="scope-note">São até 3 votos por aparelho e suas escolhas continuam marcadas ao atualizar a página. O ranking acima soma os votos de todos os visitantes, atualizado na hora.</p>
       </aside>
@@ -1847,7 +2005,7 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
      copiadas automaticamente dos primeiros cards daqui. -->
 <section id="noticias">
   <div class="wrap">
-    <a class="back-home" href="#inicio">← Voltar pra página principal</a>
+    <a class="back-home" href="/">← Voltar pra página principal</a>
     <div class="sec-head"><h2>📰 Notícias <span class="accent">do mundo anime</span></h2></div>
     <p class="sec-sub">O que tá movimentando a comunidade: ranking, estreias, mangás e games. <b>Clica numa notícia pra ler ela inteira aqui no Mu na Veia</b> — e usa a busca pra achar notícia antiga no arquivo.</p>
 
@@ -1888,14 +2046,14 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
 
     <div class="news-grid" id="newsGrid">
       <article class="card news-card" data-cat="lancamentos" data-area="animes" data-slug="one-punch-man-3-parte-2" data-published="2026-12-27" data-source="Anime News Network / VIZ Media, 27/12/2026" data-source-url="https://www.animenewsnetwork.com/press-release/2026-12-27/viz-media-announces-return-of-global-anime-phenomenon-one-punch-man-with-season-3-part-2-set-for-/.245257" data-news-trailer="MgUMIkH0Nr0" data-news-trailer-title="One-Punch Man 3ª temporada parte 2 — trailer oficial" data-news-trailer-note="Trailer oficial divulgado pela VIZ Media. Toque no play e assiste aqui mesmo, sem sair da página.">
-        <div class="poster"><img src="assets/noticia-one-punch-man.jpg" alt="Arte de One-Punch Man com Saitama e Garou frente a frente" loading="lazy" decoding="async">
+        <div class="poster"><img src="/assets/noticia-one-punch-man.jpg" alt="Arte de One-Punch Man com Saitama e Garou frente a frente" loading="lazy" decoding="async">
           <span class="news-tag">Lançamentos</span></div>
         <div class="card-body">
           <span class="when">27/12/2026</span>
-          <h3><a class="news-title-link" href="#noticia-one-punch-man-3-parte-2">One-Punch Man volta em 9 de janeiro com a parte 2 da 3ª temporada</a></h3>
+          <h3><a class="news-title-link" href="/noticias/one-punch-man-3-parte-2/">One-Punch Man volta em 9 de janeiro com a parte 2 da 3ª temporada</a></h3>
           <p>Anota aí: <b>One-Punch Man</b> volta no dia <b>9 de janeiro de 2027</b> com a <b>parte 2 da 3ª temporada</b> — e aqui na América Latina vai dar pra assistir na <b>Crunchyroll</b>, no <b>Disney+</b> e na <b>Netflix</b>.</p>
           <p class="news-src">Fonte: Anime News Network / VIZ Media, 27/12/2026</p>
-          <a class="news-link" href="#noticia-one-punch-man-3-parte-2">Ler a notícia aqui →</a>
+          <a class="news-link" href="/noticias/one-punch-man-3-parte-2/">Ler a notícia aqui →</a>
         </div>
         <template class="news-full">
           <p>O careca mais forte do anime tem data pra voltar: a <b>parte 2 da 3ª temporada de One-Punch Man</b> estreia em <b>9 de janeiro de 2027</b>, junto com a exibição no Japão. E a melhor parte pra gente: na <b>América Latina</b>, a temporada chega pela <b>Crunchyroll</b>, pelo <b>Disney+</b> e pela <b>Netflix</b> — ou seja, não vai faltar onde assistir. Nos Estados Unidos, quem fica com a série é o Hulu.</p>
@@ -1905,14 +2063,14 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
       </article>
 
       <article class="card news-card" data-cat="ranking" data-area="animes" data-slug="jujutsu-kaisen-premio-2026" data-published="2026-12-26" data-source="Anime.com / ABEMA, 26/12/2026" data-source-url="https://www.anime.com/news/jujutsu-kaisen-japan-anime-trend-awards-2026-grand-prize" data-news-trailer="Xr032EhUDPw" data-news-trailer-title="Jujutsu Kaisen 3ª temporada — abertura oficial sem créditos (AIZO, do King Gnu)" data-news-trailer-note="Esse é o vídeo oficial da abertura premiada, “AIZO”, do King Gnu, sem os créditos na tela. Toque no play e assiste aqui mesmo, sem sair da página.">
-        <div class="poster"><img src="assets/noticia-jujutsu-kaisen.jpg" alt="Arte oficial da 3ª temporada de Jujutsu Kaisen, The Culling Game, com Yuji Itadori e os personagens da série" loading="lazy" decoding="async">
+        <div class="poster"><img src="/assets/noticia-jujutsu-kaisen.jpg" alt="Arte oficial da 3ª temporada de Jujutsu Kaisen, The Culling Game, com Yuji Itadori e os personagens da série" loading="lazy" decoding="async">
           <span class="news-tag">Ranking</span></div>
         <div class="card-body">
           <span class="when">26/12/2026</span>
-          <h3><a class="news-title-link" href="#noticia-jujutsu-kaisen-premio-2026">Jujutsu Kaisen leva o prêmio máximo do Japan Anime Trend Award 2026</a></h3>
+          <h3><a class="news-title-link" href="/noticias/jujutsu-kaisen-premio-2026/">Jujutsu Kaisen leva o prêmio máximo do Japan Anime Trend Award 2026</a></h3>
           <p>Deu <b>Jujutsu Kaisen</b> no topo: a <b>3ª temporada (The Culling Game Part 1)</b> levou o <b>prêmio máximo</b> do Japan Anime Trend Award 2026 — e a abertura <b>“AIZO”</b>, do King Gnu, ainda ganhou como melhor música.</p>
           <p class="news-src">Fonte: Anime.com / ABEMA, 26/12/2026</p>
-          <a class="news-link" href="#noticia-jujutsu-kaisen-premio-2026">Ler a notícia aqui →</a>
+          <a class="news-link" href="/noticias/jujutsu-kaisen-premio-2026/">Ler a notícia aqui →</a>
         </div>
         <template class="news-full">
           <p>Fechando 2026 com chave de ouro: <b>Jujutsu Kaisen</b> ganhou o <b>grande prêmio do Japan Anime Trend Award 2026</b>, a premiação da <b>ABEMA</b> que escolhe o anime que mais se destacou no ano. A cerimônia rolou no dia <b>26 de dezembro</b>, com transmissão ao vivo e gratuita, e quem subiu pra receber foi o <b>Junya Enoki</b>, a voz do Yuji Itadori.</p>
@@ -1922,14 +2080,14 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
       </article>
 
       <article class="card news-card" data-cat="lancamentos" data-area="animes" data-slug="millennium-family-abril-2027" data-published="2026-12-27" data-source="Anime News Network / site oficial do anime, 27/12/2026" data-source-url="https://www.animenewsnetwork.com/news/2026-12-27/millennium-family-anime-1st-promo-video-unveils-more-staff-april-2027-debut/.245250" data-news-trailer="yRc8F1zz_Tg" data-news-trailer-title="Millennium Family — primeiro trailer oficial" data-news-trailer-note="Primeiro trailer oficial do anime, do canal TBS Anime. Toque no play e assiste aqui mesmo, sem sair da página.">
-        <div class="poster"><img src="assets/noticia-millennium-family.jpg" alt="Arte oficial de Millennium Family com os sete irmãos Benfield" loading="lazy" decoding="async">
+        <div class="poster"><img src="/assets/noticia-millennium-family.jpg" alt="Arte oficial de Millennium Family com os sete irmãos Benfield" loading="lazy" decoding="async">
           <span class="news-tag">Lançamentos</span></div>
         <div class="card-body">
           <span class="when">27/12/2026</span>
-          <h3><a class="news-title-link" href="#noticia-millennium-family-abril-2027">Millennium Family ganha primeiro trailer e estreia em abril de 2027</a></h3>
+          <h3><a class="news-title-link" href="/noticias/millennium-family-abril-2027/">Millennium Family ganha primeiro trailer e estreia em abril de 2027</a></h3>
           <p>Sete irmãos que <b>não conseguem morrer</b> morando juntos de novo depois de séculos: <b>Millennium Family</b> ganhou o <b>primeiro trailer</b> e estreia em <b>abril de 2027</b> no Japão, na TBS e na BS11.</p>
           <p class="news-src">Fonte: Anime News Network / site oficial do anime, 27/12/2026</p>
-          <a class="news-link" href="#noticia-millennium-family-abril-2027">Ler a notícia aqui →</a>
+          <a class="news-link" href="/noticias/millennium-family-abril-2027/">Ler a notícia aqui →</a>
         </div>
         <template class="news-full">
           <p>Imagina viver por mais de mil anos — e ainda ter que dividir a casa com seus irmãos. Essa é a proposta de <b>Millennium Family (Odoru Sennen Kazoku)</b>, que ganhou o <b>primeiro trailer</b> no dia 27 de dezembro e já tem janela de estreia: <b>abril de 2027</b>, na <b>TBS</b> e na <b>BS11</b>, no Japão. O trailer tá aqui em cima, é só dar play.</p>
@@ -1939,14 +2097,14 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
       </article>
 
       <article class="card news-card" data-cat="lancamentos" data-area="animes" data-slug="cho-kaguya-meshi-anime" data-published="2026-12-26" data-source="Anime Trending, 26/12/2026" data-source-url="https://www.animetrending.com/news/2026/12/26/cosmic-princess-kaguya-spin-off-food-manga-gets-anime" data-news-trailer="eWtO67-0leE" data-news-trailer-title="Chou Kaguya Meshi! — vídeo oficial de anúncio" data-news-trailer-note="Vídeo oficial de anúncio da adaptação, com as vozes originais sobre as páginas do mangá. Toque no play e assiste aqui mesmo, sem sair da página.">
-        <div class="poster"><img src="assets/noticia-kaguya-meshi.jpg" alt="Arte de Cosmic Princess Kaguya! com Kaguya e as personagens do filme" loading="lazy" decoding="async">
+        <div class="poster"><img src="/assets/noticia-kaguya-meshi.jpg" alt="Arte de Cosmic Princess Kaguya! com Kaguya e as personagens do filme" loading="lazy" decoding="async">
           <span class="news-tag">Lançamentos</span></div>
         <div class="card-body">
           <span class="when">26/12/2026</span>
-          <h3><a class="news-title-link" href="#noticia-cho-kaguya-meshi-anime">Spin-off de Cosmic Princess Kaguya! vai virar anime</a></h3>
+          <h3><a class="news-title-link" href="/noticias/cho-kaguya-meshi-anime/">Spin-off de Cosmic Princess Kaguya! vai virar anime</a></h3>
           <p>A princesa voltou — agora pra comer: <b>Chou Kaguya Meshi!</b>, o mangá spin-off de <b>Cosmic Princess Kaguya!</b>, vai ganhar <b>anime</b>. É comédia gastronômica ambientada <b>10 anos depois</b> do filme.</p>
           <p class="news-src">Fonte: Anime Trending, 26/12/2026</p>
-          <a class="news-link" href="#noticia-cho-kaguya-meshi-anime">Ler a notícia aqui →</a>
+          <a class="news-link" href="/noticias/cho-kaguya-meshi-anime/">Ler a notícia aqui →</a>
         </div>
         <template class="news-full">
           <p>Quem se apaixonou por <b>Cosmic Princess Kaguya!</b> pode comemorar: o mangá spin-off <b>Chou Kaguya Meshi!</b> vai virar <b>anime</b>. O anúncio veio no dia 26 de dezembro, durante um evento online de agradecimento aos fãs do filme, e já saiu com um <b>vídeo oficial de anúncio</b> — tá aqui em cima, com as vozes originais da Kaguya, da Iroha e da Yachiyo sobre as páginas do mangá.</p>
@@ -1956,14 +2114,14 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
       </article>
 
       <article class="card news-card" data-cat="lancamentos" data-area="animes" data-slug="charisma-estreia-janeiro" data-published="2026-12-27" data-source="Anime News Network, 27/12/2026" data-source-url="https://www.animenewsnetwork.com/news/2026-12-27/charisma-tv-anime-streams-main-promotional-video/.245263" data-news-trailer="RXbEqZ3CzIQ" data-news-trailer-title="Charisma — trailer principal oficial" data-news-trailer-note="Trailer principal oficial do anime. Toque no play e assiste aqui mesmo, sem sair da página.">
-        <div class="poster"><img src="assets/noticia-charisma.jpg" alt="Arte oficial de Charisma com os sete moradores da casa compartilhada" loading="lazy" decoding="async">
+        <div class="poster"><img src="/assets/noticia-charisma.jpg" alt="Arte oficial de Charisma com os sete moradores da casa compartilhada" loading="lazy" decoding="async">
           <span class="news-tag">Lançamentos</span></div>
         <div class="card-body">
           <span class="when">27/12/2026</span>
-          <h3><a class="news-title-link" href="#noticia-charisma-estreia-janeiro">Charisma ganha trailer principal e estreia em 7 de janeiro</a></h3>
+          <h3><a class="news-title-link" href="/noticias/charisma-estreia-janeiro/">Charisma ganha trailer principal e estreia em 7 de janeiro</a></h3>
           <p>Sete caras, uma casa e caos garantido: <b>Charisma</b> ganhou o <b>trailer principal</b> e estreia em <b>7 de janeiro de 2027</b> na TBS, no Japão. Dá play no trailer aqui da página pra sentir o clima.</p>
           <p class="news-src">Fonte: Anime News Network, 27/12/2026</p>
-          <a class="news-link" href="#noticia-charisma-estreia-janeiro">Ler a notícia aqui →</a>
+          <a class="news-link" href="/noticias/charisma-estreia-janeiro/">Ler a notícia aqui →</a>
         </div>
         <template class="news-full">
           <p>Janeiro de 2027 segue lotado de estreia: <b>Charisma (Choujin-teki Share House Story Charisma)</b> divulgou o <b>trailer principal</b> no dia 27 de dezembro e estreia em <b>7 de janeiro de 2027</b>, na <b>TBS</b>, no Japão. O trailer tá aqui em cima — dá play que você já entende a bagunça que vem por aí.</p>
@@ -1973,14 +2131,14 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
       </article>
 
       <article class="card news-card" data-cat="lancamentos" data-area="animes" data-slug="ace-of-diamond-final" data-published="2026-12-27" data-source="Anime.com / ORICON, 27/12/2026" data-source-url="https://www.anime.com/news/ace-of-diamond-anime-ends-after-13-years-final-episode" data-news-trailer="kLbI4teuPTc" data-news-trailer-title="Ace of Diamond act II -Second Season- — PV oficial da temporada final" data-news-trailer-note="Esse é o PV oficial da última temporada, pra reviver o clima da despedida. Toque no play e assiste aqui mesmo, sem sair da página.">
-        <div class="poster"><img src="assets/noticia-ace-of-diamond.jpg" alt="Arte oficial de Ace of Diamond act II -Second Season- com os jogadores da Seido" loading="lazy" decoding="async">
+        <div class="poster"><img src="/assets/noticia-ace-of-diamond.jpg" alt="Arte oficial de Ace of Diamond act II -Second Season- com os jogadores da Seido" loading="lazy" decoding="async">
           <span class="news-tag">Lançamentos</span></div>
         <div class="card-body">
           <span class="when">27/12/2026</span>
-          <h3><a class="news-title-link" href="#noticia-ace-of-diamond-final">Ace of Diamond termina depois de 13 anos</a></h3>
+          <h3><a class="news-title-link" href="/noticias/ace-of-diamond-final/">Ace of Diamond termina depois de 13 anos</a></h3>
           <p>Fim de uma era no beisebol dos animes: <b>Ace of Diamond</b> exibiu o <b>episódio final</b> no dia 27 de dezembro, encerrando <b>13 anos</b> de série — com ilustração de despedida do criador e evento de agradecimento marcado pra <b>25 de abril de 2027</b>.</p>
           <p class="news-src">Fonte: Anime.com / ORICON, 27/12/2026</p>
-          <a class="news-link" href="#noticia-ace-of-diamond-final">Ler a notícia aqui →</a>
+          <a class="news-link" href="/noticias/ace-of-diamond-final/">Ler a notícia aqui →</a>
         </div>
         <template class="news-full">
           <p>Segura a emoção, fã de anime de esporte: <b>Ace of Diamond</b> chegou ao fim. O episódio final — o <b>episódio 25 de act II -Second Season-</b>, chamado simplesmente “Ace of Diamond” — foi ao ar no dia <b>27 de dezembro de 2026</b> na TV Tokyo, encerrando uma trajetória que começou em <b>2013</b>. São <b>13 anos</b> acompanhando o Sawamura e o time da Seido.</p>
@@ -1990,14 +2148,14 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
       </article>
 
       <article class="card news-card" data-cat="lancamentos" data-area="animes" data-slug="blue-box-3-temporada" data-published="2026-12-27" data-source="Anime News Network, 27/12/2026" data-source-url="https://www.animenewsnetwork.com/news/2026-12-27/blue-box-anime-gets-3rd-season-confirms-2-new-cast-members/.245260" data-news-trailer="Q3SMtJcp0RA" data-news-trailer-title="Blue Box 3ª temporada — trailer oficial de anúncio" data-news-trailer-note="Vídeo oficial do canal TMS Anime. Toque no play e assiste aqui mesmo, sem sair da página.">
-        <div class="poster"><img src="assets/noticia-blue-box.jpg" alt="Arte de Blue Box (Ao no Hako) com os protagonistas de uniforme escolar" loading="lazy" decoding="async">
+        <div class="poster"><img src="/assets/noticia-blue-box.jpg" alt="Arte de Blue Box (Ao no Hako) com os protagonistas de uniforme escolar" loading="lazy" decoding="async">
           <span class="news-tag">Lançamentos</span></div>
         <div class="card-body">
           <span class="when">27/12/2026</span>
-          <h3><a class="news-title-link" href="#noticia-blue-box-3-temporada">Blue Box terá 3ª temporada</a></h3>
+          <h3><a class="news-title-link" href="/noticias/blue-box-3-temporada/">Blue Box terá 3ª temporada</a></h3>
           <p>Mal acabou a 2ª temporada e já veio a confirmação: <b>Blue Box (Ao no Hako)</b> volta pra uma 3ª temporada, com dois dubladores novos entrando pro elenco. Data de estreia? Ainda não — mas quem acompanha já pode comemorar.</p>
           <p class="news-src">Fonte: Anime News Network, 27/12/2026</p>
-          <a class="news-link" href="#noticia-blue-box-3-temporada">Ler a notícia aqui →</a>
+          <a class="news-link" href="/noticias/blue-box-3-temporada/">Ler a notícia aqui →</a>
         </div>
         <template class="news-full">
           <p>Quem terminou a 2ª temporada de <b>Blue Box (Ao no Hako)</b> achando que ia ficar órfão pode respirar: logo depois do episódio final, foi anunciada a <b>3ª temporada</b> do anime. É aquele tipo de anúncio que a gente adora aqui no Mu na Veia — sem enrolação, direto no fim da temporada, pra ninguém ficar no vácuo.</p>
@@ -2007,14 +2165,14 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
       </article>
 
       <article class="card news-card" data-cat="lancamentos" data-area="animes" data-slug="black-clover-temporada-final" data-published="2026-12-26" data-source="Anime News Network / Crunchyroll Notícias, 26/12/2026" data-source-url="https://www.animenewsnetwork.com/news/2026-12-26/black-clover-anime-gets-final-season/.245241" data-news-trailer="eyI4mP7OVIA" data-news-trailer-title="Black Clover — vídeo oficial do anúncio da temporada final" data-news-trailer-note="A temporada final ainda não tem trailer próprio: esse é o vídeo oficial divulgado junto do anúncio. Toque no play e assiste aqui mesmo, sem sair da página.">
-        <div class="poster"><img src="assets/noticia-black-clover.jpg" alt="Arte de Black Clover com Asta e os personagens da série" loading="lazy" decoding="async">
+        <div class="poster"><img src="/assets/noticia-black-clover.jpg" alt="Arte de Black Clover com Asta e os personagens da série" loading="lazy" decoding="async">
           <span class="news-tag">Lançamentos</span></div>
         <div class="card-body">
           <span class="when">26/12/2026</span>
-          <h3><a class="news-title-link" href="#noticia-black-clover-temporada-final">Black Clover terá temporada final</a></h3>
+          <h3><a class="news-title-link" href="/noticias/black-clover-temporada-final/">Black Clover terá temporada final</a></h3>
           <p>É oficial: <b>Black Clover</b> entra na reta final. A temporada final (<b>Final Season</b>) já está em produção, anunciada logo após o fim da 2ª temporada. O pôster novo mostra o Asta no País Hino.</p>
           <p class="news-src">Fonte: Anime News Network / Crunchyroll Notícias, 26/12/2026</p>
-          <a class="news-link" href="#noticia-black-clover-temporada-final">Ler a notícia aqui →</a>
+          <a class="news-link" href="/noticias/black-clover-temporada-final/">Ler a notícia aqui →</a>
         </div>
         <template class="news-full">
           <p>Segura essa: <b>Black Clover</b> vai ter uma <b>temporada final</b> — a chamada <b>Final Season</b> — e ela já está em produção. O anúncio veio logo depois do episódio 13 da 2ª temporada, que é o <b>183º episódio</b> da série no total. Ou seja: a história do Asta vai ter um fechamento em anime, do jeito que o fã merece.</p>
@@ -2024,14 +2182,14 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
       </article>
 
       <article class="card news-card" data-cat="lancamentos" data-area="animes" data-slug="spirit-circle-estreia" data-published="2026-12-27" data-source="Crunchyroll / imprensa especializada, 27/12/2026" data-source-url="https://www.meugamer.com/anime/anime-spirit-circle-episodios-1-7/" data-news-trailer="PxtqrgRAHc0" data-news-trailer-title="Spirit Circle — trailer oficial" data-news-trailer-note="Trailer oficial da estreia, com legendas. Toque no play e assiste aqui mesmo, sem sair da página.">
-        <div class="poster"><img src="assets/noticia-spirit-circle.jpg" alt="Arte oficial de Spirit Circle com os personagens da série" loading="lazy" decoding="async">
+        <div class="poster"><img src="/assets/noticia-spirit-circle.jpg" alt="Arte oficial de Spirit Circle com os personagens da série" loading="lazy" decoding="async">
           <span class="news-tag">Lançamentos</span></div>
         <div class="card-body">
           <span class="when">27/12/2026</span>
-          <h3><a class="news-title-link" href="#noticia-spirit-circle-estreia">Spirit Circle estreou com 7 episódios de uma vez</a></h3>
+          <h3><a class="news-title-link" href="/noticias/spirit-circle-estreia/">Spirit Circle estreou com 7 episódios de uma vez</a></h3>
           <p>Estreia diferente do comum: <b>Spirit Circle</b> chegou à Crunchyroll soltando os <b>episódios 1 a 7 de uma vez</b>, com legendas em português. É maratona pronta pra esse fim de ano.</p>
           <p class="news-src">Fonte: Crunchyroll / imprensa especializada, 27/12/2026</p>
-          <a class="news-link" href="#noticia-spirit-circle-estreia">Ler a notícia aqui →</a>
+          <a class="news-link" href="/noticias/spirit-circle-estreia/">Ler a notícia aqui →</a>
         </div>
         <template class="news-full">
           <p>Estreia das boas. <b>Spirit Circle</b> chegou à <b>Crunchyroll</b> já liberando os <b>episódios 1 a 7 de uma vez</b>, com <b>legendas em português</b>. Nada de esperar semana a semana pra engrenar na história: é sentar e maratonar.</p>
@@ -2041,14 +2199,14 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
       </article>
 
       <article class="card news-card" data-cat="lancamentos" data-area="animes" data-slug="gundam-rg-xarx-zero" data-published="2026-12-26" data-source="Bandai Namco Filmworks / Anime News Network, 26/12/2026" data-source-url="https://www.animenewsnetwork.com/news/2026-12-26/gundam-rg-xarx-zero-anime-new-trailer-unveils-more-cast-mobile-suits/.245213" data-news-trailer="kG4Yq2kWhpY" data-news-trailer-title="Mobile Suit Gundam RG XARX-ZERO — 2º trailer oficial" data-news-trailer-note="O 2º trailer oficial, do canal oficial de Gundam. Toque no play e assiste aqui mesmo, sem sair da página.">
-        <div class="poster"><img src="assets/noticia-gundam-rg.jpg" alt="Pôster de Mobile Suit Gundam RG XARX-ZERO com o Gundam de capa" loading="lazy" decoding="async">
+        <div class="poster"><img src="/assets/noticia-gundam-rg.jpg" alt="Pôster de Mobile Suit Gundam RG XARX-ZERO com o Gundam de capa" loading="lazy" decoding="async">
           <span class="news-tag">Lançamentos</span></div>
         <div class="card-body">
           <span class="when">26/12/2026</span>
-          <h3><a class="news-title-link" href="#noticia-gundam-rg-xarx-zero">Novo Gundam ganha trailer e estreia em abril de 2027</a></h3>
+          <h3><a class="news-title-link" href="/noticias/gundam-rg-xarx-zero/">Novo Gundam ganha trailer e estreia em abril de 2027</a></h3>
           <p><b>Mobile Suit Gundam RG XARX-ZERO</b> ganhou o 2º trailer e estreia em <b>abril de 2027</b> na Fuji TV, no Japão. E tem jogo no mesmo universo chegando antes: <b>GUNDAM ROGUE ORBIT</b>, em 05/03/2027.</p>
           <p class="news-src">Fonte: Bandai Namco Filmworks / Anime News Network, 26/12/2026</p>
-          <a class="news-link" href="#noticia-gundam-rg-xarx-zero">Ler a notícia aqui →</a>
+          <a class="news-link" href="/noticias/gundam-rg-xarx-zero/">Ler a notícia aqui →</a>
         </div>
         <template class="news-full">
           <p>Fã de mecha, anota aí: <b>Mobile Suit Gundam RG XARX-ZERO</b> ganhou o <b>2º trailer</b> e já tem janela de estreia — <b>abril de 2027</b>, na <b>Fuji TV</b>, no Japão. Gundam novo na TV é sempre evento, e esse vem com projeto grande por trás.</p>
@@ -2058,14 +2216,14 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
       </article>
 
       <article class="card news-card" data-cat="lancamentos" data-area="animes" data-slug="firefly-wedding-2-temporada" data-published="2026-12-25" data-source="Fuji TV / Anime News Network, 25/12/2026" data-source-url="https://www.animenewsnetwork.com/news/2026-12-25/firefly-wedding-anime-gets-2nd-season-in-2027/.245204" data-news-trailer="9VWwlGPIj2U" data-news-trailer-title="Firefly Wedding 2ª temporada — vídeo oficial de anúncio" data-news-trailer-note="Vídeo oficial de anúncio da 2ª temporada, do canal da Fuji TV. Toque no play e assiste aqui mesmo, sem sair da página.">
-        <div class="poster"><img src="assets/noticia-firefly-wedding.jpg" alt="Arte de Firefly Wedding (Hotaru no Yomeiri) com o casal sob a luz dos vaga-lumes" loading="lazy" decoding="async">
+        <div class="poster"><img src="/assets/noticia-firefly-wedding.jpg" alt="Arte de Firefly Wedding (Hotaru no Yomeiri) com o casal sob a luz dos vaga-lumes" loading="lazy" decoding="async">
           <span class="news-tag">Lançamentos</span></div>
         <div class="card-body">
           <span class="when">25/12/2026</span>
-          <h3><a class="news-title-link" href="#noticia-firefly-wedding-2-temporada">Firefly Wedding terá 2ª temporada em 2027</a></h3>
+          <h3><a class="news-title-link" href="/noticias/firefly-wedding-2-temporada/">Firefly Wedding terá 2ª temporada em 2027</a></h3>
           <p>Acabou a 1ª temporada e já confirmaram a continuação: <b>Firefly Wedding (Hotaru no Yomeiri)</b> volta em <b>2027</b> no bloco Noitamina, da Fuji TV, com a equipe principal de volta.</p>
           <p class="news-src">Fonte: Fuji TV / Anime News Network, 25/12/2026</p>
-          <a class="news-link" href="#noticia-firefly-wedding-2-temporada">Ler a notícia aqui →</a>
+          <a class="news-link" href="/noticias/firefly-wedding-2-temporada/">Ler a notícia aqui →</a>
         </div>
         <template class="news-full">
           <p>Presente de Natal pros fãs: logo após o final da 1ª temporada, foi anunciada a <b>2ª temporada de Firefly Wedding (Hotaru no Yomeiri)</b>, marcada pra <b>2027</b> no bloco <b>Noitamina</b>, da <b>Fuji TV</b>. Anúncio colado no episódio final é o melhor jeito de manter o coração quentinho.</p>
@@ -2075,14 +2233,14 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
       </article>
 
       <article class="card news-card" data-cat="lancamentos" data-area="animes" data-slug="railgun-f" data-published="2026-12-25" data-source="Toaru Project / Crunchyroll News, 25/12/2026" data-source-url="https://www.anime.com/news/a-certain-scientific-railgun-f-season-4-title-teaser" data-news-trailer="kRGDcGKZxek" data-news-trailer-title="Railgun F — teaser oficial da 4ª temporada" data-news-trailer-note="Teaser oficial do canal do Toaru Project. Toque no play e assiste aqui mesmo, sem sair da página.">
-        <div class="poster"><img src="assets/noticia-railgun-f.jpg" alt="Mikoto Misaka usando seus poderes elétricos em A Certain Scientific Railgun" loading="lazy" decoding="async">
+        <div class="poster"><img src="/assets/noticia-railgun-f.jpg" alt="Mikoto Misaka usando seus poderes elétricos em A Certain Scientific Railgun" loading="lazy" decoding="async">
           <span class="news-tag">Lançamentos</span></div>
         <div class="card-body">
           <span class="when">25/12/2026</span>
-          <h3><a class="news-title-link" href="#noticia-railgun-f">Railgun F: a 4ª temporada ganha título e teaser</a></h3>
+          <h3><a class="news-title-link" href="/noticias/railgun-f/">Railgun F: a 4ª temporada ganha título e teaser</a></h3>
           <p>A 4ª temporada de <b>A Certain Scientific Railgun</b> já tem nome oficial: <b>Railgun F</b>. O teaser mostra a Mikoto Misaka tentando fugir de uma prisão que sela poderes. Promete!</p>
           <p class="news-src">Fonte: Toaru Project / Crunchyroll News, 25/12/2026</p>
-          <a class="news-link" href="#noticia-railgun-f">Ler a notícia aqui →</a>
+          <a class="news-link" href="/noticias/railgun-f/">Ler a notícia aqui →</a>
         </div>
         <template class="news-full">
           <p>Agora é oficial: a 4ª temporada de <b>A Certain Scientific Railgun</b> se chama <b>A Certain Scientific Railgun F</b>. E o teaser já chegou mostrando a premissa sem rodeio — <b>Mikoto Misaka tentando fugir de uma prisão que sela poderes</b>. Tirar o poder de quem resolve tudo no choque é o jeito perfeito de deixar a gente curioso.</p>
@@ -2092,14 +2250,14 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
       </article>
 
       <article class="card news-card" data-cat="lancamentos" data-area="animes" data-slug="secret-saint-2-temporada" data-published="2026-12-26" data-source="Site oficial / Anime News Network, 26/12/2026" data-source-url="https://www.animenewsnetwork.com/news/2026-12-26/a-tale-of-the-secret-saint-anime-gets-2nd-season/.245238" data-news-trailer="9oBywQ403ZA" data-news-trailer-title="A Tale of the Secret Saint — trailer oficial" data-news-trailer-note="A 2ª temporada ainda não tem trailer próprio: esse é o trailer oficial da 1ª temporada, pra entrar no clima. Toque no play e assiste aqui mesmo.">
-        <div class="poster"><img src="assets/noticia-secret-saint.jpg" alt="Arte de A Tale of the Secret Saint com a protagonista de cabelos vermelhos" loading="lazy" decoding="async">
+        <div class="poster"><img src="/assets/noticia-secret-saint.jpg" alt="Arte de A Tale of the Secret Saint com a protagonista de cabelos vermelhos" loading="lazy" decoding="async">
           <span class="news-tag">Lançamentos</span></div>
         <div class="card-body">
           <span class="when">26/12/2026</span>
-          <h3><a class="news-title-link" href="#noticia-secret-saint-2-temporada">A Tale of the Secret Saint terá 2ª temporada</a></h3>
+          <h3><a class="news-title-link" href="/noticias/secret-saint-2-temporada/">A Tale of the Secret Saint terá 2ª temporada</a></h3>
           <p>No dia do episódio final da 1ª temporada, veio a confirmação: <b>A Tale of the Secret Saint</b> ganha <b>2ª temporada</b>. Ainda sem data, mas já tem evento com o elenco marcado em Tóquio.</p>
           <p class="news-src">Fonte: Site oficial / Anime News Network, 26/12/2026</p>
-          <a class="news-link" href="#noticia-secret-saint-2-temporada">Ler a notícia aqui →</a>
+          <a class="news-link" href="/noticias/secret-saint-2-temporada/">Ler a notícia aqui →</a>
         </div>
         <template class="news-full">
           <p>Mais um anúncio colado no episódio final: <b>A Tale of the Secret Saint</b> terá <b>2ª temporada</b>, confirmada no mesmo dia em que a 1ª temporada se despediu. Pra quem acompanhou semana a semana, é o alívio de saber que a história continua.</p>
@@ -2109,14 +2267,14 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
       </article>
 
       <article class="card news-card" data-cat="mangas" data-area="mangas" data-slug="hideshi-hino" data-published="2026-12-26" data-source="Anime News Network, 26/12/2026" data-source-url="https://www.animenewsnetwork.com/news/2026-12-26/horror-manga-creator-hideshi-hino-dies-at-80/.245246">
-        <div class="poster"><img src="assets/noticia-hideshi-hino.jpg" alt="Arte de terror de Hideshi Hino, de Panorama of Hell" loading="lazy" decoding="async">
+        <div class="poster"><img src="/assets/noticia-hideshi-hino.jpg" alt="Arte de terror de Hideshi Hino, de Panorama of Hell" loading="lazy" decoding="async">
           <span class="news-tag tag-manga">Mangás</span></div>
         <div class="card-body">
           <span class="when">26/12/2026</span>
-          <h3><a class="news-title-link" href="#noticia-hideshi-hino">Morre Hideshi Hino, mestre do mangá de terror, aos 80 anos</a></h3>
+          <h3><a class="news-title-link" href="/noticias/hideshi-hino/">Morre Hideshi Hino, mestre do mangá de terror, aos 80 anos</a></h3>
           <p>Uma perda enorme pro mangá: <b>Hideshi Hino</b>, autor de <b>Panorama of Hell</b>, <b>Hell Baby</b> e <b>The Town of Pigs</b>, morreu aos <b>80 anos</b>. A família anunciou após um funeral privado.</p>
           <p class="news-src">Fonte: Anime News Network, 26/12/2026</p>
-          <a class="news-link" href="#noticia-hideshi-hino">Ler a notícia aqui →</a>
+          <a class="news-link" href="/noticias/hideshi-hino/">Ler a notícia aqui →</a>
         </div>
         <template class="news-full">
           <p>A notícia é triste. Morreu <b>Hideshi Hino</b>, um dos grandes mestres do <b>mangá de terror</b>, aos <b>80 anos</b>. Ele faleceu em <b>21/12/2026</b>, e a família só anunciou em <b>26/12/2026</b>, depois de um funeral privado — do jeito reservado que a despedida de um artista assim pede.</p>
@@ -2126,7 +2284,7 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
       </article>
 
       <article class="card news-card" data-cat="ranking" data-area="animes" data-news-trailer="EOMVXqH9DSg" data-news-trailer-title="Frieren 2ª temporada — trailer oficial" data-news-trailer-note="Trailer oficial da 2ª temporada. Toque no play e assiste aqui mesmo, sem sair da página.">
-        <div class="poster"><img src="assets/frieren.jpg" alt="Pôster de Frieren: Beyond Journey's End" loading="lazy" decoding="async">
+        <div class="poster"><img src="/assets/frieren.jpg" alt="Pôster de Frieren: Beyond Journey's End" loading="lazy" decoding="async">
           <span class="news-tag">Ranking</span></div>
         <div class="card-body">
           <span class="when">Ranking consultado em 21/12/2026</span>
@@ -2137,62 +2295,62 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
       </article>
 
       <article class="card news-card" data-cat="lancamentos" data-area="animes" data-news-trailer="Dh8wBxUv3Is" data-news-trailer-title="THE ONE PIECE — trailer oficial" data-news-trailer-note="Trailer oficial do remake. Toque no play e assiste aqui mesmo, sem sair da página.">
-        <div class="poster"><img src="assets/onepiece.webp" alt="Arte de One Piece com Luffy diante do Thousand Sunny" loading="lazy" decoding="async">
+        <div class="poster"><img src="/assets/onepiece.webp" alt="Arte de One Piece com Luffy diante do Thousand Sunny" loading="lazy" decoding="async">
           <span class="news-tag">Lançamentos</span></div>
         <div class="card-body">
           <span class="when">Estreia: 4 de fevereiro de 2027 · Netflix</span>
           <h3>THE ONE PIECE: o remake que recomeça tudo</h3>
           <p>A Wit Studio reconta a saga do East Blue com animação nova, em 7 episódios lançados de uma vez. É a chance de quem sempre quis começar One Piece sem encarar mais de 1.100 episódios.</p>
-          <a class="news-link" href="#lancamentos">Ver nos lançamentos →</a>
+          <a class="news-link" href="/lancamentos/">Ver nos lançamentos →</a>
         </div>
       </article>
 
       <article class="card news-card" data-cat="games lancamentos" data-area="games animes" data-news-trailer="9uAqB6fFYIk" data-news-trailer-title="Sekiro: No Defeat — trailer oficial" data-news-trailer-note="Trailer oficial do anime. Toque no play e assiste aqui mesmo, sem sair da página.">
-        <div class="poster"><img src="assets/sekiro-anime.jpg" alt="Arte do anime Sekiro: No Defeat com o shinobi Lobo segurando a katana" loading="lazy" decoding="async">
+        <div class="poster"><img src="/assets/sekiro-anime.jpg" alt="Arte do anime Sekiro: No Defeat com o shinobi Lobo segurando a katana" loading="lazy" decoding="async">
           <span class="news-tag">Games</span></div>
         <div class="card-body">
           <span class="when">Estreia: 6 de janeiro de 2027 · Crunchyroll</span>
           <h3>Sekiro vira anime e abre a temporada 2027</h3>
           <p>O jogo brutal da FromSoftware ganha anime de 8 episódios: o shinobi Lobo, a espada Kusabimaru e duelos de katana sem piedade. É a primeira grande estreia do ano.</p>
-          <a class="news-link" href="#lancamentos">Ver nos lançamentos →</a>
+          <a class="news-link" href="/lancamentos/">Ver nos lançamentos →</a>
         </div>
       </article>
 
       <article class="card news-card" data-cat="lancamentos" data-area="animes" data-news-trailer="MgUMIkH0Nr0" data-news-trailer-title="One Punch Man 3ª temporada parte 2 — trailer oficial" data-news-trailer-note="Trailer oficial do destaque de janeiro: One Punch Man volta dia 9. Toque no play e assiste aqui mesmo, sem sair da página.">
-        <div class="poster"><img src="assets/opm.jpg" alt="Pôster de One Punch Man com Saitama desferindo um soco" loading="lazy" decoding="async">
+        <div class="poster"><img src="/assets/opm.jpg" alt="Pôster de One Punch Man com Saitama desferindo um soco" loading="lazy" decoding="async">
           <span class="news-tag">Lançamentos</span></div>
         <div class="card-body">
           <span class="when">Janeiro de 2027</span>
           <h3>Janeiro pesado: One Punch Man, Sakamoto e Mashle</h3>
           <p>A temporada de inverno começa com a parte 2 da 3ª temporada de One Punch Man (9/jan), Mashle 3 (9/jan), Shangri-La Frontier 3 (10/jan) e Sakamoto Days 2 (18/jan). Agenda cheia pra quem acompanha semanal.</p>
-          <a class="news-link" href="#lancamentos">Ver todas as datas →</a>
+          <a class="news-link" href="/lancamentos/">Ver todas as datas →</a>
         </div>
       </article>
 
       <article class="card news-card" data-cat="games" data-area="animes games" data-news-trailer="r9DnqHnNDh4" data-news-trailer-title="Shangri-La Frontier 3ª temporada — trailer oficial" data-news-trailer-note="Trailer oficial principal da 3ª temporada. Toque no play e assiste aqui mesmo, sem sair da página.">
-        <div class="poster"><img src="assets/shangri.jpg" alt="Arte de Shangri-La Frontier com o protagonista de cabeça de pássaro" loading="lazy" decoding="async">
+        <div class="poster"><img src="/assets/shangri.jpg" alt="Arte de Shangri-La Frontier com o protagonista de cabeça de pássaro" loading="lazy" decoding="async">
           <span class="news-tag">Games</span></div>
         <div class="card-body">
           <span class="when">Estreia: 10 de janeiro de 2027 · Crunchyroll</span>
           <h3>Shangri-La Frontier: o anime pra quem joga online</h3>
           <p>RPG de realidade virtual com guild, boss, loot e grind — quem curte Mu Online vai reconhecer o clima na hora. A 3ª temporada vem com 2 cours, ou seja, temporada longa.</p>
-          <a class="news-link" href="#mu-online">E o nosso Mu? →</a>
+          <a class="news-link" href="/mu-online/">E o nosso Mu? →</a>
         </div>
       </article>
 
       <article class="card news-card" data-cat="ranking" data-area="animes" data-news-trailer="1ac3_YdSSy0" data-news-trailer-title="Fullmetal Alchemist: Brotherhood — trailer oficial" data-news-trailer-note="Trailer oficial do anime. Toque no play e assiste aqui mesmo, sem sair da página.">
-        <div class="poster"><img src="assets/fma.jpg" alt="Pôster de Fullmetal Alchemist: Brotherhood" loading="lazy" decoding="async">
+        <div class="poster"><img src="/assets/fma.jpg" alt="Pôster de Fullmetal Alchemist: Brotherhood" loading="lazy" decoding="async">
           <span class="news-tag">Ranking</span></div>
         <div class="card-body">
           <span class="when">Ranking consultado em 21/12/2026</span>
           <h3>Fullmetal é o anime com mais membros do top 10</h3>
           <p>Mesmo em 2º lugar na nota, Brotherhood segue sendo o mais popular da lista: é o anime com mais membros entre os 10 melhores do MyAnimeList. E aqui no site, quem decide é você: vota no seu favorito.</p>
-          <a class="news-link" href="#votacao">Votar no ranking dos visitantes →</a>
+          <a class="news-link" href="/votacao/">Votar no ranking dos visitantes →</a>
         </div>
       </article>
 
       <article class="card news-card" data-cat="mangas" data-area="mangas" data-news-trailer="rSYPqsMpWg8" data-news-trailer-title="Kingdom — trailer oficial do anime" data-news-trailer-note="Trailer oficial do anime de Kingdom, pra sentir o clima da obra que chega em mangá ao Brasil. Toque no play e assiste aqui mesmo.">
-        <div class="poster"><img src="assets/kingdom-manga.jpg" alt="Capa do mangá Kingdom, de Yasuhisa Hara, com Shin de armadura dourada" loading="lazy" decoding="async">
+        <div class="poster"><img src="/assets/kingdom-manga.jpg" alt="Capa do mangá Kingdom, de Yasuhisa Hara, com Shin de armadura dourada" loading="lazy" decoding="async">
           <span class="news-tag tag-manga">Mangás</span></div>
         <div class="card-body">
           <span class="when">Anunciado na CCXP26 · estreia em junho de 2027</span>
@@ -2203,7 +2361,7 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
       </article>
 
       <article class="card news-card" data-cat="mangas" data-area="mangas" data-news-trailer="By9wTsjqpSQ" data-news-trailer-title="Ranma 1/2 — trailer oficial do anime novo" data-news-trailer-note="Trailer oficial do anime novo de Ranma 1/2, da Netflix. Toque no play e assiste aqui mesmo, sem sair da página.">
-        <div class="poster poster-duo"><img src="assets/ranma.jpg" alt="Capa do mangá Ranma 1/2 com Ranma sobre o panda Genma" loading="lazy" decoding="async"><img src="assets/yuyu.jpg" alt="Capa do mangá Yu Yu Hakusho com Yusuke Urameshi de uniforme verde" loading="lazy" decoding="async">
+        <div class="poster poster-duo"><img src="/assets/ranma.jpg" alt="Capa do mangá Ranma 1/2 com Ranma sobre o panda Genma" loading="lazy" decoding="async"><img src="/assets/yuyu.jpg" alt="Capa do mangá Yu Yu Hakusho com Yusuke Urameshi de uniforme verde" loading="lazy" decoding="async">
           <span class="news-tag tag-manga">Mangás</span></div>
         <div class="card-body">
           <span class="when">Dezembro de 2026 · Editora JBC</span>
@@ -2214,7 +2372,7 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
       </article>
 
       <article class="card news-card" data-cat="mangas" data-area="mangas" data-news-trailer="Dh8wBxUv3Is" data-news-trailer-title="THE ONE PIECE — trailer oficial do remake" data-news-trailer-note="Trailer oficial do remake de One Piece, pra acompanhar os volumes novos. Toque no play e assiste aqui mesmo, sem sair da página.">
-        <div class="poster"><img src="assets/onepiece-114.jpg" alt="Capa do volume 114 do mangá One Piece com os Piratas Rocks" loading="lazy" decoding="async">
+        <div class="poster"><img src="/assets/onepiece-114.jpg" alt="Capa do volume 114 do mangá One Piece com os Piratas Rocks" loading="lazy" decoding="async">
           <span class="news-tag tag-manga">Mangás</span></div>
         <div class="card-body">
           <span class="when">3 de dezembro de 2026 · Panini</span>
@@ -2225,7 +2383,7 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
       </article>
 
       <article class="card news-card" data-cat="games" data-area="games" data-news-trailer="KPuVKFqOIkg" data-news-trailer-title="Attack on Titan 3 — trailer oficial de lançamento" data-news-trailer-note="Trailer oficial de lançamento do jogo, da Koei Tecmo. Toque no play e assiste aqui mesmo, sem sair da página.">
-        <div class="poster"><img src="assets/aot.jpg" alt="Arte de Attack on Titan com Eren e os Titãs" loading="lazy" decoding="async">
+        <div class="poster"><img src="/assets/aot.jpg" alt="Arte de Attack on Titan com Eren e os Titãs" loading="lazy" decoding="async">
           <span class="news-tag">Games</span></div>
         <div class="card-body">
           <span class="when">10 de dezembro de 2026 · PS5, Xbox Series, Switch 2 e PC</span>
@@ -2236,7 +2394,7 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
       </article>
 
       <article class="card news-card" data-cat="games" data-area="games" data-news-trailer="NpK-q2hoazc" data-news-trailer-title="Path of Exile 2 — trailer oficial da versão 1.0" data-news-trailer-note="Trailer oficial da versão 1.0. Toque no play e assiste aqui mesmo, sem sair da página.">
-        <div class="poster"><img src="assets/poe2.jpg" alt="Arte de Path of Exile 2 com o rei esqueleto de coroa e cajado" loading="lazy" decoding="async">
+        <div class="poster"><img src="/assets/poe2.jpg" alt="Arte de Path of Exile 2 com o rei esqueleto de coroa e cajado" loading="lazy" decoding="async">
           <span class="news-tag">Games</span></div>
         <div class="card-body">
           <span class="when">11 de dezembro de 2026 · PC, PS5 e Xbox Series</span>
@@ -2247,7 +2405,7 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
       </article>
 
       <article class="card news-card" data-cat="games" data-area="games" data-news-trailer="oFHn0zn81mk" data-news-trailer-title="Dragon Quest Monsters: The Withered World — trailer oficial de lançamento" data-news-trailer-note="Trailer oficial de lançamento, da Square Enix. Toque no play e assiste aqui mesmo, sem sair da página.">
-        <div class="poster"><img src="assets/dq-monsters.jpg" alt="Arte de Dragon Quest Monsters: The Withered World com as protagonistas e vários monstros" loading="lazy" decoding="async">
+        <div class="poster"><img src="/assets/dq-monsters.jpg" alt="Arte de Dragon Quest Monsters: The Withered World com as protagonistas e vários monstros" loading="lazy" decoding="async">
           <span class="news-tag">Games</span></div>
         <div class="card-body">
           <span class="when">3 de dezembro de 2026 · PS5, Xbox Series, Switch 2, Switch e PC</span>
@@ -2269,7 +2427,7 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
      card clicado em #newsGrid — atualizar o card atualiza a página. -->
 <section id="noticia">
   <div class="wrap">
-    <a class="back-home" href="#noticias">← Voltar pras notícias</a>
+    <a class="back-home" href="/noticias/">← Voltar pras notícias</a>
     <article class="article">
       <span class="news-tag" id="noticiaTag">Notícias</span>
       <h2 id="noticiaTitle">Notícia</h2>
@@ -2278,7 +2436,7 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
       <div class="article-trailer" id="noticiaTrailer" hidden></div>
       <div class="article-body" id="noticiaBody"></div>
       <div class="article-source" id="noticiaSource"></div>
-      <a class="back-home" href="#noticias">← Voltar pras notícias</a>
+      <a class="back-home" href="/noticias/">← Voltar pras notícias</a>
     </article>
   </div>
 </section>
@@ -2289,7 +2447,7 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
      edite só lá: esta aba acompanha junto. -->
 <section id="noticias-animes">
   <div class="wrap">
-    <a class="back-home" href="#noticias">← Voltar pras notícias</a>
+    <a class="back-home" href="/noticias/">← Voltar pras notícias</a>
     <div class="sec-head"><h2>Notícias de <span class="accent">Animes</span></h2></div>
     <p class="sec-sub">Só anime aqui: ranking do MyAnimeList, estreias da temporada e os lançamentos que vêm aí. As notícias de mangás e de games ficam nas abas delas.</p>
     <p class="news-count" data-news-count="animes"></p>
@@ -2308,28 +2466,28 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
       <p class="topic-sub">As estreias que todo mundo vai comentar. Datas do Japão — podem mudar até o lançamento.</p>
       <div class="topic-grid">
         <article class="topic-card">
-          <img class="topic-img" src="assets/sekiro-anime.jpg" alt="Arte oficial do anime Sekiro: No Defeat com o shinobi Lobo" loading="lazy" decoding="async">
+          <img class="topic-img" src="/assets/sekiro-anime.jpg" alt="Arte oficial do anime Sekiro: No Defeat com o shinobi Lobo" loading="lazy" decoding="async">
           <span class="when">6 de janeiro de 2027 · Crunchyroll</span>
           <h4>Sekiro: No Defeat</h4>
           <p>O jogo brutal da FromSoftware vira anime e abre a temporada. 8 episódios, duelos de katana sem piedade.</p>
           <div class="meta"><span class="hot">Abre a temporada</span><span>Do jogo pro anime</span></div>
         </article>
         <article class="topic-card">
-          <img class="topic-img" src="assets/opm.jpg" alt="Pôster de One Punch Man com Saitama desferindo um soco" loading="lazy" decoding="async">
+          <img class="topic-img" src="/assets/opm.jpg" alt="Pôster de One Punch Man com Saitama desferindo um soco" loading="lazy" decoding="async">
           <span class="when">9 de janeiro de 2027</span>
           <h4>One Punch Man — 3ª temp. parte 2</h4>
           <p>Saitama contra Garou: o confronto mais esperado do mangá finalmente chega ao anime.</p>
           <div class="meta"><span class="hot">Saitama × Garou</span></div>
         </article>
         <article class="topic-card">
-          <img class="topic-img" src="assets/sakamoto.jpg" alt="Arte de Sakamoto Days com Sakamoto e o elenco em pose de ação" loading="lazy" decoding="async">
+          <img class="topic-img" src="/assets/sakamoto.jpg" alt="Arte de Sakamoto Days com Sakamoto e o elenco em pose de ação" loading="lazy" decoding="async">
           <span class="when">18 de janeiro de 2027 · Netflix</span>
           <h4>Sakamoto Days — 2ª temporada</h4>
           <p>O assassino aposentado volta: Sakamoto e Shin infiltrados na escola de assassinos JCC.</p>
           <div class="meta"><span>Ação + comédia</span></div>
         </article>
         <article class="topic-card">
-          <img class="topic-img" src="assets/onepiece.webp" alt="Arte de One Piece com Luffy diante do navio Thousand Sunny" loading="lazy" decoding="async">
+          <img class="topic-img" src="/assets/onepiece.webp" alt="Arte de One Piece com Luffy diante do navio Thousand Sunny" loading="lazy" decoding="async">
           <span class="when">4 de fevereiro de 2027 · Netflix</span>
           <h4>THE ONE PIECE (remake)</h4>
           <p>One Piece recomeçando do zero pela Wit Studio: a saga do East Blue com animação nova, em 7 episódios.</p>
@@ -2343,19 +2501,19 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
       <p class="topic-sub">Trailer oficial de cada estreia, direto do canal de quem publica. Toque no play e assiste sem sair da página.</p>
       <div class="trailer-grid">
         <article class="trailer-card">
-          <button class="trailer-play" type="button" data-trailer="Dh8wBxUv3Is" data-trailer-title="THE ONE PIECE — trailer oficial" aria-label="Assistir ao trailer oficial: THE ONE PIECE — trailer oficial"><img src="assets/onepiece.webp" alt="Arte de One Piece com Luffy" loading="lazy" decoding="async"><span class="play"><span>▶</span></span></button>
+          <button class="trailer-play" type="button" data-trailer="Dh8wBxUv3Is" data-trailer-title="THE ONE PIECE — trailer oficial" aria-label="Assistir ao trailer oficial: THE ONE PIECE — trailer oficial"><img src="/assets/onepiece.webp" alt="Arte de One Piece com Luffy" loading="lazy" decoding="async"><span class="play"><span>▶</span></span></button>
           <h4>THE ONE PIECE — trailer oficial</h4><p>Netflix · estreia 4 de fevereiro de 2027</p>
         </article>
         <article class="trailer-card">
-          <button class="trailer-play" type="button" data-trailer="9uAqB6fFYIk" data-trailer-title="Sekiro: No Defeat — trailer oficial" aria-label="Assistir ao trailer oficial: Sekiro: No Defeat — trailer oficial"><img src="assets/sekiro-anime.jpg" alt="Arte oficial de Sekiro: No Defeat" loading="lazy" decoding="async"><span class="play"><span>▶</span></span></button>
+          <button class="trailer-play" type="button" data-trailer="9uAqB6fFYIk" data-trailer-title="Sekiro: No Defeat — trailer oficial" aria-label="Assistir ao trailer oficial: Sekiro: No Defeat — trailer oficial"><img src="/assets/sekiro-anime.jpg" alt="Arte oficial de Sekiro: No Defeat" loading="lazy" decoding="async"><span class="play"><span>▶</span></span></button>
           <h4>Sekiro: No Defeat — trailer oficial</h4><p>Crunchyroll · estreia 6 de janeiro de 2027</p>
         </article>
         <article class="trailer-card">
-          <button class="trailer-play" type="button" data-trailer="EwWkyHaSmkE" data-trailer-title="Sakamoto Days 2ª temp. — trailer oficial" aria-label="Assistir ao trailer oficial: Sakamoto Days 2ª temp. — trailer oficial"><img src="assets/sakamoto.jpg" alt="Arte de Sakamoto Days" loading="lazy" decoding="async"><span class="play"><span>▶</span></span></button>
+          <button class="trailer-play" type="button" data-trailer="EwWkyHaSmkE" data-trailer-title="Sakamoto Days 2ª temp. — trailer oficial" aria-label="Assistir ao trailer oficial: Sakamoto Days 2ª temp. — trailer oficial"><img src="/assets/sakamoto.jpg" alt="Arte de Sakamoto Days" loading="lazy" decoding="async"><span class="play"><span>▶</span></span></button>
           <h4>Sakamoto Days 2ª temp. — trailer oficial</h4><p>Netflix · estreia 18 de janeiro de 2027</p>
         </article>
         <article class="trailer-card">
-          <button class="trailer-play" type="button" data-trailer="EOMVXqH9DSg" data-trailer-title="Frieren 2ª temp. — trailer oficial" aria-label="Assistir ao trailer oficial: Frieren 2ª temp. — trailer oficial"><img src="assets/frieren.jpg" alt="Pôster de Frieren" loading="lazy" decoding="async"><span class="play"><span>▶</span></span></button>
+          <button class="trailer-play" type="button" data-trailer="EOMVXqH9DSg" data-trailer-title="Frieren 2ª temp. — trailer oficial" aria-label="Assistir ao trailer oficial: Frieren 2ª temp. — trailer oficial"><img src="/assets/frieren.jpg" alt="Pôster de Frieren" loading="lazy" decoding="async"><span class="play"><span>▶</span></span></button>
           <h4>Frieren 2ª temp. — trailer oficial</h4><p>Crunchyroll · o nº 1 do MyAnimeList</p>
         </article>
       </div>
@@ -2367,22 +2525,22 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
       <p class="topic-sub">Os animes mais bem avaliados de todos os tempos. Frieren segue na frente de Fullmetal.</p>
       <div class="topic-grid">
         <article class="topic-card">
-          <img class="topic-img" src="assets/frieren.jpg" alt="Pôster de Frieren: Beyond Journey's End" loading="lazy" decoding="async">
+          <img class="topic-img" src="/assets/frieren.jpg" alt="Pôster de Frieren: Beyond Journey's End" loading="lazy" decoding="async">
           <span class="when">1º lugar · ★ 9,24</span><h4>Frieren</h4>
           <p>A elfa que aprende o valor do tempo depois de perder os companheiros de jornada.</p>
         </article>
         <article class="topic-card">
-          <img class="topic-img" src="assets/fma.jpg" alt="Pôster de Fullmetal Alchemist: Brotherhood" loading="lazy" decoding="async">
+          <img class="topic-img" src="/assets/fma.jpg" alt="Pôster de Fullmetal Alchemist: Brotherhood" loading="lazy" decoding="async">
           <span class="when">2º lugar · ★ 9,11</span><h4>Fullmetal Alchemist: Brotherhood</h4>
           <p>Os irmãos Elric e a troca equivalente. Liderou o ranking por mais de uma década.</p>
         </article>
         <article class="topic-card">
-          <img class="topic-img" src="assets/steins.jpg" alt="Pôster de Steins;Gate" loading="lazy" decoding="async">
+          <img class="topic-img" src="/assets/steins.jpg" alt="Pôster de Steins;Gate" loading="lazy" decoding="async">
           <span class="when">3º lugar · ★ 9,07</span><h4>Steins;Gate</h4>
           <p>Viagem no tempo com um micro-ondas e um celular. O clássico de ficção científica.</p>
         </article>
         <article class="topic-card">
-          <img class="topic-img" src="assets/aot.jpg" alt="Pôster de Attack on Titan" loading="lazy" decoding="async">
+          <img class="topic-img" src="/assets/aot.jpg" alt="Pôster de Attack on Titan" loading="lazy" decoding="async">
           <span class="when">4º lugar · ★ 9,06</span><h4>Attack on Titan</h4>
           <p>Humanidade atrás das muralhas, titãs do lado de fora. E nada é o que parece.</p>
         </article>
@@ -2399,7 +2557,7 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
      estão escritas em cada bloco). -->
 <section id="noticias-mangas">
   <div class="wrap">
-    <a class="back-home" href="#noticias">← Voltar pras notícias</a>
+    <a class="back-home" href="/noticias/">← Voltar pras notícias</a>
     <div class="sec-head"><h2>Notícias de <span class="accent">Mangás</span></h2></div>
     <p class="sec-sub">Só mangá aqui: as notícias das bancas, as <b>atualizações dos capítulos</b>, os <b>lançamentos no Brasil</b>, os <b>mais vendidos</b>, os <b>volumes que saem no mês</b> e <b>recomendações</b> pra próxima leitura. As notícias de animes e de games ficam nas abas delas.</p>
     <p class="news-count" data-news-count="mangas"></p>
@@ -2424,7 +2582,7 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
       <p class="topic-sub">O que tá acontecendo com as séries em andamento: capítulo novo, pausa anunciada e mangá voltando de hiato.</p>
       <div class="topic-grid">
         <article class="topic-card">
-          <img class="topic-img" src="assets/onepiece.webp" alt="Arte de One Piece com Luffy diante do navio Thousand Sunny" loading="lazy" decoding="async">
+          <img class="topic-img" src="/assets/onepiece.webp" alt="Arte de One Piece com Luffy diante do navio Thousand Sunny" loading="lazy" decoding="async">
           <span class="when">Capítulo 1203 · 3 de janeiro de 2027</span>
           <h4>One Piece volta dia 3 de janeiro</h4>
           <p>O capítulo <b>1202</b> saiu em 20 de dezembro e a série fez a pausa de fim de ano da Weekly Shonen Jump. O próximo, o <b>1203</b>, chega domingo, 3 de janeiro, no MANGA Plus — de graça e em português.</p>
@@ -2432,7 +2590,7 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
           <a class="topic-link" href="https://criticalhits.com.br/anime/one-piece-tera-pausa-apos-capitulo-1202-com-retorno-em-3-de-janeiro/" target="_blank" rel="noopener">Ler a matéria completa →</a>
         </article>
         <article class="topic-card">
-          <img class="topic-img" src="assets/four-knights.jpg" alt="Capa do mangá Four Knights of the Apocalypse" loading="lazy" decoding="async">
+          <img class="topic-img" src="/assets/four-knights.jpg" alt="Capa do mangá Four Knights of the Apocalypse" loading="lazy" decoding="async">
           <span class="when">Arco final · começou em 23 de dezembro</span>
           <h4>Four Knights of the Apocalypse entra na batalha final</h4>
           <p>A continuação de <b>The Seven Deadly Sins</b>, de Nakaba Suzuki, iniciou o arco derradeiro na edição combinada 2/3 da Weekly Shounen Magazine, com página colorida. Quem acompanha desde Meliodas, é hora de voltar.</p>
@@ -2440,7 +2598,7 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
           <a class="topic-link" href="https://www.animeunited.com.br/noticias/mangas/" target="_blank" rel="noopener">Ver as notícias de mangá →</a>
         </article>
         <article class="topic-card">
-          <img class="topic-img" src="assets/frieren.jpg" alt="Pôster de Frieren: Beyond Journey's End" loading="lazy" decoding="async">
+          <img class="topic-img" src="/assets/frieren.jpg" alt="Pôster de Frieren: Beyond Journey's End" loading="lazy" decoding="async">
           <span class="when">Retorno previsto pra 2027</span>
           <h4>Frieren: autores planejam retomar o mangá em 2027</h4>
           <p>Kanehito Yamada e Tsukasa Abe querem voltar com a serialização em <b>2027</b>, mas o retorno ainda depende da saúde dos autores. Enquanto isso, a obra ganha um mangá spin-off curto.</p>
@@ -2448,7 +2606,7 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
           <a class="topic-link" href="https://www.animeunited.com.br/noticias/mangas/" target="_blank" rel="noopener">Ver as notícias de mangá →</a>
         </article>
         <article class="topic-card">
-          <img class="topic-img" src="assets/nippon-sangoku.jpg" alt="Arte promocional do mangá Nippon Sangoku" loading="lazy" decoding="async">
+          <img class="topic-img" src="/assets/nippon-sangoku.jpg" alt="Arte promocional do mangá Nippon Sangoku" loading="lazy" decoding="async">
           <span class="when">Voltou em 16 de dezembro · capítulo 52</span>
           <h4>Nippon Sangoku retorna após seis meses de hiato</h4>
           <p>Ikka Matsuki retomou a série depois de se recuperar de um problema de saúde. O mangá, que já passou de <b>1 milhão de cópias</b> no Japão, também ganhou adaptação em anime.</p>
@@ -2467,28 +2625,28 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
       <p class="topic-sub">O que as editoras brasileiras anunciaram e o que estreia por aqui: série nova chegando, edição de colecionador e até editora nova no mercado.</p>
       <div class="topic-grid">
         <article class="topic-card">
-          <img class="topic-img" src="assets/kingdom-manga.jpg" alt="Capa do mangá Kingdom, de Yasuhisa Hara" loading="lazy" decoding="async">
+          <img class="topic-img" src="/assets/kingdom-manga.jpg" alt="Capa do mangá Kingdom, de Yasuhisa Hara" loading="lazy" decoding="async">
           <span class="when">Junho de 2027 · Panini</span>
           <h4>Kingdom finalmente no Brasil</h4>
           <p>O épico de guerra de Yasuhisa Hara, <b>3º mangá mais vendido do Japão em 2026</b>, chega em edição <b>3 em 1</b> com sobrecapa, um volume novo a cada dois meses. Era um dos títulos mais pedidos pelos fãs brasileiros.</p>
           <div class="meta"><span class="hot">Estreia</span><span>Edição 3 em 1</span><span>Bimestral</span></div>
         </article>
         <article class="topic-card">
-          <img class="topic-img" src="assets/witch-hat.jpg" alt="Capa do mangá Atelier of Witch Hat" loading="lazy" decoding="async">
+          <img class="topic-img" src="/assets/witch-hat.jpg" alt="Capa do mangá Atelier of Witch Hat" loading="lazy" decoding="async">
           <span class="when">2027 · Panini</span>
           <h4>Atelier of Witch Hat ganha Edição Grimório</h4>
           <p>A Panini anunciou na CCXP26 uma edição especial de colecionador do mangá de Kamome Shirahama, com páginas coloridas e detalhes na embalagem. Pra quem coleciona, é a versão definitiva.</p>
           <div class="meta"><span>Edição de colecionador</span><span>Panini</span></div>
         </article>
         <article class="topic-card">
-          <img class="topic-img" src="assets/saint-seiya.jpg" alt="Capa de Saint Seiya: Rerise of Poseidon" loading="lazy" decoding="async">
+          <img class="topic-img" src="/assets/saint-seiya.jpg" alt="Capa de Saint Seiya: Rerise of Poseidon" loading="lazy" decoding="async">
           <span class="when">2027 · Editora JBC</span>
           <h4>Novo Cavaleiros do Zodíaco pela JBC</h4>
           <p>A JBC vai publicar <b>Saint Seiya: Rerise of Poseidon</b>, série derivada de Masami Kurumada e Tsunakan Suda com 4 volumes no Japão. Mais um capítulo pros fãs de Seiya e dos Cavaleiros de Ouro.</p>
           <div class="meta"><span class="hot">Estreia</span><span>Editora JBC</span></div>
         </article>
         <article class="topic-card">
-          <img class="topic-img" src="assets/manga-shelf.jpg" alt="Prateleiras cheias de volumes de mangá numa livraria" loading="lazy" decoding="async">
+          <img class="topic-img" src="/assets/manga-shelf.jpg" alt="Prateleiras cheias de volumes de mangá numa livraria" loading="lazy" decoding="async">
           <span class="when">2027 · editora nova</span>
           <h4>Kazé chega ao Brasil com cerca de 25 títulos</h4>
           <p>O grupo HarperCollins confirmou a chegada da editora Kazé em 2027, com cerca de <b>25 mangás licenciados</b>. Mais concorrência significa mais título chegando — e disputa de preço nas bancas.</p>
@@ -2506,10 +2664,10 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
       </div>
       <p class="topic-sub">As séries que mais venderam no Japão em 2026, segundo o ranking anual da <b>Oricon</b> (vendas físicas de 17/11/2025 a 22/11/2026). <b>One Piece</b> lidera de novo — e <b>Kingdom</b>, em 3º, é justamente o que estreia no Brasil em 2027.</p>
       <div class="topic-media">
-        <figure><img src="assets/onepiece.webp" alt="Arte de One Piece com Luffy diante do Thousand Sunny" loading="lazy" decoding="async"><figcaption>1º · One Piece<small>3.410.867 cópias em 2026</small></figcaption></figure>
-        <figure><img src="assets/blue-lock.jpg" alt="Capas dos volumes de Blue Lock" loading="lazy" decoding="async"><figcaption>2º · Blue Lock<small>2.600.907 cópias em 2026</small></figcaption></figure>
-        <figure><img src="assets/kingdom-manga.jpg" alt="Capa do mangá Kingdom" loading="lazy" decoding="async"><figcaption>3º · Kingdom<small>Estreia no Brasil em 2027</small></figcaption></figure>
-        <figure><img src="assets/frieren.jpg" alt="Pôster de Frieren" loading="lazy" decoding="async"><figcaption>6º · Frieren<small>1.900.391 cópias em 2026</small></figcaption></figure>
+        <figure><img src="/assets/onepiece.webp" alt="Arte de One Piece com Luffy diante do Thousand Sunny" loading="lazy" decoding="async"><figcaption>1º · One Piece<small>3.410.867 cópias em 2026</small></figcaption></figure>
+        <figure><img src="/assets/blue-lock.jpg" alt="Capas dos volumes de Blue Lock" loading="lazy" decoding="async"><figcaption>2º · Blue Lock<small>2.600.907 cópias em 2026</small></figcaption></figure>
+        <figure><img src="/assets/kingdom-manga.jpg" alt="Capa do mangá Kingdom" loading="lazy" decoding="async"><figcaption>3º · Kingdom<small>Estreia no Brasil em 2027</small></figcaption></figure>
+        <figure><img src="/assets/frieren.jpg" alt="Pôster de Frieren" loading="lazy" decoding="async"><figcaption>6º · Frieren<small>1.900.391 cópias em 2026</small></figcaption></figure>
       </div>
       <ol class="rank-list">
         <li><span class="pos">1</span><div class="info"><b>One Piece</b><small>Eiichiro Oda · Panini no Brasil</small><div class="rank-bar"><div class="rank-fill" style="width:100%"></div></div></div><span class="qty">3.410.867<small>cópias</small></span></li>
@@ -2534,10 +2692,10 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
       </div>
       <p class="topic-sub">O checklist pra não perder volume da coleção. A Panini divulga só o mês (o dia varia de loja pra loja); a JBC marca o dia. Datas podem mudar — confira na loja antes de ir buscar.</p>
       <div class="topic-media">
-        <figure><img src="assets/baki.jpg" alt="Capa do mangá Baki" loading="lazy" decoding="async"><figcaption>BAKI: o Lutador vol. 1<small>28/12 · Pipoca &amp; Nanquim</small></figcaption></figure>
-        <figure><img src="assets/yuyu.jpg" alt="Capa do mangá Yu Yu Hakusho" loading="lazy" decoding="async"><figcaption>Yu Yu Hakusho — Edição Definitiva<small>29/12 · Editora JBC</small></figcaption></figure>
-        <figure><img src="assets/blue-lock.jpg" alt="Capas dos volumes de Blue Lock" loading="lazy" decoding="async"><figcaption>Blue Lock #39<small>Janeiro · Panini</small></figcaption></figure>
-        <figure><img src="assets/dandadan.jpg" alt="Capa do mangá Dandadan" loading="lazy" decoding="async"><figcaption>Dandadan #24<small>Janeiro · Panini</small></figcaption></figure>
+        <figure><img src="/assets/baki.jpg" alt="Capa do mangá Baki" loading="lazy" decoding="async"><figcaption>BAKI: o Lutador vol. 1<small>28/12 · Pipoca &amp; Nanquim</small></figcaption></figure>
+        <figure><img src="/assets/yuyu.jpg" alt="Capa do mangá Yu Yu Hakusho" loading="lazy" decoding="async"><figcaption>Yu Yu Hakusho — Edição Definitiva<small>29/12 · Editora JBC</small></figcaption></figure>
+        <figure><img src="/assets/blue-lock.jpg" alt="Capas dos volumes de Blue Lock" loading="lazy" decoding="async"><figcaption>Blue Lock #39<small>Janeiro · Panini</small></figcaption></figure>
+        <figure><img src="/assets/dandadan.jpg" alt="Capa do mangá Dandadan" loading="lazy" decoding="async"><figcaption>Dandadan #24<small>Janeiro · Panini</small></figcaption></figure>
       </div>
       <ul class="date-list">
         <li><span class="d">28/12<small>segunda</small></span><div class="t"><b>BAKI: o Lutador vol. 1</b><span>Pipoca &amp; Nanquim · <span class="new">estreia</span> da Saga da Arena Subterrânea</span></div></li>
@@ -2563,28 +2721,28 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
       <p class="topic-sub">Não sabe o que ler depois de maratonar anime? Quatro mangás que combinam com o que você já curte aqui no site.</p>
       <div class="topic-grid">
         <article class="topic-card">
-          <img class="topic-img" src="assets/kingdom-manga.jpg" alt="Capa do mangá Kingdom, de Yasuhisa Hara" loading="lazy" decoding="async">
+          <img class="topic-img" src="/assets/kingdom-manga.jpg" alt="Capa do mangá Kingdom, de Yasuhisa Hara" loading="lazy" decoding="async">
           <span class="when">Pra quem curte guerra e estratégia</span>
           <h4>Kingdom</h4>
           <p>Um órfão querendo virar o maior general da China antiga, no meio da unificação do país. Batalha com exército de verdade, política e um protagonista que sobe na raça. Chega ao Brasil em <b>junho de 2027</b> — dá tempo de se preparar.</p>
           <div class="meta"><span class="hot">3º mais vendido de 2026</span><span>Seinen</span></div>
         </article>
         <article class="topic-card">
-          <img class="topic-img" src="assets/daemons.jpg" alt="Capa do mangá Daemons do Reino das Sombras" loading="lazy" decoding="async">
+          <img class="topic-img" src="/assets/daemons.jpg" alt="Capa do mangá Daemons do Reino das Sombras" loading="lazy" decoding="async">
           <span class="when">Pra quem curte Fullmetal Alchemist</span>
           <h4>Daemons do Reino das Sombras</h4>
           <p>A nova obra de <b>Hiromu Arakawa</b>, a autora de Fullmetal: gêmeos, criaturas sobrenaturais e uma vila cheia de segredos. Foi um dos mangás que mais cresceram em 2026 no Japão. No Brasil sai pela JBC — o vol. 7 saiu em dezembro.</p>
           <div class="meta"><span class="hot">Da autora de Fullmetal</span><span>JBC</span></div>
         </article>
         <article class="topic-card">
-          <img class="topic-img" src="assets/sakamoto.jpg" alt="Arte de Sakamoto Days com Sakamoto e o elenco" loading="lazy" decoding="async">
+          <img class="topic-img" src="/assets/sakamoto.jpg" alt="Arte de Sakamoto Days com Sakamoto e o elenco" loading="lazy" decoding="async">
           <span class="when">Pra quem curte ação com humor</span>
           <h4>Sakamoto Days</h4>
           <p>O assassino lendário aposentado, agora dono de mercadinho e pai de família, tendo que lutar sem matar ninguém. Ação absurda e engraçada na medida — e o anime já tá aí pra acompanhar junto. Panini, vol. 22 em janeiro.</p>
           <div class="meta"><span>Shounen</span><span>Panini</span></div>
         </article>
         <article class="topic-card">
-          <img class="topic-img" src="assets/frieren.jpg" alt="Pôster de Frieren: Beyond Journey's End" loading="lazy" decoding="async">
+          <img class="topic-img" src="/assets/frieren.jpg" alt="Pôster de Frieren: Beyond Journey's End" loading="lazy" decoding="async">
           <span class="when">Pra quem quer chorar um pouco</span>
           <h4>Frieren e a Jornada para o Além</h4>
           <p>Se o anime já te pegou, o mangá aprofunda ainda mais a elfa que aprende o valor do tempo depois de perder os companheiros. É o <b>anime nº 1 do MyAnimeList</b> e o mangá segue entre os mais vendidos. Panini no Brasil.</p>
@@ -2598,19 +2756,19 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
       <p class="topic-sub">Mangá bom vira anime — e o trailer oficial mostra o clima da obra. Toque no play e assiste aqui mesmo.</p>
       <div class="trailer-grid">
         <article class="trailer-card">
-          <button class="trailer-play" type="button" data-trailer="d1reryPOMX0" data-trailer-title="Atelier of Witch Hat — trailer oficial do anime" aria-label="Assistir ao trailer oficial: Atelier of Witch Hat — trailer oficial do anime"><img src="assets/witch-hat.jpg" alt="Capa de Atelier of Witch Hat" loading="lazy" decoding="async"><span class="play"><span>▶</span></span></button>
+          <button class="trailer-play" type="button" data-trailer="d1reryPOMX0" data-trailer-title="Atelier of Witch Hat — trailer oficial do anime" aria-label="Assistir ao trailer oficial: Atelier of Witch Hat — trailer oficial do anime"><img src="/assets/witch-hat.jpg" alt="Capa de Atelier of Witch Hat" loading="lazy" decoding="async"><span class="play"><span>▶</span></span></button>
           <h4>Atelier of Witch Hat — trailer oficial do anime</h4><p>Crunchyroll · o mangá ganha Edição Grimório no Brasil em 2027</p>
         </article>
         <article class="trailer-card">
-          <button class="trailer-play" type="button" data-trailer="Dh8wBxUv3Is" data-trailer-title="THE ONE PIECE — trailer oficial do remake" aria-label="Assistir ao trailer oficial: THE ONE PIECE — trailer oficial do remake"><img src="assets/onepiece.webp" alt="Arte de One Piece com Luffy" loading="lazy" decoding="async"><span class="play"><span>▶</span></span></button>
+          <button class="trailer-play" type="button" data-trailer="Dh8wBxUv3Is" data-trailer-title="THE ONE PIECE — trailer oficial do remake" aria-label="Assistir ao trailer oficial: THE ONE PIECE — trailer oficial do remake"><img src="/assets/onepiece.webp" alt="Arte de One Piece com Luffy" loading="lazy" decoding="async"><span class="play"><span>▶</span></span></button>
           <h4>THE ONE PIECE — trailer oficial do remake</h4><p>Netflix · o mangá mais vendido de 2026 recomeçando do zero</p>
         </article>
         <article class="trailer-card">
-          <button class="trailer-play" type="button" data-trailer="EwWkyHaSmkE" data-trailer-title="Sakamoto Days 2ª temp. — trailer oficial" aria-label="Assistir ao trailer oficial: Sakamoto Days 2ª temp. — trailer oficial"><img src="assets/sakamoto.jpg" alt="Arte de Sakamoto Days" loading="lazy" decoding="async"><span class="play"><span>▶</span></span></button>
+          <button class="trailer-play" type="button" data-trailer="EwWkyHaSmkE" data-trailer-title="Sakamoto Days 2ª temp. — trailer oficial" aria-label="Assistir ao trailer oficial: Sakamoto Days 2ª temp. — trailer oficial"><img src="/assets/sakamoto.jpg" alt="Arte de Sakamoto Days" loading="lazy" decoding="async"><span class="play"><span>▶</span></span></button>
           <h4>Sakamoto Days 2ª temp. — trailer oficial</h4><p>Netflix · vol. 22 do mangá sai em janeiro pela Panini</p>
         </article>
         <article class="trailer-card">
-          <button class="trailer-play" type="button" data-trailer="EOMVXqH9DSg" data-trailer-title="Frieren 2ª temp. — trailer oficial" aria-label="Assistir ao trailer oficial: Frieren 2ª temp. — trailer oficial"><img src="assets/frieren.jpg" alt="Pôster de Frieren" loading="lazy" decoding="async"><span class="play"><span>▶</span></span></button>
+          <button class="trailer-play" type="button" data-trailer="EOMVXqH9DSg" data-trailer-title="Frieren 2ª temp. — trailer oficial" aria-label="Assistir ao trailer oficial: Frieren 2ª temp. — trailer oficial"><img src="/assets/frieren.jpg" alt="Pôster de Frieren" loading="lazy" decoding="async"><span class="play"><span>▶</span></span></button>
           <h4>Frieren 2ª temp. — trailer oficial</h4><p>Crunchyroll · mangá entre os mais vendidos de 2026</p>
         </article>
       </div>
@@ -2626,7 +2784,7 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
      estão escritas em cada bloco). -->
 <section id="noticias-games">
   <div class="wrap">
-    <a class="back-home" href="#noticias">← Voltar pras notícias</a>
+    <a class="back-home" href="/noticias/">← Voltar pras notícias</a>
     <div class="sec-head"><h2>Notícias de <span class="accent">Games</span></h2></div>
     <p class="sec-sub">Só game aqui: as notícias, as <b>atualizações e versões novas</b>, os <b>lançamentos do mês</b>, os <b>mais aguardados de 2027</b> e <b>recomendações</b> pra quem curte anime e Mu Online. As notícias de animes e de mangás ficam nas abas delas.</p>
     <p class="news-count" data-news-count="games"></p>
@@ -2650,28 +2808,28 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
       <p class="topic-sub">Jogo que saiu do acesso antecipado, ganhou expansão ou chegou numa plataforma nova.</p>
       <div class="topic-grid">
         <article class="topic-card">
-          <img class="topic-img" src="assets/poe2.jpg" alt="Arte oficial de Path of Exile 2" loading="lazy" decoding="async">
+          <img class="topic-img" src="/assets/poe2.jpg" alt="Arte oficial de Path of Exile 2" loading="lazy" decoding="async">
           <span class="when cyan">Versão 1.0 · 11 de dezembro</span>
           <h4>Path of Exile 2 sai do acesso antecipado</h4>
           <p>O ARPG de loot, build e grind — o clima que quem joga Mu Online conhece bem — chegou na <b>versão completa 1.0</b> no PC, PS5 e Xbox Series. Quem esperava o jogo “pronto” pra começar, a hora é agora.</p>
           <div class="meta"><span class="cool">ARPG</span><span>PC · PS5 · Xbox Series</span></div>
         </article>
         <article class="topic-card">
-          <img class="topic-img" src="assets/mh-wilds.jpg" alt="Arte oficial de Monster Hunter Wilds" loading="lazy" decoding="async">
+          <img class="topic-img" src="/assets/mh-wilds.jpg" alt="Arte oficial de Monster Hunter Wilds" loading="lazy" decoding="async">
           <span class="when cyan">Chegou ao Switch 2 · 4 de dezembro</span>
           <h4>Monster Hunter Wilds no Switch 2</h4>
           <p>A caçada da Capcom aportou no novo console da Nintendo. Pra quem curte farmar material, montar build e derrubar bicho gigante em grupo — de novo, clima familiar pra jogador de Mu.</p>
           <div class="meta"><span class="cool">Port novo</span><span>Switch 2</span></div>
         </article>
         <article class="topic-card">
-          <img class="topic-img" src="assets/xenoblade3.jpg" alt="Arte oficial de Xenoblade Chronicles 3" loading="lazy" decoding="async">
+          <img class="topic-img" src="/assets/xenoblade3.jpg" alt="Arte oficial de Xenoblade Chronicles 3" loading="lazy" decoding="async">
           <span class="when cyan">Edição nova · 3 de dezembro</span>
           <h4>Xenoblade Chronicles 3 – Switch 2 Edition</h4>
           <p>O RPG da Monolith Soft voltou em edição pro Switch 2: Noah e Mio, soldados de nações inimigas, em batalhas em grupo onde montar o time e misturar habilidades decide tudo.</p>
           <div class="meta"><span class="cool">JRPG</span><span>Switch 2</span></div>
         </article>
         <article class="topic-card">
-          <img class="topic-img" src="assets/forza.jpg" alt="Arte de Forza Horizon com um carro esportivo na estrada" loading="lazy" decoding="async">
+          <img class="topic-img" src="/assets/forza.jpg" alt="Arte de Forza Horizon com um carro esportivo na estrada" loading="lazy" decoding="async">
           <span class="when cyan">Chega ao PS5 · 26 de janeiro de 2027</span>
           <h4>Forza Horizon 6 no PS5, com expansão junto</h4>
           <p>O jogo de corrida em mundo aberto chega ao console da Sony em <b>26 de janeiro</b> (acesso antecipado da edição Premium em 21/01), e a expansão <b>Racers Paradise</b> sai no mesmo embalo, dia 21.</p>
@@ -2689,10 +2847,10 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
       </div>
       <p class="topic-sub">Janeiro abre 2027 pesado: são mais de 80 jogos no mês. Aqui vão os que mais importam pra quem acompanha o site. Datas podem mudar até o lançamento.</p>
       <div class="topic-media">
-        <figure><img src="assets/ananta.jpg" alt="Arte oficial de Ananta" loading="lazy" decoding="async"><figcaption>Ananta<small>15/01 · grátis pra jogar</small></figcaption></figure>
-        <figure><img src="assets/stranger-heaven.jpg" alt="Arte oficial de Stranger Than Heaven" loading="lazy" decoding="async"><figcaption>Stranger Than Heaven<small>15/01 · do estúdio de Yakuza</small></figcaption></figure>
-        <figure><img src="assets/titan-quest2.jpg" alt="Arte oficial de Titan Quest II" loading="lazy" decoding="async"><figcaption>Titan Quest II<small>19/01 · lançamento completo</small></figcaption></figure>
-        <figure><img src="assets/forza.jpg" alt="Arte de Forza Horizon" loading="lazy" decoding="async"><figcaption>Forza Horizon 6 no PS5<small>26/01 · chegada ao console da Sony</small></figcaption></figure>
+        <figure><img src="/assets/ananta.jpg" alt="Arte oficial de Ananta" loading="lazy" decoding="async"><figcaption>Ananta<small>15/01 · grátis pra jogar</small></figcaption></figure>
+        <figure><img src="/assets/stranger-heaven.jpg" alt="Arte oficial de Stranger Than Heaven" loading="lazy" decoding="async"><figcaption>Stranger Than Heaven<small>15/01 · do estúdio de Yakuza</small></figcaption></figure>
+        <figure><img src="/assets/titan-quest2.jpg" alt="Arte oficial de Titan Quest II" loading="lazy" decoding="async"><figcaption>Titan Quest II<small>19/01 · lançamento completo</small></figcaption></figure>
+        <figure><img src="/assets/forza.jpg" alt="Arte de Forza Horizon" loading="lazy" decoding="async"><figcaption>Forza Horizon 6 no PS5<small>26/01 · chegada ao console da Sony</small></figcaption></figure>
       </div>
       <ul class="date-list">
         <li><span class="d cyan">07/01<small>quinta</small></span><div class="t"><b>Armatus</b><span>PS5, Xbox Series, Switch 2 e PC · no Game Pass no lançamento</span></div></li>
@@ -2718,42 +2876,42 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
       <p class="topic-sub">Os nomes grandes do ano que vem. Onde tá só o ano ou a estação, é porque a publisher ainda não marcou o dia.</p>
       <div class="topic-grid">
         <article class="topic-card">
-          <img class="topic-img" src="assets/tomb-raider.jpg" alt="Arte oficial de Tomb Raider: Legacy of Atlantis com Lara Croft" loading="lazy" decoding="async">
+          <img class="topic-img" src="/assets/tomb-raider.jpg" alt="Arte oficial de Tomb Raider: Legacy of Atlantis com Lara Croft" loading="lazy" decoding="async">
           <span class="when cyan">12 de fevereiro de 2027</span>
           <h4>Tomb Raider: Legacy of Atlantis</h4>
           <p>Lara Croft de volta em aventura nova pra PS5, Xbox Series, Switch 2 e PC. Um dos primeiros blockbusters do ano.</p>
           <div class="meta"><span class="cool">Aventura</span><span>Data confirmada</span></div>
         </article>
         <article class="topic-card">
-          <img class="topic-img" src="assets/persona4.jpg" alt="Arte oficial de Persona 4 com o time de investigação" loading="lazy" decoding="async">
+          <img class="topic-img" src="/assets/persona4.jpg" alt="Arte oficial de Persona 4 com o time de investigação" loading="lazy" decoding="async">
           <span class="when cyan">18 de fevereiro de 2027</span>
           <h4>Persona 4 Revival</h4>
           <p>O remake do JRPG da Atlus: investigação, vida escolar e Personas, com visual refeito. PS5, Xbox Series e PC em fevereiro; Switch 2 em maio. Pra fã de anime, é obrigatório.</p>
           <div class="meta"><span class="cool">JRPG</span><span>Data confirmada</span></div>
         </article>
         <article class="topic-card">
-          <img class="topic-img" src="assets/fable.jpg" alt="Arte oficial do novo Fable" loading="lazy" decoding="async">
+          <img class="topic-img" src="/assets/fable.jpg" alt="Arte oficial do novo Fable" loading="lazy" decoding="async">
           <span class="when cyan">23 de fevereiro de 2027</span>
           <h4>Fable</h4>
           <p>O reboot da série de RPG de fantasia, agora também no PS5 além de Xbox Series e PC. Escolhas, humor britânico e mundo aberto.</p>
           <div class="meta"><span class="cool">RPG</span><span>Data confirmada</span></div>
         </article>
         <article class="topic-card">
-          <img class="topic-img" src="assets/ff7.jpg" alt="Arte de Final Fantasy VII com Cloud, Aerith, Tifa e Sephiroth" loading="lazy" decoding="async">
+          <img class="topic-img" src="/assets/ff7.jpg" alt="Arte de Final Fantasy VII com Cloud, Aerith, Tifa e Sephiroth" loading="lazy" decoding="async">
           <span class="when cyan">8 de abril de 2027</span>
           <h4>Final Fantasy VII Revelation</h4>
           <p>A terceira parte do remake de FFVII fecha a trilogia de Cloud e companhia. PS5, Xbox Series, Switch 2 e PC.</p>
           <div class="meta"><span class="cool">JRPG</span><span>Data confirmada</span></div>
         </article>
         <article class="topic-card">
-          <img class="topic-img" src="assets/gow.jpg" alt="Arte de God of War com Kratos e Atreus na neve" loading="lazy" decoding="async">
+          <img class="topic-img" src="/assets/gow.jpg" alt="Arte de God of War com Kratos e Atreus na neve" loading="lazy" decoding="async">
           <span class="when cyan">20 de maio de 2027</span>
           <h4>God of War: Laufey</h4>
           <p>O próximo capítulo da saga nórdica, exclusivo de PS5. Kratos e Atreus voltam no lançamento mais pesado do primeiro semestre.</p>
           <div class="meta"><span class="cool">Ação</span><span>PS5</span></div>
         </article>
         <article class="topic-card">
-          <img class="topic-img" src="assets/kh4.jpg" alt="Arte de Kingdom Hearts com Sora e sua Keyblade" loading="lazy" decoding="async">
+          <img class="topic-img" src="/assets/kh4.jpg" alt="Arte de Kingdom Hearts com Sora e sua Keyblade" loading="lazy" decoding="async">
           <span class="when cyan">2027 · sem dia marcado</span>
           <h4>Kingdom Hearts IV e Pokémon Winds/Waves</h4>
           <p>Dois gigantes ainda sem data exata: <b>Kingdom Hearts IV</b> tá previsto pro fim de 2027, e <b>Pokémon Winds e Waves</b>, a nova geração no Switch 2, sai em 2027 com lançamento mundial simultâneo.</p>
@@ -2772,28 +2930,28 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
       <p class="topic-sub">Quatro jogos que combinam com o público daqui: loot e grind, mundo em estilo anime e história japonesa.</p>
       <div class="topic-grid">
         <article class="topic-card">
-          <img class="topic-img" src="assets/poe2.jpg" alt="Arte oficial de Path of Exile 2" loading="lazy" decoding="async">
+          <img class="topic-img" src="/assets/poe2.jpg" alt="Arte oficial de Path of Exile 2" loading="lazy" decoding="async">
           <span class="when cyan">Pra quem sente falta do grind do Mu</span>
           <h4>Path of Exile 2</h4>
           <p>Build, loot caindo no chão, boss que exige equipamento e aquela sensação de personagem ficando forte aos poucos. Saiu a <b>versão 1.0</b> em dezembro — é o ARPG do momento pra quem curte farmar.</p>
           <div class="meta"><span class="cool">ARPG</span><span>PC · PS5 · Xbox Series</span></div>
         </article>
         <article class="topic-card">
-          <img class="topic-img" src="assets/ananta.jpg" alt="Arte oficial de Ananta com os personagens sobre a cidade" loading="lazy" decoding="async">
+          <img class="topic-img" src="/assets/ananta.jpg" alt="Arte oficial de Ananta com os personagens sobre a cidade" loading="lazy" decoding="async">
           <span class="when cyan">Pra quem curte anime de mundo aberto</span>
           <h4>Ananta</h4>
           <p>Cidade aberta em estilo anime, <b>grátis pra jogar</b>, no PS5, PC e celular a partir de <b>15 de janeiro</b>. Se você sempre quis andar por uma cidade de anime, esse é o teste.</p>
           <div class="meta"><span class="cool">Grátis</span><span>15/01/2027</span></div>
         </article>
         <article class="topic-card">
-          <img class="topic-img" src="assets/stranger-heaven.jpg" alt="Arte oficial de Stranger Than Heaven" loading="lazy" decoding="async">
+          <img class="topic-img" src="/assets/stranger-heaven.jpg" alt="Arte oficial de Stranger Than Heaven" loading="lazy" decoding="async">
           <span class="when cyan">Pra quem curte Japão e história boa</span>
           <h4>Stranger Than Heaven</h4>
           <p>Do estúdio de <b>Yakuza / Like a Dragon</b>: ação ambientada em diferentes períodos da história japonesa, com o capricho de narrativa que o estúdio sabe fazer. Chega em <b>15 de janeiro</b>.</p>
           <div class="meta"><span class="cool">Ação</span><span>15/01/2027</span></div>
         </article>
         <article class="topic-card">
-          <img class="topic-img" src="assets/titan-quest2.jpg" alt="Arte oficial de Titan Quest II" loading="lazy" decoding="async">
+          <img class="topic-img" src="/assets/titan-quest2.jpg" alt="Arte oficial de Titan Quest II" loading="lazy" decoding="async">
           <span class="when cyan">Pra quem curte mitologia e loot</span>
           <h4>Titan Quest II</h4>
           <p>ARPG na Grécia antiga: deuses, monstros mitológicos e classes que você mistura do seu jeito. O lançamento completo é <b>19 de janeiro</b>, nos consoles e PC.</p>
@@ -2806,19 +2964,19 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
       <p class="topic-sub">Trailer oficial dos jogos em destaque na página, direto do canal de quem publica.</p>
       <div class="trailer-grid">
         <article class="trailer-card">
-          <button class="trailer-play" type="button" data-trailer="NpK-q2hoazc" data-trailer-title="Path of Exile 2 — trailer oficial da versão 1.0" aria-label="Assistir ao trailer oficial: Path of Exile 2 — trailer oficial da versão 1.0"><img src="assets/poe2.jpg" alt="Arte oficial de Path of Exile 2" loading="lazy" decoding="async"><span class="play"><span>▶</span></span></button>
+          <button class="trailer-play" type="button" data-trailer="NpK-q2hoazc" data-trailer-title="Path of Exile 2 — trailer oficial da versão 1.0" aria-label="Assistir ao trailer oficial: Path of Exile 2 — trailer oficial da versão 1.0"><img src="/assets/poe2.jpg" alt="Arte oficial de Path of Exile 2" loading="lazy" decoding="async"><span class="play"><span>▶</span></span></button>
           <h4>Path of Exile 2 — trailer oficial da versão 1.0</h4><p>Grinding Gear Games · já saiu do acesso antecipado</p>
         </article>
         <article class="trailer-card">
-          <button class="trailer-play" type="button" data-trailer="nzKK5UJE6HE" data-trailer-title="Ananta — trailer oficial de gameplay" aria-label="Assistir ao trailer oficial: Ananta — trailer oficial de gameplay"><img src="assets/ananta.jpg" alt="Arte oficial de Ananta" loading="lazy" decoding="async"><span class="play"><span>▶</span></span></button>
+          <button class="trailer-play" type="button" data-trailer="nzKK5UJE6HE" data-trailer-title="Ananta — trailer oficial de gameplay" aria-label="Assistir ao trailer oficial: Ananta — trailer oficial de gameplay"><img src="/assets/ananta.jpg" alt="Arte oficial de Ananta" loading="lazy" decoding="async"><span class="play"><span>▶</span></span></button>
           <h4>Ananta — trailer oficial de gameplay</h4><p>NetEase · lança 15 de janeiro, grátis pra jogar</p>
         </article>
         <article class="trailer-card">
-          <button class="trailer-play" type="button" data-trailer="PAqat2req_Q" data-trailer-title="Persona 4 Revival — trailer oficial" aria-label="Assistir ao trailer oficial: Persona 4 Revival — trailer oficial"><img src="assets/persona4.jpg" alt="Arte oficial de Persona 4" loading="lazy" decoding="async"><span class="play"><span>▶</span></span></button>
+          <button class="trailer-play" type="button" data-trailer="PAqat2req_Q" data-trailer-title="Persona 4 Revival — trailer oficial" aria-label="Assistir ao trailer oficial: Persona 4 Revival — trailer oficial"><img src="/assets/persona4.jpg" alt="Arte oficial de Persona 4" loading="lazy" decoding="async"><span class="play"><span>▶</span></span></button>
           <h4>Persona 4 Revival — trailer oficial</h4><p>ATLUS · chega em 18 de fevereiro de 2027</p>
         </article>
         <article class="trailer-card">
-          <button class="trailer-play" type="button" data-trailer="YmKgHT3kAEo" data-trailer-title="Tomb Raider: Legacy of Atlantis — trailer oficial" aria-label="Assistir ao trailer oficial: Tomb Raider: Legacy of Atlantis — trailer oficial"><img src="assets/tomb-raider.jpg" alt="Arte oficial de Tomb Raider: Legacy of Atlantis" loading="lazy" decoding="async"><span class="play"><span>▶</span></span></button>
+          <button class="trailer-play" type="button" data-trailer="YmKgHT3kAEo" data-trailer-title="Tomb Raider: Legacy of Atlantis — trailer oficial" aria-label="Assistir ao trailer oficial: Tomb Raider: Legacy of Atlantis — trailer oficial"><img src="/assets/tomb-raider.jpg" alt="Arte oficial de Tomb Raider: Legacy of Atlantis" loading="lazy" decoding="async"><span class="play"><span>▶</span></span></button>
           <h4>Tomb Raider: Legacy of Atlantis — trailer oficial</h4><p>Canal oficial de Tomb Raider · 12 de fevereiro de 2027</p>
         </article>
       </div>
@@ -2830,7 +2988,7 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
 <!-- ================= CURIOSIDADES (aba própria) ================= -->
 <section id="curiosidades">
   <div class="wrap">
-    <a class="back-home" href="#inicio">← Voltar pra página principal</a>
+    <a class="back-home" href="/">← Voltar pra página principal</a>
     <div class="sec-head"><h2>💡 Curiosidades <span class="accent">de anime e de Mu</span></h2></div>
     <p class="curio-head"><span class="sec-sub" style="margin:0">Toca em <b>“Revelar”</b> pra descobrir cada uma. Quantas você já sabia?</span>
       <span class="curio-counter" id="curioCounter">Descobertas: 0 de 6</span></p>
@@ -2891,7 +3049,7 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
 <!-- ================= QUIZ (aba própria) ================= -->
 <section id="quiz">
   <div class="wrap">
-    <a class="back-home" href="#inicio">← Voltar pra página principal</a>
+    <a class="back-home" href="/">← Voltar pra página principal</a>
     <div class="sec-head"><h2>🧠 Quiz <span class="accent">de anime (e de Mu)</span></h2></div>
     <p class="sec-sub">Seis perguntas rápidas sobre o que você viu aqui no site: ranking, lançamentos, curiosidades e Mu Online. No final, você descobre seu nível de otaku. 🎌</p>
     <div class="quiz-card" id="quizCard">
@@ -2912,8 +3070,8 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
         <p id="quizResultText"></p>
         <div class="hero-ctas" style="justify-content:center">
           <button class="btn btn-red" id="quizRestart" type="button">🔁 Jogar de novo</button>
-          <a class="btn btn-ghost" href="#votacao">🗳️ Votar no meu favorito</a>
-          <a class="btn btn-ghost" href="#cadastro" data-auth-open="signup">✍️ Criar conta / Entrar</a>
+          <a class="btn btn-ghost" href="/votacao/">🗳️ Votar no meu favorito</a>
+          <a class="btn btn-ghost" href="/cadastro/" data-auth-open="signup">✍️ Criar conta / Entrar</a>
         </div>
       </div>
     </div>
@@ -2923,7 +3081,7 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
 
 <!-- ================= CONTA: ENTRAR / CRIAR CONTA / RECUPERAR SENHA ================= -->
 <div class="signup" id="cadastro">
-  <div class="wrap"><a class="back-home" href="#inicio">← Voltar pra página principal</a></div>
+  <div class="wrap"><a class="back-home" href="/">← Voltar pra página principal</a></div>
   <div class="wrap signup-grid">
     <div class="signup-copy">
       <span class="status-pill" style="background:rgba(63,224,255,.1);border-color:rgba(63,224,255,.55);color:var(--cyan)"><span class="dot" style="background:var(--cyan)"></span> Cadastro aberto</span>
@@ -2934,7 +3092,7 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
         <li>🗳️ <span><b>Voto que conta:</b> sua votação fica salva e soma com a de todos os visitantes no ranking.</span></li>
         <li>⚔️ <span><b>Plano pro Mu:</b> quem tem conta fica sabendo antes quando o servidor estiver pronto.</span></li>
       </ul>
-      <p class="scope-note" style="margin-top:22px">Sua senha é protegida pelo sistema de login e <b>não fica visível pra ninguém</b> — nem pro dono do site. Esqueceu? Usa o <b>“Esqueci minha senha”</b> que a gente manda um link de recuperação pro seu e-mail. Veja a <a href="#privacidade" style="color:var(--cyan)">Política de Privacidade</a>.</p>
+      <p class="scope-note" style="margin-top:22px">Sua senha é protegida pelo sistema de login e <b>não fica visível pra ninguém</b> — nem pro dono do site. Esqueceu? Usa o <b>“Esqueci minha senha”</b> que a gente manda um link de recuperação pro seu e-mail. Veja a <a href="/privacidade/" style="color:var(--cyan)">Política de Privacidade</a>.</p>
     </div>
 
     <div class="form-card">
@@ -3101,12 +3259,12 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
 <!-- ================= PAINEL ADM (só a conta do dono do site) ================= -->
 <section id="adm" aria-label="Painel do administrador">
   <div class="wrap">
-    <a class="back-home" href="#inicio">← Voltar pra página principal</a>
+    <a class="back-home" href="/">← Voltar pra página principal</a>
     <div class="sec-head"><h2>🛡️ Painel <span class="accent">ADM</span></h2></div>
     <p class="sec-sub">Visitas, contas criadas e votos do <b>Mu na Veia</b> — só a sua conta vê esta página.</p>
     <div class="adm-locked" id="admLocked">
       🔒 <b>Área restrita.</b> Esta página é só pra conta do dono do site e não mostra nenhum número pra quem não estiver logado com ela.<br>
-      <a href="#cadastro" data-auth-open="login">Entrar na minha conta →</a>
+      <a href="/cadastro/" data-auth-open="login">Entrar na minha conta →</a>
     </div>
     <div id="admContent" hidden>
       <div class="adm-toolbar">
@@ -3143,7 +3301,7 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
 <!-- ================= MU ONLINE (aba própria: área completa) ================= -->
 <div class="mu-section" id="mu-online">
   <div class="wrap">
-    <a class="back-home" href="#inicio">← Voltar pra página principal</a>
+    <a class="back-home" href="/">← Voltar pra página principal</a>
     <div class="mu-hero">
       <div>
         <span class="status-pill"><span class="dot"></span> Servidor em preparação — ainda offline</span>
@@ -3151,19 +3309,19 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
         <p>O <b>munaveia.com.br</b> já nasce pronto pra isso: hoje é o site de animes, amanhã é a casa do nosso servidor de Mu. Quando o servidor existir, ele liga <b>direto aqui</b> — cadastro, download, ranking e eventos no mesmo lugar onde você acompanha os animes.</p>
         <p>Enquanto isso, o espaço já está reservado e desenhado. Olha como vai ficar:</p>
         <div class="hero-ctas">
-          <a class="btn btn-red" href="#classes">Escolher minha classe</a>
-          <a class="btn btn-ghost" href="#roadmap">Ver o plano</a>
+          <a class="btn btn-red" href="/mu-online/#classes">Escolher minha classe</a>
+          <a class="btn btn-ghost" href="/mu-online/#roadmap">Ver o plano</a>
         </div>
       </div>
       <div class="mu-img">
-        <img src="assets/mu-dk.webp" alt="Dark Knight do Mu Online: guerreiro de armadura vermelha e dourada com asas e espada flamejante diante de um castelo em ruínas" loading="lazy" decoding="async">
+        <img src="/assets/mu-dk.webp" alt="Dark Knight do Mu Online: guerreiro de armadura vermelha e dourada com asas e espada flamejante diante de um castelo em ruínas" loading="lazy" decoding="async">
       </div>
     </div>
 
     <!-- trailer oficial do Mu Online: só nesta página, a principal não muda -->
     <div class="mu-trailer">
       <div class="mu-trailer-media">
-        <button class="trailer-play" type="button" data-trailer="H5QQDvgU-hE" data-trailer-title="Mu Online — trailer oficial da Season 1 (WEBZEN)" aria-label="Assistir ao trailer oficial do Mu Online, Season 1, da WEBZEN"><img src="assets/mu-dk.webp" alt="Dark Knight do Mu Online: guerreiro de armadura vermelha e dourada com asas e espada flamejante diante de um castelo em ruínas" loading="lazy" decoding="async"><span class="play"><span>▶</span></span><span class="mu-trailer-badge">▶ Trailer oficial</span></button>
+        <button class="trailer-play" type="button" data-trailer="H5QQDvgU-hE" data-trailer-title="Mu Online — trailer oficial da Season 1 (WEBZEN)" aria-label="Assistir ao trailer oficial do Mu Online, Season 1, da WEBZEN"><img src="/assets/mu-dk.webp" alt="Dark Knight do Mu Online: guerreiro de armadura vermelha e dourada com asas e espada flamejante diante de um castelo em ruínas" loading="lazy" decoding="async"><span class="play"><span>▶</span></span><span class="mu-trailer-badge">▶ Trailer oficial</span></button>
       </div>
       <div class="mu-trailer-copy">
         <h3>Antes de logar, <span class="gold">sente o clima</span> ⚔️</h3>
@@ -3175,7 +3333,7 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
           <li><span class="ic" aria-hidden="true">🔥</span><span><b>Nostalgia com futuro</b> — o servidor ainda está em preparação, mas o espaço dele já é aqui.</span></li>
         </ul>
         <div class="hero-ctas">
-          <a class="btn btn-red" href="#classes">⚔️ Escolher minha classe</a>
+          <a class="btn btn-red" href="/mu-online/#classes">⚔️ Escolher minha classe</a>
         </div>
         <p class="mu-trailer-src">Vídeo: <a href="https://youtu.be/H5QQDvgU-hE?is=aTIceV4ptpjR3FT5" target="_blank" rel="noopener">MU Season 1 Trailer</a>, do canal oficial MU online (WEBZEN) no YouTube. Toque no play e assiste aqui mesmo, sem sair da página.</p>
       </div>
@@ -3215,7 +3373,7 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
 <!-- ================= SOBRE (aba própria) ================= -->
 <section id="sobre">
   <div class="wrap">
-    <a class="back-home" href="#inicio">← Voltar pra página principal</a>
+    <a class="back-home" href="/">← Voltar pra página principal</a>
     <div class="sec-head"><h2>Sobre o <span class="accent">Mu na Veia</span></h2></div>
     <div class="about">
       <div>
@@ -3233,7 +3391,7 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
         <a href="https://pt.wikipedia.org/wiki/História_do_anime" target="_blank" rel="noopener">→ História do anime (Astro Boy, Chihiro e o Oscar)</a>
         <a href="https://pt.wikipedia.org/wiki/Mu_Online" target="_blank" rel="noopener">→ Mu Online (lançamento, Webzen e classes)</a>
         <a href="https://kitsu.io" target="_blank" rel="noopener">→ Capas e dados dos 7000 animes do catálogo (Kitsu)</a>
-        <a href="#episodios">→ Episódios da semana: agenda de segunda a domingo (AniList)</a>
+        <a href="/episodios-da-semana/">→ Episódios da semana: agenda de segunda a domingo (AniList)</a>
       </div>
     </div>
   </div>
@@ -3243,7 +3401,7 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
 <!-- ================= PRIVACIDADE (aba própria: abre pelo botão do rodapé) ================= -->
 <section id="privacidade">
   <div class="wrap">
-    <a class="back-home" href="#inicio">← Voltar pra página principal</a>
+    <a class="back-home" href="/">← Voltar pra página principal</a>
     <div class="sec-head"><h2>Política de <span class="accent">Privacidade</span></h2></div>
     <div class="legal">
       <p class="updated">Última atualização: 30 de dezembro de 2026 · munaveia.com.br</p>
@@ -3281,7 +3439,7 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
       <p>O conteúdo é voltado ao público fã de anime em geral. Se você é menor de idade, use o site com o conhecimento de um responsável — principalmente antes de informar qualquer dado pessoal em qualquer formulário.</p>
 
       <h3>7. Seus direitos e contato</h3>
-      <p>Você pode pedir informações, correção ou exclusão de qualquer dado pessoal que um dia venha a ser tratado pelo site, conforme a <b>Lei Geral de Proteção de Dados (LGPD)</b>. Para isso, use os canais da página <a href="#contato">Contato</a>.</p>
+      <p>Você pode pedir informações, correção ou exclusão de qualquer dado pessoal que um dia venha a ser tratado pelo site, conforme a <b>Lei Geral de Proteção de Dados (LGPD)</b>. Para isso, use os canais da página <a href="/contato/">Contato</a>.</p>
 
       <h3>8. Mudanças nesta política</h3>
       <p>Quando o site ganhar novas funções (servidor de Mu Online, novas redes de anúncio), esta página será atualizada e a data no topo vai mudar. Vale conferir de vez em quando.</p>
@@ -3292,7 +3450,7 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
 <!-- ================= TERMOS (aba própria: abre pelo botão do rodapé) ================= -->
 <section id="termos">
   <div class="wrap">
-    <a class="back-home" href="#inicio">← Voltar pra página principal</a>
+    <a class="back-home" href="/">← Voltar pra página principal</a>
     <div class="sec-head"><h2>Termos de <span class="accent">Uso</span></h2></div>
     <div class="legal">
       <p class="updated">Última atualização: 26 de dezembro de 2026 · munaveia.com.br</p>
@@ -3305,10 +3463,10 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
       <p>O Mu na Veia <b>não é afiliado</b> ao MyAnimeList, à Crunchyroll, à Netflix, à Webzen nem aos estúdios e editoras citados. Nomes de animes, pôsteres e marcas pertencem aos seus respectivos donos e aparecem aqui apenas para identificação e divulgação das obras. Nenhum episódio ou arquivo de anime/jogo é hospedado ou distribuído neste site.</p>
 
       <h3>3. Precisão das informações</h3>
-      <p>Notas, rankings e datas de lançamento são reunidos de fontes públicas indicadas na seção <a href="#sobre">Sobre</a> e podem mudar sem aviso — estreias são adiadas, notas variam. Confira sempre a informação final na plataforma oficial antes de tomar qualquer decisão (como assinar um serviço).</p>
+      <p>Notas, rankings e datas de lançamento são reunidos de fontes públicas indicadas na seção <a href="/sobre/">Sobre</a> e podem mudar sem aviso — estreias são adiadas, notas variam. Confira sempre a informação final na plataforma oficial antes de tomar qualquer decisão (como assinar um serviço).</p>
 
       <h3>4. Publicidade</h3>
-      <p>Os espaços marcados como <b>“Publicidade”</b> podem exibir anúncios de terceiros (como o Google AdSense). O conteúdo dos anúncios é de responsabilidade dos anunciantes. Nunca pedimos pagamento ou dados bancários em nome do site, e sua senha só é pedida na tela de entrar/criar conta aqui do Mu na Veia — se algum anúncio, mensagem ou outro site pedir sua senha, desconfie e avise pelo <a href="#contato">Contato</a>.</p>
+      <p>Os espaços marcados como <b>“Publicidade”</b> podem exibir anúncios de terceiros (como o Google AdSense). O conteúdo dos anúncios é de responsabilidade dos anunciantes. Nunca pedimos pagamento ou dados bancários em nome do site, e sua senha só é pedida na tela de entrar/criar conta aqui do Mu na Veia — se algum anúncio, mensagem ou outro site pedir sua senha, desconfie e avise pelo <a href="/contato/">Contato</a>.</p>
 
       <h3>5. Uso aceitável</h3>
       <ul>
@@ -3321,7 +3479,7 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
       <p>O servidor de Mu Online anunciado aqui está <b>em preparação e ainda offline</b>. Regras próprias (conta, itens, conduta no jogo) serão publicadas nesta página quando ele entrar no ar. Até lá, a conta criada neste site vale só pro site (perfil e votação) — ainda não é uma conta no jogo.</p>
 
       <h3>7. Direitos autorais e remoção de conteúdo</h3>
-      <p>Se você é dono de algum material exibido aqui e quer a correção ou remoção, fale pelos canais da página <a href="#contato">Contato</a> informando qual conteúdo é e onde ele aparece. Pedidos legítimos são atendidos o quanto antes.</p>
+      <p>Se você é dono de algum material exibido aqui e quer a correção ou remoção, fale pelos canais da página <a href="/contato/">Contato</a> informando qual conteúdo é e onde ele aparece. Pedidos legítimos são atendidos o quanto antes.</p>
 
       <h3>8. Mudanças nos termos</h3>
       <p>Estes termos podem ser atualizados conforme o site evolui. A versão válida é sempre a publicada nesta página, com a data indicada no topo da seção.</p>
@@ -3332,7 +3490,7 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
 <!-- ================= CONTATO (aba própria: abre pelo botão do rodapé) ================= -->
 <section id="contato">
   <div class="wrap">
-    <a class="back-home" href="#inicio">← Voltar pra página principal</a>
+    <a class="back-home" href="/">← Voltar pra página principal</a>
     <div class="sec-head"><h2>Fale com o <span class="accent">Mu na Veia</span></h2></div>
     <p class="sec-sub">Sugestão de anime pro catálogo, correção de alguma informação, dúvida sobre privacidade ou pedido de remoção de conteúdo? Chama por um dos canais abaixo.</p>
     <div class="contact-grid">
@@ -3342,7 +3500,7 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
       </div>
       <div class="contact-card">
         <h3>🛡️ Privacidade e direitos autorais</h3>
-        <p>Pedidos ligados à LGPD ou à remoção de material protegido devem dizer qual conteúdo é, onde aparece no site e como responder você. Veja também a <a href="#privacidade" style="color:var(--cyan)">Política de Privacidade</a> e os <a href="#termos" style="color:var(--cyan)">Termos de Uso</a>.</p>
+        <p>Pedidos ligados à LGPD ou à remoção de material protegido devem dizer qual conteúdo é, onde aparece no site e como responder você. Veja também a <a href="/privacidade/" style="color:var(--cyan)">Política de Privacidade</a> e os <a href="/termos/" style="color:var(--cyan)">Termos de Uso</a>.</p>
       </div>
     </div>
   </div>
@@ -3350,12 +3508,12 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
 
 <footer>
   <div class="wrap footer-in">
-    <span class="sig"><span class="brand"><img src="assets/mu-na-veia-logo.webp" alt="Mu na Veia" width="355" height="56" loading="lazy" decoding="async"></span> © 2026 — Por Julio Oliveira</span>
+    <span class="sig"><span class="brand"><img src="/assets/mu-na-veia-logo.webp" alt="Mu na Veia" width="355" height="56" loading="lazy" decoding="async"></span> © 2026 — Por Julio Oliveira</span>
     <nav class="footer-links" aria-label="Links institucionais">
-      <a href="#sobre">Sobre</a>
-      <a href="#privacidade">Política de Privacidade</a>
-      <a href="#termos">Termos de Uso</a>
-      <a href="#contato">Contato</a>
+      <a href="/sobre/">Sobre</a>
+      <a href="/privacidade/">Política de Privacidade</a>
+      <a href="/termos/">Termos de Uso</a>
+      <a href="/contato/">Contato</a>
     </nav>
     <span>munaveia.com.br · Animes 🎌 + Mu Online ⚔️</span>
     <span class="footer-note">Projeto independente feito por fãs, sem vínculo com antigos donos do domínio e sem ligação oficial com a Webzen.</span>
@@ -3425,6 +3583,7 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
 
   /* ---------- menu do celular: botão ☰ abre e fecha o painel ----------
      No computador o botão nem aparece e o menu fica sempre aberto. */
+  var currentId=(window.MuRotas&&MuRotas.idInicial)||"inicio";
   var menuBtn=document.getElementById("menuBtn"),
       mainNav=document.getElementById("mainNav"),
       menuBtnIcon=document.getElementById("menuBtnIcon"),
@@ -3448,50 +3607,21 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
   });
   /* escolheu uma página, o menu fecha sozinho — e a troca de página é
      garantida aqui mesmo, sem depender só do clique no link: no celular
-     (principalmente dentro de aplicativo) o toque em Minha conta/ADM
-     precisa fechar o menu, abrir a página escolhida e voltar pro topo,
-     mesmo se alguma outra parte da navegação falhar no caminho */
+     (principalmente dentro de aplicativo) o toque precisa fechar o
+     menu, abrir a página escolhida e voltar pro topo, mesmo se alguma
+     outra parte da navegação falhar no caminho. A URL fica limpa
+     (/catalogo/, sem #), pelo goTo. Minha conta/ADM são assumidos
+     antes, pelo script do topo. */
   mainNav.addEventListener("click",function(e){
     var link=e.target.closest?e.target.closest("a"):null;
     if(!link) return;
     setMenu(false);
-    var href=link.getAttribute("href")||"";
-    if(href.charAt(0)!=="#") return;
-    var id=href.slice(1);
-    var ABAS={catalogo:1,episodios:1,lancamentos:1,quiz:1,cadastro:1,adm:1,
-      privacidade:1,termos:1,contato:1,noticias:1,"noticias-animes":1,
-      "noticias-mangas":1,"noticias-games":1,curiosidades:1,sobre:1,"mu-online":1};
-    var view=id.indexOf("noticia-")===0?"noticia"
-      :(id==="classes"||id==="roadmap")?"mu-online":(ABAS[id]?id:null);
-    if(!view) return; /* início/top/votação seguem o caminho normal */
+    var id=window.MuRotas?MuRotas.idDoHref(link.getAttribute("href")):null;
+    if(!id) return;
     e.preventDefault();
-    document.documentElement.setAttribute("data-view",view);
-    mainNav.querySelectorAll("a").forEach(function(a){
-      var h=a.getAttribute("href");
-      a.classList.toggle("on",h==="#"+view||
-        ((view.indexOf("noticias-")===0||view==="noticia")&&h==="#noticias"));
-    });
-    /* conta: abre na aba certa (entrar/criar conta); ADM: carrega os números */
-    try{
-      var abaConta=link.getAttribute("data-auth-open");
-      if(abaConta&&typeof showAuthTab==="function") showAuthTab(abaConta);
-    }catch(err){}
-    try{ if(view==="catalogo") ensureCatalog(); }catch(err){}
-    try{ if(view==="adm") syncAdmVisibility(true); }catch(err){}
-    try{ if(view==="episodios") epCarregar(false); }catch(err){}
-    try{ if(id.indexOf("noticia-")===0) openNoticia(id.slice("noticia-".length)); }catch(err){}
-    /* Minha conta/ADM abrem sem mudar o endereço: no celular dentro
-       de aplicativo, trocar o endereço derrubava a abertura do painel */
-    try{
-      if(id!=="cadastro"&&id!=="adm"&&location.hash!=="#"+id)
-        history.pushState(null,"","#"+id);
-    }catch(err){ try{ location.hash=id; }catch(err2){} }
-    /* topo na hora, sem rolagem suave: página curta (conta/ADM) aberta
-       com a página anterior rolada pra baixo parecia que não abriu */
-    var raiz=document.documentElement;
-    raiz.style.scrollBehavior="auto";
-    try{ window.scrollTo(0,0); }catch(err){}
-    raiz.style.scrollBehavior="";
+    goTo(id);
+    var abaConta=link.getAttribute("data-auth-open");
+    if(abaConta) try{ showAuthTab(abaConta); }catch(err){}
   });
   document.addEventListener("keydown",function(e){
     if(e.key==="Escape" && mainNav.classList.contains("open")){
@@ -3533,17 +3663,17 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
      no catálogo (pra abrir a ficha). Lançamento ainda não tem nota. */
   var WL_EXTRA={
     /* capas locais dos pôsteres que a página já tem */
-    "Frieren: Beyond Journey's End":{capa:"assets/frieren.jpg"},
-    "Fullmetal Alchemist: Brotherhood":{capa:"assets/fma.jpg"},
-    "Steins;Gate":{capa:"assets/steins.jpg"},
-    "Attack on Titan":{capa:"assets/aot.jpg"},
-    "Hunter x Hunter (2011)":{capa:"assets/hxh.jpg"},
+    "Frieren: Beyond Journey's End":{capa:"/assets/frieren.jpg"},
+    "Fullmetal Alchemist: Brotherhood":{capa:"/assets/fma.jpg"},
+    "Steins;Gate":{capa:"/assets/steins.jpg"},
+    "Attack on Titan":{capa:"/assets/aot.jpg"},
+    "Hunter x Hunter (2011)":{capa:"/assets/hxh.jpg"},
     "Code Geass R2":{catalogo:"Code Geass: Lelouch of the Rebellion R2"},
-    "THE ONE PIECE (remake) — 4/fev/2027":{capa:"assets/onepiece.webp",ano:2027,catalogo:"One Piece",semNota:true},
-    "One Punch Man 3 parte 2 — 9/jan/2027":{capa:"assets/opm.jpg",ano:2027,catalogo:"One Punch Man",semNota:true},
-    "Sakamoto Days 2 — 18/jan/2027":{capa:"assets/sakamoto.jpg",ano:2027,catalogo:"Sakamoto Days",semNota:true},
-    "Mashle 3 — 9/jan/2027":{capa:"assets/mashle.webp",ano:2027,catalogo:"Mashle: Magic and Muscles",semNota:true},
-    "Shangri-La Frontier 3 — 10/jan/2027":{capa:"assets/shangri.jpg",ano:2027,catalogo:"Shangri-La Frontier",semNota:true},
+    "THE ONE PIECE (remake) — 4/fev/2027":{capa:"/assets/onepiece.webp",ano:2027,catalogo:"One Piece",semNota:true},
+    "One Punch Man 3 parte 2 — 9/jan/2027":{capa:"/assets/opm.jpg",ano:2027,catalogo:"One Punch Man",semNota:true},
+    "Sakamoto Days 2 — 18/jan/2027":{capa:"/assets/sakamoto.jpg",ano:2027,catalogo:"Sakamoto Days",semNota:true},
+    "Mashle 3 — 9/jan/2027":{capa:"/assets/mashle.webp",ano:2027,catalogo:"Mashle: Magic and Muscles",semNota:true},
+    "Shangri-La Frontier 3 — 10/jan/2027":{capa:"/assets/shangri.jpg",ano:2027,catalogo:"Shangri-La Frontier",semNota:true},
     "Sekiro: No Defeat — 6/jan/2027":{ano:2027,semNota:true}};
   var WL_PALETTES=[["#ff1e2d","#7a0a18"],["#f5b942","#8a4b00"],["#3fe0ff","#0b4a63"],["#2ee66b","#0a5c2e"],
     ["#b06bff","#3d1470"],["#ff7a3d","#7a2a00"],["#ff4fa3","#6e0f3f"],["#4f7cff","#122a6e"]];
@@ -3843,7 +3973,7 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
      campos leves do card (sem sinopse). Busca por nome/apelido,
      gênero e ordenação vão no servidor, com Range + contagem.
      Sinopse e onde assistir só são buscados ao abrir a ficha.
-     Se o banco falhar, entra a cópia de reserva assets/catalogo.json
+     Se o banco falhar, entra a cópia de reserva /assets/catalogo.json
      e a paginação passa a ser local (só nesse caso a lista inteira
      é baixada). Capas: miniatura oficial do Kitsu (small/medium). */
   var CATALOG=[];           /* registro dos animes já carregados (ficha/lista) */
@@ -4261,7 +4391,7 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
   function loadCatalogFallback(seq){
     catalogState="loading";
     renderCatalog();
-    return fetch("assets/catalogo.json").then(function(r){
+    return fetch("/assets/catalogo.json").then(function(r){
       if(!r.ok) throw new Error("catalogo.json "+r.status);
       return r.json();
     }).then(function(list){
@@ -4549,12 +4679,34 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
       else { goTo("catalogo"); ensureCatalog(); }
     }
   });
-  /* placeholder da busca do topo legível no celular, sem corte */
+  /* busca do topo no celular: só a lupa ao lado de Minha lista;
+     tocando nela, a barra grande abre embaixo, largura toda, com
+     "Buscar anime...". No computador a barra fica como sempre foi.
+     A busca continua sendo a do site todo, agrupada por tipo. */
+  var topSearch=document.getElementById("topSearch");
+  var searchToggle=document.getElementById("searchToggle");
+  function fecharBuscaTopo(){
+    if(!topSearch||!topSearch.classList.contains("open")) return;
+    topSearch.classList.remove("open");
+    if(searchToggle){
+      searchToggle.setAttribute("aria-expanded","false");
+      searchToggle.setAttribute("aria-label","Abrir busca");
+    }
+  }
   function syncSearchPlaceholder(){
-    searchInput.placeholder=window.innerWidth<=640?"Buscar…":"Buscar no site…";
+    searchInput.placeholder=window.innerWidth<=820?"Buscar anime...":"Buscar no site…";
+    if(window.innerWidth>820) fecharBuscaTopo();
   }
   syncSearchPlaceholder();
   window.addEventListener("resize",syncSearchPlaceholder);
+  if(searchToggle) searchToggle.addEventListener("click",function(){
+    var abrir=!topSearch.classList.contains("open");
+    topSearch.classList.toggle("open",abrir);
+    searchToggle.setAttribute("aria-expanded",abrir?"true":"false");
+    searchToggle.setAttribute("aria-label",abrir?"Fechar busca":"Abrir busca");
+    if(abrir) searchInput.focus();
+    else if(typeof gsClose==="function") gsClose();
+  });
   catalogSort.addEventListener("change",function(){ loadCatalogReset(); });
   document.querySelectorAll("#catalogChips .chip").forEach(function(chip){
     chip.addEventListener("click",function(){
@@ -4985,7 +5137,10 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
     if(searchInput.value.trim().length>=2) gsRender();
   });
   searchInput.addEventListener("keydown",function(e){
-    if(e.key==="Escape"){ gsClose(); return; }
+    if(e.key==="Escape"){
+      if(gsPanel.hidden) fecharBuscaTopo(); else gsClose();
+      return;
+    }
     if(gsPanel.hidden||!gsResults.length) return;
     if(e.key==="ArrowDown"||e.key==="ArrowUp"){
       e.preventDefault();
@@ -5003,8 +5158,9 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
     if(btn) gsActivate(parseInt(btn.getAttribute("data-gs-index"),10));
   });
   document.addEventListener("click",function(e){
-    if(gsPanel.hidden) return;
-    if(!e.target.closest||!e.target.closest(".search")) gsClose();
+    if(e.target.closest&&e.target.closest(".search")) return;
+    gsClose();
+    fecharBuscaTopo();
   });
 
   /* ---------- banco de dados (Supabase) ----------
@@ -5281,11 +5437,11 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
         var src=document.createElement("p");
         src.className="news-src"; src.textContent="Fonte: "+name;
         link.parentNode.insertBefore(src,link);
-      }else if(href.charAt(0)==="#"){
+      }else if(window.MuRotas&&MuRotas.idDoHref(href)){
         card.setAttribute("data-related",href);
         card.setAttribute("data-related-label",link.textContent.replace(/\s*→\s*$/,""));
       }
-      link.setAttribute("href","#noticia-"+slug);
+      link.setAttribute("href","/noticias/"+slug+"/");
       link.removeAttribute("target"); link.removeAttribute("rel");
       link.textContent="Ler a notícia aqui →";
     }
@@ -5395,12 +5551,14 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
         a.textContent="Ler a matéria completa na fonte →";
         sourceEl.appendChild(a);
       }
-    }else if(related&&/^#[a-z0-9-]+$/i.test(related)){
+    }else if(related&&window.MuRotas&&MuRotas.idDoHref(related)){
       sourceEl.innerHTML="Continue no Mu na Veia: ";
       var r=document.createElement("a");
-      r.href=related; r.textContent=(relatedLabel||"Ver mais")+" →";
+      var relatedId=MuRotas.idDoHref(related);
+      r.href=MuRotas.caminhoDe(relatedId)||related;
+      r.textContent=(relatedLabel||"Ver mais")+" →";
       r.addEventListener("click",function(e){
-        e.preventDefault(); goTo(related.slice(1));
+        e.preventDefault(); goTo(relatedId);
       });
       sourceEl.appendChild(r);
     }else{
@@ -5549,7 +5707,7 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
     /* URL https pública vale como imagem vinda do banco. Caminho
        relativo assets/<arquivo> também vale: os arquivos das notícias
        são publicados na pasta assets/ do site (ex.:
-       assets/noticia-blue-box.jpg). Se o arquivo não carregar, o card
+       /assets/noticia-blue-box.jpg). Se o arquivo não carregar, o card
        cai pra imagem embutida correspondente (ver createNewsCardFromDb),
        sem imagem quebrada nem texto alternativo aparecendo. */
     if(/^https:\/\//i.test(url)) return url;
@@ -5666,7 +5824,7 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
     if(fonteNome) card.setAttribute("data-source",fonteNome);
     if(/^https?:\/\//i.test(fonteUrl)) card.setAttribute("data-source-url",fonteUrl);
     var related=newsText(row.link_relacionado);
-    if(/^#[a-z0-9-]+$/i.test(related)){
+    if(window.MuRotas&&MuRotas.idDoHref(related)){
       card.setAttribute("data-related",related);
       var relatedLabel=newsText(row.link_relacionado_rotulo);
       if(relatedLabel) card.setAttribute("data-related-label",relatedLabel);
@@ -5719,7 +5877,7 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
     var h3=document.createElement("h3");
     var titleLink=document.createElement("a");
     titleLink.className="news-title-link";
-    titleLink.href="#noticia-"+slug;
+    titleLink.href="/noticias/"+slug+"/";
     titleLink.textContent=titulo;
     h3.appendChild(titleLink);
     body.appendChild(h3);
@@ -5734,7 +5892,7 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
     }
     var link=document.createElement("a");
     link.className="news-link";
-    link.href="#noticia-"+slug;
+    link.href="/noticias/"+slug+"/";
     link.textContent="Ler a notícia aqui →";
     body.appendChild(link);
     card.appendChild(body);
@@ -5781,8 +5939,8 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
     applyNewsFilter();
     renderNewsDerived();
     refreshGlobalSearch();
-    if(location.hash.indexOf("#noticia-")===0)
-      openNoticia(location.hash.slice("#noticia-".length));
+    if(currentId.indexOf("noticia-")===0)
+      openNoticia(currentId.slice("noticia-".length));
     return true;
   }
   function loadNewsSupabase(){
@@ -6546,7 +6704,7 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
           if(fromHeader){
             showAuthTab("login");
             document.getElementById("loginEmail").value=email;
-            location.hash="cadastro";
+            goTo("cadastro");
           }
         }
         return false;
@@ -6704,7 +6862,7 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
     if(params.get("error")){
       showAuthTab("login");
       authMsg("loginMsg","Esse link do e-mail expirou ou já foi usado. Entra com sua senha — ou pede um link novo em “Esqueci minha senha”.","err");
-      location.hash="cadastro";
+      goTo("cadastro",{replace:true});
       return;
     }
     var tokens={access_token:params.get("access_token"),
@@ -6714,7 +6872,7 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
       recovery=tokens;
       showAuthTab("newPass");
       authMsg("newPassMsg","Link confirmado! Agora escolhe sua senha nova aqui embaixo. 🔑","info");
-      location.hash="cadastro";
+      goTo("cadastro",{replace:true});
       return;
     }
     /* confirmação de e-mail / convite: já entra na conta */
@@ -6729,7 +6887,7 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
         showAuthTab("login");
         authMsg("loginMsg","E-mail confirmado! Agora entra com sua senha. 🔑","ok");
       }
-      location.hash="cadastro";
+      goTo("cadastro",{replace:true});
     });
   })();
   renderAuth(); updateWlHint(); restoreSession();
@@ -7175,7 +7333,7 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
     {dia:6,hora:"11:15",titulo:"Dragon Ball Super: Beerus",alt:"",ep:12,onde:["Netflix","Crunchyroll"],
      capa:"https://media.kitsu.app/anime/poster_images/10879/medium.jpg"},
     {dia:6,hora:"11:16",titulo:"One Piece",alt:"ONE PIECE",ep:1180,onde:["Crunchyroll","Netflix"],
-     capa:"assets/onepiece.webp"},
+     capa:"/assets/onepiece.webp"},
     {dia:6,hora:"11:45",titulo:"HOTEL INHUMANS — 2ª temporada",alt:"Hotel Inhumans 2nd Season",ep:13,onde:["Crunchyroll"]}
   ];
 
@@ -7444,44 +7602,47 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
     var v=document.documentElement.getAttribute("data-view");
     return ABA_PROPRIA[v] ? v : "inicio";
   }
-  function markNav(view){
+  function markNav(id){
     document.querySelectorAll("nav.main a").forEach(function(a){
-      var href=a.getAttribute("href");
+      var linkId=window.MuRotas?MuRotas.idDoHref(a.getAttribute("href")):null;
       /* numa aba de notícias, acende o item da aba e o "Notícias" do menu */
-      var on = view!=="inicio"
-        ? href==="#"+view || ((view.indexOf("noticias-")===0||view==="noticia") && href==="#noticias")
-        : href==="#inicio";
+      var on = linkId===id ||
+        ((id.indexOf("noticias-")===0||id.indexOf("noticia-")===0) && linkId==="noticias");
       a.classList.toggle("on",on);
     });
   }
-  function goTo(id){
+  /* troca de página dentro do app, com URL limpa oficial (sem #):
+     /catalogo/, /top-animes/, /lancamentos/, /noticias/, /sobre/,
+     /mu-online/ e demais, pelo history.pushState. opcoes.replace
+     troca o endereço sem criar volta nova (link antigo com # e volta
+     do e-mail); opcoes.semHistorico é o voltar/avançar do navegador. */
+  function goTo(id,opcoes){
+    opcoes=opcoes||{};
+    if(!id) id="inicio";
     hideToast(); /* aviso não acompanha a troca de página */
     /* a própria navegação fecha a tela do menu do celular, pra ela
        nunca ficar por cima da página escolhida (conta, ADM, qualquer uma) */
     if(mainNav.classList.contains("open")) setMenu(false);
+    /* e recolhe a busca do topo do celular (no Catálogo ela nem aparece) */
+    try{ gsClose(); }catch(e){}
+    try{ fecharBuscaTopo(); }catch(e){}
     var isNoticia = id.indexOf("noticia-")===0;
     /* classes e plano são partes da página do Mu Online */
     var isMuParte = id==="classes" || id==="roadmap";
     var view = isNoticia ? "noticia" : isMuParte ? "mu-online" : (ABA_PROPRIA[id] ? id : "inicio");
     if(!isNoticia) document.title="Mu na Veia — Animes & Mu Online | munaveia.com.br";
     var changed = currentView()!==view;
+    currentId=id;
     document.documentElement.setAttribute("data-view",view);
-    markNav(view);
+    markNav(id);
     /* carregar o conteúdo da página nunca pode travar a troca de página:
        se algo falhar aqui, a página escolhida abre do mesmo jeito */
     try{ if(view==="episodios") epCarregar(false); }catch(e){}
     try{ if(view==="catalogo") ensureCatalog(); }catch(e){}
     try{ if(view==="adm") syncAdmVisibility(true); }catch(e){}
     try{ if(isNoticia) openNoticia(id.slice("noticia-".length)); }catch(e){}
-    /* Minha conta/ADM abrem sem mudar o endereço (ver o script do
-       topo): no celular dentro de aplicativo, trocar o endereço
-       fazia a tela voltar pra principal e o painel não abria */
-    if(id!=="cadastro"&&id!=="adm"&&location.hash!=="#"+id){
-      /* dentro de alguns aplicativos o pushState pode ser recusado;
-         isso não pode travar a troca de página nem a rolagem pro topo */
-      try{ history.pushState(null,"","#"+id); }
-      catch(e){ try{ location.hash=id; }catch(e2){} }
-    }
+    if(!opcoes.semHistorico&&window.MuRotas)
+      MuRotas.navegar(id,opcoes.replace?"replace":"push");
     /* volta pro topo na hora ao trocar de página, sem depender do
        behavior:"instant" (nem todo navegador de celular aceita, e aí a
        página curta da conta/ADM abria lá embaixo, parecendo quebrada) */
@@ -7500,7 +7661,7 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
         if(changed) rolarNaHora(parte);
         else parte.scrollIntoView({behavior:"smooth"});
       }
-    }else if(view!=="inicio" || id==="inicio" || !id){
+    }else if(view!=="inicio" || id==="inicio"){
       if(changed) rolarNaHora(null);
       else window.scrollTo({top:0,behavior:"smooth"});
     }else{
@@ -7511,23 +7672,43 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
       }
     }
   }
-  document.querySelectorAll('a[href^="#"]').forEach(function(a){
-    a.addEventListener("click",function(e){
-      var id=a.getAttribute("href").slice(1);
-      if(!id) return;
-      e.preventDefault();
-      goTo(id);
-    });
+  /* todo link interno (URL limpa ou link antigo com #) troca de página
+     aqui dentro, sem recarregar — inclusive os montados na hora, como
+     os cards de notícia vindos do banco. Link de fora segue normal. */
+  document.addEventListener("click",function(e){
+    if(e.defaultPrevented||e.button>0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey) return;
+    var a=e.target.closest?e.target.closest("a"):null;
+    if(!a||a.target==="_blank") return;
+    var id=window.MuRotas?MuRotas.idDoHref(a.getAttribute("href")):null;
+    if(!id) return;
+    e.preventDefault();
+    goTo(id);
+    var abaConta=a.getAttribute("data-auth-open");
+    if(abaConta) try{ showAuthTab(abaConta); }catch(err){}
   });
+  /* voltar/avançar do navegador: a URL limpa diz qual página mostrar */
+  window.addEventListener("popstate",function(){
+    var rota=window.MuRotas?MuRotas.idDaUrl():{id:"inicio"};
+    goTo(rota.id,{semHistorico:true});
+    if(rota.legado&&window.MuRotas) MuRotas.navegar(rota.id,"replace");
+  });
+  /* link antigo com # aberto com a página já carregada: redireciona
+     pra URL limpa correspondente, sem quebrar o link compartilhado.
+     #access_token=... da volta do e-mail não é página e fica intocado. */
   window.addEventListener("hashchange",function(){
-    goTo(location.hash.slice(1)||"inicio");
+    var id=window.MuRotas?MuRotas.idDoHash(location.hash):null;
+    if(id) goTo(id,{replace:true});
   });
-  /* Minha conta/ADM abertos pelo toque (script do topo, sem mudar o
-     endereço): aqui abre a aba certa da conta e carrega o ADM */
+  /* Minha conta/ADM abertos pelo toque (script do topo, que já trocou
+     o endereço pra /cadastro/ ou /adm/): aqui abre a aba certa da
+     conta e carrega o ADM */
   document.addEventListener("mu-abrir-painel",function(e){
     var d=(e&&e.detail)||{};
     hideToast();
     if(mainNav.classList.contains("open")) setMenu(false);
+    try{ gsClose(); }catch(err){}
+    try{ fecharBuscaTopo(); }catch(err){}
+    currentId=d.id;
     markNav(d.id);
     if(d.id==="cadastro"){
       try{
@@ -7538,13 +7719,17 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
       try{ syncAdmVisibility(true); }catch(err){}
     }
   });
-  markNav(currentView());
-  if(location.hash.indexOf("#noticia-")===0) openNoticia(location.hash.slice("#noticia-".length));
+  /* abertura direta: pelo caminho limpo (/catalogo/ mostra o catálogo,
+     /noticias/<slug>/ a notícia) ou por link antigo com #, que o
+     script do topo já redirecionou pra URL limpa */
+  markNav(currentId);
+  if(currentId.indexOf("noticia-")===0) openNoticia(currentId.slice("noticia-".length));
   if(currentView()==="episodios") epCarregar(false);
   if(currentView()==="catalogo") ensureCatalog();
   if(currentView()==="adm") syncAdmVisibility(true);
-  if(location.hash==="#classes"||location.hash==="#roadmap"){
-    var parteInicial=document.getElementById(location.hash.slice(1));
+  if(currentId==="classes"||currentId==="roadmap"||
+     currentId==="top"||currentId==="votacao"){
+    var parteInicial=document.getElementById(currentId);
     if(parteInicial) parteInicial.scrollIntoView();
   }else if(currentView()!=="inicio") window.scrollTo(0,0);
 })();
