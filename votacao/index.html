@@ -115,6 +115,14 @@ window.MuRotas=(function(){
     var caminho=caminhoDe(id);
     if(!caminho) return false;
     var destino=prefixo+caminho;
+    /* no replace (link antigo com # virando URL limpa) os parametros
+       (?utm_source=...) ficam: e deles que o contador sabe a origem */
+    if(modo==="replace"&&location.search){
+      var corteHash=destino.indexOf("#");
+      destino=corteHash>-1
+        ? destino.slice(0,corteHash)+location.search+destino.slice(corteHash)
+        : destino+location.search;
+    }
     if(location.pathname+location.search+location.hash===destino) return true;
     try{
       history[modo==="replace"?"replaceState":"pushState"]({muId:id},"",destino);
@@ -1059,6 +1067,20 @@ html.auth-logged nav.main a.cadastro-link{display:none!important}
 .adm-list .when{color:var(--faint);font-size:13px;font-weight:600;white-space:nowrap}
 .adm-msg{color:var(--muted);margin:8px 0 0;line-height:1.5}
 .adm-note{color:var(--faint);font-size:13.5px;margin:16px 0 0;max-width:820px;line-height:1.55}
+.adm-toggle-row{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.adm-toggle-row .who{flex:1;min-width:min(260px,100%)}
+.adm-toggle-row .who b{display:block}
+.adm-toggle-row .who small{color:var(--muted);display:block;line-height:1.5;margin-top:3px}
+.adm-switch{flex:none;border:1px solid var(--line);background:var(--panel2);color:var(--text);
+  border-radius:999px;padding:10px 18px;font-weight:800;cursor:pointer;font-size:14.5px}
+.adm-switch[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:#06280f}
+.adm-link-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.adm-link-row:first-of-type{border-top:0}
+.adm-link-row .who{flex:1;min-width:0}
+.adm-link-row .who b{display:block}
+.adm-link-row .who small{color:var(--muted);display:block;overflow-wrap:anywhere;line-height:1.45}
+.adm-cols+.adm-cols{margin-top:14px}
+.adm-panel-full{margin:0 0 14px}
 .adm-locked{border:1px dashed var(--line);border-radius:var(--radius);padding:38px 20px;
   text-align:center;color:var(--muted);max-width:640px}
 .adm-locked b{color:var(--text)}
@@ -3280,6 +3302,46 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
         <div class="adm-card"><div class="n red" id="admVotesTotal">—</div>
           <div class="l">🗳️ Votos nos animes</div><div class="adm-sub" id="admVotesTotalSub">soma da votação dos visitantes</div></div>
       </div>
+      <div class="adm-panel adm-panel-full">
+        <div class="adm-toggle-row">
+          <span class="who"><b>🚫 Não contar visitas deste aparelho</b>
+          <small>Ligado, este aparelho não entra no contador mesmo deslogado. Logado como ADM, suas visitas já não contam — e a página /adm/ nunca conta.</small></span>
+          <button class="adm-switch" id="admNaoContarBtn" type="button" aria-pressed="false">Desligado</button>
+        </div>
+        <p class="adm-msg" id="admNaoContarEstado"></p>
+      </div>
+      <div class="adm-cols">
+        <div class="adm-panel">
+          <h3>🧭 De onde vieram</h3>
+          <ul class="adm-list" id="admOrigemList"></ul>
+          <p class="adm-msg" id="admOrigemMsg">Carregando…</p>
+        </div>
+        <div class="adm-panel">
+          <h3>📄 Páginas mais visitadas</h3>
+          <ol class="adm-list" id="admPaginasList"></ol>
+          <p class="adm-msg" id="admPaginasMsg">Carregando…</p>
+        </div>
+      </div>
+      <div class="adm-cols">
+        <div class="adm-panel">
+          <h3>📅 Visitas nos últimos 7 dias</h3>
+          <ul class="adm-list" id="admSemanaList"></ul>
+          <p class="adm-msg" id="admSemanaMsg">Carregando…</p>
+        </div>
+        <div class="adm-panel">
+          <h3>🔗 Links pra divulgar</h3>
+          <div class="adm-link-row"><span class="who"><b>Instagram — bio</b>
+            <small>https://munaveia.com.br/?utm_source=instagram&amp;utm_medium=bio</small></span>
+            <button class="small-btn adm-copy" type="button" data-copy="https://munaveia.com.br/?utm_source=instagram&amp;utm_medium=bio">Copiar</button></div>
+          <div class="adm-link-row"><span class="who"><b>Instagram — stories</b>
+            <small>https://munaveia.com.br/?utm_source=instagram&amp;utm_medium=stories</small></span>
+            <button class="small-btn adm-copy" type="button" data-copy="https://munaveia.com.br/?utm_source=instagram&amp;utm_medium=stories">Copiar</button></div>
+          <div class="adm-link-row"><span class="who"><b>WhatsApp</b>
+            <small>https://munaveia.com.br/?utm_source=whatsapp&amp;utm_medium=mensagem</small></span>
+            <button class="small-btn adm-copy" type="button" data-copy="https://munaveia.com.br/?utm_source=whatsapp&amp;utm_medium=mensagem">Copiar</button></div>
+          <p class="adm-msg">Quem entrar por esses links aparece em “De onde vieram” como Instagram ou WhatsApp.</p>
+        </div>
+      </div>
       <div class="adm-cols">
         <div class="adm-panel">
           <h3>🏆 Animes mais votados</h3>
@@ -3292,7 +3354,7 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
           <p class="adm-msg" id="admAccountsMsg">Carregando…</p>
         </div>
       </div>
-      <p class="adm-note">O contador marca <b>1 visita por aparelho por dia</b> — fechar e reabrir no mesmo dia não conta de novo; no dia seguinte, conta. As suas próprias visitas também entram, uma por dia. Ele só guarda a página aberta e o horário, sem IP e sem identificar quem visitou.</p>
+      <p class="adm-note">O contador marca <b>1 visita por aparelho por dia</b> — fechar e reabrir no mesmo dia não conta de novo; no dia seguinte, conta. <b>Suas visitas logado como ADM não entram</b>, a página <b>/adm/ nunca conta</b> e o aparelho marcado no botão acima também fica fora. Ele só guarda a página aberta, a origem geral (Instagram, Google, direto…) e o horário, sem IP e sem identificar quem visitou. Os números antigos continuam aí — nada foi apagado.</p>
     </div>
   </div>
 </section>
@@ -3408,7 +3470,7 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
 
       <h3>1. Dados que você informa no site</h3>
       <p>Ao <b>criar uma conta</b>, guardamos seu <b>nome, e-mail, anime favorito e interesse</b> no banco de dados do site (Supabase), pra você entrar com seu login e ter seu perfil. Sua <b>senha é protegida pelo sistema de login</b> e não fica visível pra ninguém — nem pro dono do site. Usamos seu e-mail pra confirmar a conta, recuperar a senha quando você pedir e, no futuro, avisar de novidades do site e do servidor de Mu.</p>
-      <p>Os <b>votos</b> da votação dos visitantes e da enquete de classes também ficam salvos no banco, como <b>totais por anime/classe</b> — o ranking mostra só a soma, sem dizer quem votou em quê. Pra valerem só <b>até 3 votos por aparelho</b> na votação dos visitantes, o navegador guarda <b>neste aparelho</b> os nomes dos animes que você escolheu, assim atualizar a página não libera votar de novo nos mesmos animes. A sua <b>lista de animes</b> (com o status <b>assistindo / já assisti</b> de cada um) fica salva na sua conta. Pra você não precisar entrar toda hora, o navegador guarda a <b>sessão da sua conta neste aparelho</b> até você tocar em <b>Sair</b> — a senha não fica guardada. Já o resultado do <b>quiz</b> fica só na visita atual. Também contamos as <b>visitas ao site de forma anônima</b> — 1 por aparelho por dia, só a página aberta e o horário, sem IP e sem identificar quem visitou (o navegador guarda apenas a data da última visita contada neste aparelho) — pra saber quantas pessoas passam por aqui; esse contador só o dono do site vê.</p>
+      <p>Os <b>votos</b> da votação dos visitantes e da enquete de classes também ficam salvos no banco, como <b>totais por anime/classe</b> — o ranking mostra só a soma, sem dizer quem votou em quê. Pra valerem só <b>até 3 votos por aparelho</b> na votação dos visitantes, o navegador guarda <b>neste aparelho</b> os nomes dos animes que você escolheu, assim atualizar a página não libera votar de novo nos mesmos animes. A sua <b>lista de animes</b> (com o status <b>assistindo / já assisti</b> de cada um) fica salva na sua conta. Pra você não precisar entrar toda hora, o navegador guarda a <b>sessão da sua conta neste aparelho</b> até você tocar em <b>Sair</b> — a senha não fica guardada. Já o resultado do <b>quiz</b> fica só na visita atual. Também contamos as <b>visitas ao site de forma anônima</b> — 1 por aparelho por dia, guardando só a página aberta, a origem geral da visita (por exemplo Instagram, Google ou acesso direto), as páginas abertas e o horário, sem IP e sem identificar quem visitou. O navegador guarda a data da última visita contada neste aparelho e, se o dono marcar o próprio aparelho pra não contar, essa escolha. Esse contador só o dono do site vê, e as visitas dele logado como administrador não entram na conta.</p>
 
       <h3>2. Publicidade e cookies de anúncios</h3>
       <p>O Mu na Veia pode exibir anúncios do <b>Google AdSense</b> nos espaços marcados como <b>“Publicidade”</b>. Para isso:</p>
@@ -5184,32 +5246,122 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
       });})
       .catch(function(){ return {ok:false,status:0,data:{message:"network"}}; });
   }
-  /* ---------- contador de visitas ----------
-     Conta 1 visita por aparelho por dia (data de Brasília): grava 1 linha
-     na tabela "visitas" (página + horário, sem IP e sem identificar quem
-     visitou) e guarda só a data no navegador; fechar e reabrir no mesmo
-     dia não conta de novo, no dia seguinte conta. Se falhar, tenta de
-     novo na próxima abertura e o site segue normal — os números aparecem
-     no painel ADM do dono. */
-  (function registrarVisita(){
-    if(navigator.webdriver) return; /* robô de teste não é visita */
-    var hoje;
+  /* ---------- contador de visitas + páginas abertas ----------
+     Conta 1 visita por aparelho por dia (data de Brasília) e, separado,
+     cada página aberta (pra "Páginas mais visitadas" do painel). Grava
+     na tabela "visitas" só caminho + origem geral + horário, sem IP e
+     sem identificar quem visitou: visita do dia como
+     "/catalogo/|instagram" e página aberta como "pv:/catalogo/|instagram"
+     (o painel separa os dois; página aberta não infla visita do dia).
+     NÃO conta: robô de teste, página /adm/, dono logado como ADM e
+     aparelho marcado em "Não contar visitas deste aparelho" no painel.
+     Origem: ?utm_source= primeiro; sem ele, o site de onde veio
+     (referrer) quando o navegador informa; sem nada, direto/sem origem.
+     Nunca inventa origem. */
+  var ADM_HASH_VISITA="7c61dc6e7b3c6ac7152e044588e383842d3d43cd7add6fc17d0bde83255fbec2";
+  var NAO_CONTAR_KEY="mu-na-veia-nao-contar-aparelho";
+  function naoContarAparelho(){
+    try{ return localStorage.getItem(NAO_CONTAR_KEY)==="1"; }catch(e){ return false; }
+  }
+  function origemDaVisita(){
+    var utm="";
+    try{ utm=(new URLSearchParams(location.search).get("utm_source")||"").toLowerCase(); }catch(e){}
+    if(utm){
+      if(utm.indexOf("instagram")>-1||utm==="ig") return "instagram";
+      if(utm.indexOf("google")>-1) return "google";
+      if(utm.indexOf("whatsapp")>-1||utm==="wa") return "whatsapp";
+      if(utm.indexOf("facebook")>-1||utm==="fb"||utm.indexOf("meta")>-1) return "facebook";
+      return "outro";
+    }
+    var ref="";
+    try{ ref=document.referrer?new URL(document.referrer).hostname.toLowerCase():""; }catch(e){}
+    if(!ref||ref===location.hostname.toLowerCase()||
+       ref==="munaveia.com.br"||ref==="www.munaveia.com.br") return "direto";
+    if(ref.indexOf("instagram.")>-1) return "instagram";
+    if(ref.indexOf("google.")>-1) return "google";
+    if(ref.indexOf("whatsapp.")>-1||ref==="wa.me") return "whatsapp";
+    if(ref.indexOf("facebook.")>-1||ref==="fb.com"||ref==="fb.me") return "facebook";
+    return "outro";
+  }
+  var ORIGEM_VISITA=origemDaVisita();
+  function caminhoLimpo(caminho){
+    caminho=String(caminho||"/").split("#")[0].split("?")[0];
+    caminho=caminho.replace(/\/index\.html?$/i,"/");
+    if(caminho.charAt(0)!=="/") caminho="/"+caminho;
+    if(caminho.length>1&&caminho.charAt(caminho.length-1)!=="/") caminho+="/";
+    return caminho;
+  }
+  function caminhoAtual(){
+    var p=location.pathname;
+    var prefixo=(window.MuRotas&&MuRotas.prefixo)||"";
+    if(prefixo&&p.indexOf(prefixo)===0) p=p.slice(prefixo.length)||"/";
+    return caminhoLimpo(p);
+  }
+  function admLogadoAgora(){
+    try{ return typeof isAdm==="function"&&isAdm(); }catch(e){ return false; }
+  }
+  function podeContar(caminho){
+    return !navigator.webdriver&&caminho&&caminho!=="/adm/"&&
+      !naoContarAparelho()&&!admLogadoAgora();
+  }
+  function hojeBrasilia(){
     try{
-      hoje=new Intl.DateTimeFormat("en-CA",{timeZone:"America/Sao_Paulo",
+      return new Intl.DateTimeFormat("en-CA",{timeZone:"America/Sao_Paulo",
         year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
     }catch(e){
       var d=new Date();
-      hoje=d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2);
+      return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2);
     }
+  }
+  var visitaDiaTentada=false;
+  function registrarVisitaDia(caminho){
+    caminho=caminhoLimpo(caminho);
+    if(!podeContar(caminho)||visitaDiaTentada) return;
+    var hoje=hojeBrasilia();
     try{
       if(localStorage.getItem("mu-na-veia-visita-dia")===hoje) return;
     }catch(e){}
+    visitaDiaTentada=true; /* navegar rapido nao conta duas vezes */
     sbFetch("/rest/v1/visitas",{method:"POST",prefer:"return=minimal",
-      body:{pagina:document.documentElement.getAttribute("data-view")||"inicio"}})
+      body:{pagina:caminho+"|"+ORIGEM_VISITA}})
     .then(function(res){
-      if(!res.ok) return;
+      if(!res.ok){ visitaDiaTentada=false; return; }
       try{ localStorage.setItem("mu-na-veia-visita-dia",hoje); }catch(e){}
     });
+  }
+  var ultimaPaginaVista="", ultimaPaginaVistaEm=0;
+  function registrarPaginaVista(caminho){
+    caminho=caminhoLimpo(caminho);
+    if(!podeContar(caminho)) return;
+    var agora=Date.now();
+    if(caminho===ultimaPaginaVista&&agora-ultimaPaginaVistaEm<3000) return;
+    ultimaPaginaVista=caminho; ultimaPaginaVistaEm=agora;
+    sbFetch("/rest/v1/visitas",{method:"POST",prefer:"return=minimal",
+      body:{pagina:"pv:"+caminho+"|"+ORIGEM_VISITA}});
+  }
+  /* abertura: a sessão salva diz se é o dono logado (hash do e-mail,
+     igual ao painel) antes de contar qualquer coisa */
+  (function iniciarContador(){
+    if(navigator.webdriver) return;
+    var caminho=caminhoAtual();
+    var email=null;
+    try{
+      var salvo=JSON.parse(localStorage.getItem("mu-na-veia-sessao")||"null");
+      if(salvo&&salvo.user&&salvo.user.email) email=String(salvo.user.email).toLowerCase();
+    }catch(e){}
+    function seguir(ehAdm){
+      if(ehAdm) return; /* dono logado: nada conta neste aparelho */
+      registrarVisitaDia(caminho);
+      registrarPaginaVista(caminho);
+    }
+    if(!email||!(window.crypto&&crypto.subtle&&crypto.subtle.digest)){ seguir(false); return; }
+    crypto.subtle.digest("SHA-256",new TextEncoder().encode(email))
+      .then(function(buf){
+        var hex=Array.prototype.map.call(new Uint8Array(buf),function(b){
+          return ("0"+b.toString(16)).slice(-2);
+        }).join("");
+        seguir(hex===ADM_HASH_VISITA);
+      }).catch(function(){ seguir(false); });
   })();
   var dbTotals={};
   function loadDbVotes(){
@@ -6304,6 +6456,76 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
     if(document.documentElement.getAttribute("data-view")==="adm"&&
        (forceLoad||!admLoaded)) loadAdm();
   }
+  function admMascaraEmail(email){
+    email=String(email||"");
+    var corte=email.indexOf("@");
+    if(corte<1) return email;
+    var local=email.slice(0,corte), dominio=email.slice(corte);
+    var sep=local.search(/[_.-]/);
+    var inicio=sep>-1?local.slice(0,sep+1):local.slice(0,3);
+    return inicio+"***"+dominio;
+  }
+  function admPrimeiroNome(nome){
+    nome=String(nome||"").trim();
+    return nome?nome.split(/\s+/)[0]:"Sem nome";
+  }
+  var ADM_ORIGEM_LABEL={instagram:"📸 Instagram",google:"🔎 Google",
+    whatsapp:"💬 WhatsApp",facebook:"👍 Facebook",
+    direto:"➡️ Direto / sem origem",outro:"🌐 Outro site"};
+  var ADM_PAGINA_LABEL={"/":"Início","/catalogo/":"Catálogo",
+    "/top-animes/":"Top Animes","/episodios-da-semana/":"Episódios da semana",
+    "/lancamentos/":"Lançamentos","/votacao/":"Votação","/noticias/":"Notícias",
+    "/noticias/animes/":"Notícias de Animes","/noticias/mangas/":"Notícias de Mangás",
+    "/noticias/games/":"Notícias de Games","/curiosidades/":"Curiosidades",
+    "/quiz/":"Quiz","/cadastro/":"Cadastro","/sobre/":"Sobre",
+    "/mu-online/":"Mu Online","/privacidade/":"Política de Privacidade",
+    "/termos/":"Termos de Uso","/contato/":"Contato"};
+  var ADM_VISTA_ANTIGA={inicio:"/",catalogo:"/catalogo/",episodios:"/episodios-da-semana/",
+    lancamentos:"/lancamentos/",quiz:"/quiz/",cadastro:"/cadastro/",adm:"/adm/",
+    privacidade:"/privacidade/",termos:"/termos/",contato:"/contato/",
+    noticias:"/noticias/","noticias-animes":"/noticias/animes/",
+    "noticias-mangas":"/noticias/mangas/","noticias-games":"/noticias/games/",
+    curiosidades:"/curiosidades/",sobre:"/sobre/","mu-online":"/mu-online/",
+    noticia:"/noticias/"};
+  function admRotuloPagina(caminho){
+    if(ADM_PAGINA_LABEL[caminho]) return ADM_PAGINA_LABEL[caminho];
+    var m=/^\/noticias\/([a-z0-9-]+)\/$/i.exec(caminho);
+    if(m){
+      var card=document.querySelector('.news-card[data-slug="'+m[1]+'"] h3');
+      if(card&&card.textContent.trim()) return card.textContent.trim();
+      return "Notícia: "+m[1].replace(/-/g," ");
+    }
+    var a=/^\/anime\/([a-z0-9-]+)\/$/i.exec(caminho);
+    if(a) return "Anime: "+a[1].replace(/-/g," ");
+    return caminho;
+  }
+  /* linha da tabela visitas -> {paginaAberta, caminho, origem} */
+  function admLerVisita(pagina){
+    pagina=String(pagina||"");
+    var aberta=pagina.indexOf("pv:")===0;
+    if(aberta) pagina=pagina.slice(3);
+    var partes=pagina.split("|");
+    var caminho=partes[0]||"/";
+    if(caminho.charAt(0)!=="/") caminho=ADM_VISTA_ANTIGA[caminho]||"/";
+    caminho=caminhoLimpo(caminho);
+    var origem=partes[1]&&ADM_ORIGEM_LABEL[partes[1]]?partes[1]:null;
+    return {paginaAberta:aberta,caminho:caminho,origem:origem};
+  }
+  function admDataBrasilia(quando){
+    try{
+      return new Intl.DateTimeFormat("en-CA",{timeZone:"America/Sao_Paulo",
+        year:"numeric",month:"2-digit",day:"2-digit"}).format(quando);
+    }catch(e){ return ""; }
+  }
+  function renderNaoContar(){
+    var ligado=naoContarAparelho();
+    var btn=document.getElementById("admNaoContarBtn");
+    btn.setAttribute("aria-pressed",ligado?"true":"false");
+    btn.textContent=ligado?"Ligado":"Desligado";
+    document.getElementById("admNaoContarEstado").textContent=ligado
+      ? "✅ Ligado neste aparelho: suas visitas aqui não entram no contador, mesmo deslogado."
+      : "Desligado neste aparelho: deslogado, uma visita por dia conta. Logado como ADM, nunca conta.";
+  }
   function clearAdmPanel(){
     admLoaded=false;
     admContent.hidden=true;
@@ -6311,11 +6533,12 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
     ["admVisitsToday","admVisitsTotal","admAccounts","admVotesTotal"].forEach(function(id){
       document.getElementById(id).textContent="—";
     });
-    document.getElementById("admTopVotes").innerHTML="";
-    document.getElementById("admLastAccounts").innerHTML="";
-    document.getElementById("admVotesMsg").textContent="";
-    document.getElementById("admAccountsMsg").textContent="";
+    ["admTopVotes","admLastAccounts","admOrigemList","admPaginasList","admSemanaList"]
+      .forEach(function(id){ document.getElementById(id).innerHTML=""; });
+    ["admVotesMsg","admAccountsMsg","admOrigemMsg","admPaginasMsg","admSemanaMsg"]
+      .forEach(function(id){ document.getElementById(id).textContent=""; });
     document.getElementById("admUpdated").textContent="Carregando os números…";
+    renderNaoContar();
   }
   function admErroTexto(res,tabela){
     if(res.status===0)
@@ -6376,9 +6599,10 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
     var btn=document.getElementById("admRefresh");
     setBusy(btn,true,"Atualizando…");
     document.getElementById("admUpdated").textContent="Atualizando os números…";
-    var hoje=new Date(); hoje.setHours(0,0,0,0);
-    var qVisitasHoje="/rest/v1/visitas?select=id&criado_em=gte."+
-      encodeURIComponent(hoje.toISOString())+"&limit=1";
+    /* todas as linhas do contador (visita do dia + páginas abertas):
+       os blocos novos saem daqui, sem apagar nem mudar número antigo */
+    var qVisitas="/rest/v1/visitas?select=pagina,criado_em"+
+      "&order=criado_em.desc&limit=20000";
     var pUltimas=sbFetch(
       "/rest/v1/perfis?select=nome,anime_favorito,criado_em&order=criado_em.desc&limit=8",
       {token:token}).then(function(res){
@@ -6388,8 +6612,7 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
           {token:token});
       });
     Promise.all([
-      sbFetch(qVisitasHoje,{token:token,prefer:"count=exact"}),
-      sbFetch("/rest/v1/visitas?select=id&limit=1",{token:token,prefer:"count=exact"}),
+      sbFetch(qVisitas,{token:token}),
       sbFetch("/rest/v1/perfis?select=id&limit=1",{token:token,prefer:"count=exact"}),
       sbFetch("/rest/v1/votos?select=anime,votos",{token:token}),
       pUltimas
@@ -6397,23 +6620,91 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
       admLoading=false;
       setBusy(btn,false,"🔁 Atualizar números");
       if(!isAdm()){ clearAdmPanel(); return; } /* saiu da conta no meio */
-      admSetCard("admVisitsToday","admVisitsTodaySub",admCount(r[0]),
-        "desde a meia-noite",r[0],"visitas");
-      admSetCard("admVisitsTotal","admVisitsTotalSub",admCount(r[1]),
-        "desde que o contador foi ligado",r[1],"visitas");
-      admSetCard("admAccounts","admAccountsSub",admCount(r[2]),
-        "perfis salvos no banco do site",r[2],"perfis");
+      renderNaoContar();
+      /* visitas: hoje/total/7 dias/origem contam só a visita do dia;
+         páginas mais visitadas usa página aberta (desde 01/01/2027)
+         mais o histórico antigo de página de entrada (até 31/12/2026) */
+      var origemEl=document.getElementById("admOrigemList");
+      var paginasEl=document.getElementById("admPaginasList");
+      var semanaEl=document.getElementById("admSemanaList");
+      origemEl.innerHTML=""; paginasEl.innerHTML=""; semanaEl.innerHTML="";
+      if(r[0].ok&&Array.isArray(r[0].data)){
+        var hojeSP=admDataBrasilia(new Date());
+        var dias=[];
+        for(var i=6;i>=0;i--){
+          var d=new Date(Date.now()-i*86400000);
+          dias.push({chave:admDataBrasilia(d),quando:d,total:0});
+        }
+        var visitasHoje=0, visitasTotal=0, origens={}, paginas={};
+        Object.keys(ADM_ORIGEM_LABEL).forEach(function(k){ origens[k]=0; });
+        r[0].data.forEach(function(row){
+          var v=admLerVisita(row.pagina);
+          if(v.caminho==="/adm/") return;
+          var quando=row.criado_em?new Date(row.criado_em):null;
+          if(!v.paginaAberta){
+            visitasTotal++;
+            var dia=quando?admDataBrasilia(quando):"";
+            if(dia===hojeSP) visitasHoje++;
+            dias.forEach(function(item){ if(item.chave===dia) item.total++; });
+            if(v.origem) origens[v.origem]++;
+            if(quando&&quando<new Date("2027-01-01T00:00:00-03:00"))
+              paginas[v.caminho]=(paginas[v.caminho]||0)+1;
+          }else{
+            paginas[v.caminho]=(paginas[v.caminho]||0)+1;
+          }
+        });
+        admSetCard("admVisitsToday","admVisitsTodaySub",visitasHoje,
+          "desde a meia-noite, sem as suas de ADM",r[0],"visitas");
+        admSetCard("admVisitsTotal","admVisitsTotalSub",visitasTotal,
+          "desde que o contador foi ligado",r[0],"visitas");
+        Object.keys(origens).sort(function(a,b){ return origens[b]-origens[a]; })
+          .forEach(function(k){
+            origemEl.appendChild(admLinha("",ADM_ORIGEM_LABEL[k],"",
+              origens[k]+(origens[k]===1?" visita":" visitas")));
+          });
+        document.getElementById("admOrigemMsg").textContent=
+          "Contando a partir de 01/01/2027 — antes a origem não era guardada. Sem IP, sem identificar quem visitou.";
+        var topPaginas=Object.keys(paginas)
+          .sort(function(a,b){ return paginas[b]-paginas[a]; }).slice(0,10);
+        topPaginas.forEach(function(caminho,i){
+          paginasEl.appendChild(admLinha(i===0?"👑":(i+1)+"º",
+            admRotuloPagina(caminho),caminho,
+            paginas[caminho]+(paginas[caminho]===1?" abertura":" aberturas")));
+        });
+        document.getElementById("admPaginasMsg").textContent=topPaginas.length
+          ? "Página aberta a partir de 01/01/2027, mais o histórico antigo de entrada. /adm/ fica fora e parâmetro (?utm…) não duplica a página."
+          : "Ainda sem páginas registradas.";
+        var totalSemana=0;
+        dias.slice().reverse().forEach(function(item){
+          totalSemana+=item.total;
+          var rotulo=item.quando.toLocaleDateString("pt-BR",
+            {weekday:"short",day:"2-digit",month:"2-digit",timeZone:"America/Sao_Paulo"});
+          semanaEl.appendChild(admLinha("",rotulo,item.chave===hojeSP?"hoje":"",
+            item.total+(item.total===1?" visita":" visitas")));
+        });
+        document.getElementById("admSemanaMsg").textContent=
+          "Total nos últimos 7 dias: "+totalSemana+(totalSemana===1?" visita.":" visitas.");
+      }else{
+        admSetCard("admVisitsToday","admVisitsTodaySub",null,"",r[0],"visitas");
+        admSetCard("admVisitsTotal","admVisitsTotalSub",null,"",r[0],"visitas");
+        var erroVisitas=admErroTexto(r[0],"visitas");
+        document.getElementById("admOrigemMsg").textContent=erroVisitas;
+        document.getElementById("admPaginasMsg").textContent=erroVisitas;
+        document.getElementById("admSemanaMsg").textContent=erroVisitas;
+      }
+      admSetCard("admAccounts","admAccountsSub",admCount(r[1]),
+        "perfis salvos no banco do site",r[1],"perfis");
       /* votos: só animes (a enquete de classes fica fora daqui) */
       var topEl=document.getElementById("admTopVotes");
       var votosMsg=document.getElementById("admVotesMsg");
       topEl.innerHTML="";
-      if(r[3].ok&&Array.isArray(r[3].data)){
-        var animes=r[3].data.filter(function(row){
+      if(r[2].ok&&Array.isArray(r[2].data)){
+        var animes=r[2].data.filter(function(row){
           return row.anime&&row.anime.indexOf("Classe Mu:")!==0;
         }).sort(function(a,b){ return (b.votos||0)-(a.votos||0); });
         var totalVotos=animes.reduce(function(a,row){ return a+(row.votos||0); },0);
         admSetCard("admVotesTotal","admVotesTotalSub",totalVotos,
-          "soma da votação dos visitantes",r[3],"votos");
+          "soma da votação dos visitantes",r[2],"votos");
         var comVoto=animes.filter(function(row){ return (row.votos||0)>0; }).slice(0,10);
         comVoto.forEach(function(row,i){
           topEl.appendChild(admLinha(i===0?"👑":(i+1)+"º",row.anime,"",
@@ -6421,38 +6712,66 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
         });
         votosMsg.textContent=comVoto.length?"":"Ainda sem votos registrados nos animes.";
       }else{
-        admSetCard("admVotesTotal","admVotesTotalSub",null,"",r[3],"votos");
-        votosMsg.textContent=admErroTexto(r[3],"votos");
+        admSetCard("admVotesTotal","admVotesTotalSub",null,"",r[2],"votos");
+        votosMsg.textContent=admErroTexto(r[2],"votos");
       }
       /* últimas contas */
       var contasEl=document.getElementById("admLastAccounts");
       var contasMsg=document.getElementById("admAccountsMsg");
       contasEl.innerHTML="";
-      if(r[4].ok&&Array.isArray(r[4].data)){
-        r[4].data.forEach(function(row){
+      if(r[3].ok&&Array.isArray(r[3].data)){
+        r[3].data.forEach(function(row){
           var quando="";
           if(row.criado_em){
             var d=new Date(row.criado_em);
             if(!isNaN(d)) quando=d.toLocaleDateString("pt-BR");
           }
-          contasEl.appendChild(admLinha("👤",row.nome||"Sem nome",
+          contasEl.appendChild(admLinha("👤",admPrimeiroNome(row.nome),
             row.anime_favorito?("🎌 Favorito: "+row.anime_favorito):"",
             quando,"when"));
         });
-        contasMsg.textContent=r[4].data.length?"":"Nenhuma conta com perfil salvo ainda.";
+        contasMsg.textContent=r[3].data.length?"":"Nenhuma conta com perfil salvo ainda.";
       }else{
-        contasMsg.textContent=admErroTexto(r[4],"perfis");
+        contasMsg.textContent=admErroTexto(r[3],"perfis");
       }
       var agora=new Date();
       document.getElementById("admUpdated").textContent=
         "Atualizado às "+agora.toLocaleTimeString("pt-BR",
-          {hour:"2-digit",minute:"2-digit"})+" · conta "+session.user.email;
+          {hour:"2-digit",minute:"2-digit"})+" · conta "+admMascaraEmail(session.user.email);
     });
   }
   admCardBtn.addEventListener("click",function(){ goTo("adm"); });
   document.getElementById("admRefresh").addEventListener("click",function(){
     admLoaded=false; loadAdm();
   });
+  document.getElementById("admNaoContarBtn").addEventListener("click",function(){
+    try{
+      if(naoContarAparelho()) localStorage.removeItem(NAO_CONTAR_KEY);
+      else localStorage.setItem(NAO_CONTAR_KEY,"1");
+    }catch(e){}
+    renderNaoContar();
+    showToast(naoContarAparelho()
+      ? "🚫 Este aparelho não conta mais visita."
+      : "👀 Este aparelho voltou a contar visita (deslogado).");
+  });
+  document.querySelectorAll(".adm-copy").forEach(function(btn){
+    btn.addEventListener("click",function(){
+      var link=btn.getAttribute("data-copy");
+      function feito(){ showToast("🔗 Link copiado: "+link); }
+      function reserva(){
+        var ta=document.createElement("textarea");
+        ta.value=link; ta.style.position="fixed"; ta.style.opacity="0";
+        document.body.appendChild(ta); ta.select();
+        try{ document.execCommand("copy"); feito(); }
+        catch(e){ showToast("Não consegui copiar — copia na mão: "+link); }
+        ta.remove();
+      }
+      if(navigator.clipboard&&navigator.clipboard.writeText)
+        navigator.clipboard.writeText(link).then(feito).catch(reserva);
+      else reserva();
+    });
+  });
+  renderNaoContar();
 
   function saveProfile(nome,fav){
     if(!session) return Promise.resolve(false);
@@ -7677,6 +7996,15 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
     try{ if(isNoticia) openNoticia(id.slice("noticia-".length)); }catch(e){}
     if(!opcoes.semHistorico&&window.MuRotas)
       MuRotas.navegar(id,opcoes.replace?"replace":"push");
+    /* contador: página aberta (e visita do dia, se ainda não contou);
+       /adm/, ADM logado e aparelho marcado ficam fora lá dentro */
+    try{
+      var caminhoVista=window.MuRotas?MuRotas.caminhoDe(id):null;
+      if(caminhoVista){
+        registrarVisitaDia(caminhoVista);
+        registrarPaginaVista(caminhoVista);
+      }
+    }catch(e){}
     /* volta pro topo na hora ao trocar de página, sem depender do
        behavior:"instant" (nem todo navegador de celular aceita, e aí a
        página curta da conta/ADM abria lá embaixo, parecendo quebrada) */
