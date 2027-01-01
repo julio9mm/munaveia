@@ -3605,6 +3605,7 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
       <a href="/termos/">Termos de Uso</a>
       <a href="/contato/">Contato</a>
       <a href="https://www.instagram.com/portal.munaveia/" target="_blank" rel="noopener">📸 Instagram @portal.munaveia</a>
+      <a href="https://www.facebook.com/share/1Nu1c7u8D4/" target="_blank" rel="noopener">👍 Facebook Mu na Veia</a>
     </nav>
     <span>munaveia.com.br · Animes 🎌 + Mu Online ⚔️</span>
     <span class="footer-note">Projeto independente feito por fãs, sem vínculo com antigos donos do domínio e sem ligação oficial com a Webzen.</span>
@@ -6885,7 +6886,8 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
           ["voto","🗳️ Votou em anime"],
           ["quiz-inicio","🧠 Começou o Quiz"],
           ["quiz-fim","🏆 Terminou o Quiz"],
-          ["instagram","📸 Tocou no link do Instagram"]];
+          ["instagram","📸 Tocou no link do Instagram"],
+          ["facebook","👍 Tocou no link do Facebook"]];
         var acoesEl=document.getElementById("admAcoesList");
         ADM_ACAO_LABEL.forEach(function(par){
           var n=acoes[par[0]]||0;
@@ -7000,6 +7002,8 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
     var href=a.getAttribute("href")||"";
     if(href.indexOf("instagram.com/portal.munaveia")>-1)
       registrarAcaoAdm("instagram");
+    if(href.indexOf("facebook.com/share/1Nu1c7u8D4")>-1)
+      registrarAcaoAdm("facebook");
   },true);
 
   function saveProfile(nome,fav){
