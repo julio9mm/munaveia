@@ -1601,17 +1601,17 @@ html[data-view="top"] .signup,html[data-view="top"] .mu-section{display:none}
 html[data-view="top"] #top{padding-top:30px}
 .top-home-row{display:grid;grid-auto-flow:column;grid-auto-columns:150px;gap:14px;overflow-x:auto;padding:4px 2px 14px;scroll-snap-type:x mandatory}
 .top-home-item{position:relative;scroll-snap-align:start}
-.top-home-poster{position:relative;display:block;width:100%;aspect-ratio:2/2.9;border:0;padding:0;border-radius:14px;overflow:hidden;background:var(--panel2);cursor:pointer}
+.top-home-poster{position:relative;display:block;width:100%;aspect-ratio:2/3;border:0;padding:0;border-radius:14px;overflow:hidden;background:var(--panel2);cursor:pointer}
 .top-home-poster img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center top}
-.top-home-pos{position:absolute;left:8px;top:8px;z-index:2;background:rgba(5,6,12,.82);color:#fff;font-weight:900;font-size:14px;padding:3px 9px;border-radius:999px}
-.top-home-nota{position:absolute;right:8px;bottom:8px;z-index:2;background:rgba(5,6,12,.82);color:var(--gold);font-weight:800;font-size:13px;padding:3px 8px;border-radius:999px}
-.add-mini{position:absolute;right:8px;top:8px;z-index:3;width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(5,6,12,.85);color:#fff;font-size:20px;font-weight:900;line-height:1;cursor:pointer}
+.top-home-pos{position:absolute;left:10px;top:10px;z-index:2;width:46px;height:46px;display:flex;align-items:center;justify-content:center;background:rgba(5,6,12,.85);color:#fff;font-weight:900;font-size:17px;border-radius:50%}
+.top-home-nota{position:absolute;left:10px;bottom:10px;z-index:2;background:rgba(5,6,12,.82);color:var(--gold);font-weight:800;font-size:13px;padding:3px 8px;border-radius:999px}
+.add-mini{position:absolute;right:10px;top:10px;z-index:3;width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(5,6,12,.85);color:#fff;font-size:20px;font-weight:900;line-height:1;cursor:pointer}
 .add-mini.added{background:rgba(46,230,107,.9);color:#06280f;border-color:transparent}
 .top-home-titulo{display:block;width:100%;background:none;border:0;color:#fff;text-align:left;font:inherit;font-weight:700;font-size:14px;line-height:1.3;padding:8px 2px 0;cursor:pointer;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 @media(max-width:640px){
-  .top-home-row{grid-auto-columns:21%;gap:10px}
-  .top-home-titulo{font-size:12.5px}
-  .add-mini{width:30px;height:30px;font-size:18px}
+  .top-home-row{grid-auto-columns:minmax(42vw,42vw);gap:14px}
+  .top-home-titulo{font-size:16px}
+  .add-mini{width:42px;height:42px;font-size:22px}
 }
 /* ---------- ficha: trailer sob demanda, selo, compartilhar ---------- */
 .trailer-facade{position:relative;display:block;width:100%;aspect-ratio:16/9;border:0;padding:0;border-radius:14px;overflow:hidden;background:#000;cursor:pointer}
@@ -8409,7 +8409,7 @@ html[data-view="top"] #top{padding-top:30px}
   /* ---------- abas: página principal leve × páginas separadas ----------
      Na principal ficam só capa, Top 10, 6 principais notícias, partezinha
      do Mu Online e votação; todo o resto abre em página separada. */
-  var ABA_PROPRIA = {catalogo:1, episodios:1, lancamentos:1, quiz:1, cadastro:1, adm:1, privacidade:1, termos:1, contato:1,
+  var ABA_PROPRIA = {top:1, catalogo:1, episodios:1, lancamentos:1, quiz:1, cadastro:1, adm:1, privacidade:1, termos:1, contato:1,
     noticias:1, "noticias-animes":1, "noticias-mangas":1, "noticias-games":1, noticia:1,
     curiosidades:1, sobre:1, "mu-online":1};
   function currentView(){
