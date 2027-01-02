@@ -6882,6 +6882,7 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
         }
         function admPreencherBuscas(elId,msgId,mapa,vazioTexto){
           var el=document.getElementById(elId);
+          el.innerHTML="";
           var termos=Object.keys(mapa)
             .sort(function(a,b){ return mapa[b].total-mapa[a].total||a.localeCompare(b); })
             .slice(0,10);
@@ -6913,7 +6914,7 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
           ["quiz-fim","🏆 Terminou o Quiz"],
           ["instagram","📸 Tocou no link do Instagram"],
           ["facebook","👍 Tocou no link do Facebook"]];
-        var acoesEl=document.getElementById("admAcoesList");
+        var acoesEl=document.getElementById("admAcoesList"); acoesEl.innerHTML="";
         ADM_ACAO_LABEL.forEach(function(par){
           var n=acoes[par[0]]||0;
           acoesEl.appendChild(admLinha("",par[1],"",
