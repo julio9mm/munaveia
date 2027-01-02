@@ -1561,6 +1561,33 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
   .ficha-cover{width:110px}
   .ficha-head,.ficha-body{padding-left:18px;padding-right:18px}
 }
+
+/* ---------- últimas notícias editorial (home) ---------- */
+.news-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.news-head .ver-todas{color:var(--red,#e63946);font-weight:800;text-decoration:none;white-space:nowrap}
+.news-editorial{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px}
+.news-ed-card{position:relative;display:block;border-radius:16px;overflow:hidden;text-decoration:none;color:#fff;min-height:190px;background:#141824}
+.news-ed-card:first-child{grid-column:1/-1;min-height:300px}
+.news-ed-card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.news-ed-card::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,6,12,.05) 35%,rgba(5,6,12,.88) 100%)}
+.news-ed-info{position:absolute;left:0;right:0;bottom:0;z-index:1;padding:16px}
+.news-ed-tag{display:inline-block;background:var(--red,#e63946);color:#fff;font-size:11px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;padding:3px 9px;border-radius:999px}
+.news-ed-data{display:block;margin-top:8px;font-size:12.5px;color:#d7dbe6;font-weight:600}
+.news-ed-titulo{display:block;margin-top:4px;font-size:19px;line-height:1.25;font-weight:900;text-shadow:0 2px 10px rgba(0,0,0,.7);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.news-ed-card:first-child .news-ed-titulo{font-size:26px}
+@media(max-width:640px){
+  .news-editorial{gap:10px}
+  .news-ed-card{min-height:150px}
+  .news-ed-card:first-child{min-height:220px}
+  .news-ed-info{padding:11px}
+  .news-ed-titulo{font-size:14.5px}
+  .news-ed-card:first-child .news-ed-titulo{font-size:20px}
+}
+/* ---------- lançamentos na home ---------- */
+#lancamentos-home{display:none}
+html[data-view="inicio"] #lancamentos-home{display:block}
+.launch-home-grid{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(230px,280px);gap:14px;overflow-x:auto;padding:4px 2px 14px;scroll-snap-type:x mandatory}
+.launch-home-grid .card{scroll-snap-align:start}
 </style>
 <noscript><style>#headerLoginToggle{display:none}#headerLoginForm{display:flex!important}.search input{display:block;order:5;flex:1 1 100%}@media (max-width:820px){.menu-btn,.nav-head{display:none}nav.main{display:block;position:static;overflow:visible;padding:4px 0 14px}}</style></noscript>
 <title>Sobre o Mu na Veia — Projeto de fãs de animes e Mu Online</title>
@@ -1697,6 +1724,14 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
   </div>
 </div>
 
+<!-- ================= ÚLTIMAS NOTÍCIAS (home) ================= -->
+<section id="ultimas-noticias">
+  <div class="wrap">
+    <div class="sec-head news-head"><h2>📰 Últimas <span class="accent">notícias</span></h2><a class="ver-todas" href="/noticias/">Ver todas ›</a></div>
+    <div class="news-editorial" id="latestNewsGrid"></div>
+  </div>
+</section>
+
 <!-- ================= TOP 10 ================= -->
 <section id="top">
   <div class="wrap">
@@ -1808,12 +1843,13 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
 <!-- ================= ÚLTIMAS NOTÍCIAS (principal: só as 6 principais) =================
      Os cards são copiados automaticamente dos 6 primeiros de #newsGrid
      (página de Notícias) — atualizar lá atualiza aqui junto. -->
-<section id="ultimas-noticias">
+
+
+<section id="lancamentos-home">
   <div class="wrap">
-    <div class="sec-head"><h2>📰 Últimas <span class="accent">notícias</span></h2></div>
-    <p class="sec-sub">O que saiu de mais novo no mundo anime, mangá e games. <b>Clica numa notícia pra ler ela inteira aqui no Mu na Veia</b> — o arquivo completo, com busca, fica na página de <a href="/noticias/"><b>Notícias</b></a>.</p>
-    <div class="news-grid" id="latestNewsGrid"></div>
-    <div class="more-row"><a class="btn btn-ghost" href="/noticias/">📰 Ver todas as notícias →</a></div>
+    <div class="sec-head news-head"><h2>📅 Lançamentos <span class="accent">Jan–Fev 2027</span></h2><a class="ver-todas" href="/lancamentos/">Ver todos ›</a></div>
+    <p class="sec-sub">As estreias mais aguardadas da próxima temporada.</p>
+    <div class="launch-home-grid" id="launchHomeGrid"></div>
   </div>
 </section>
 
@@ -5973,12 +6009,33 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
       document.querySelectorAll("#newsGrid .news-card"));
     var latestGrid=document.getElementById("latestNewsGrid");
     if(latestGrid){
+      /* grade editorial da home: 1 destaque + 2 menores, sempre as
+         notícias publicadas mais recentes do arquivo/banco */
       latestGrid.innerHTML="";
-      cards.slice(0,6).forEach(function(card){
-        var copy=card.cloneNode(true);
-        copy.removeAttribute("style"); /* o filtro do arquivo não esconde a cópia */
-        latestGrid.appendChild(copy);
+      var recentes=cards.filter(function(card){
+        return card.getAttribute("data-publicado")!=="0";
+      }).slice(0,3);
+      recentes.forEach(function(card){
+        var slug=card.getAttribute("data-slug")||"";
+        var img=card.querySelector(".poster img");
+        var tag=card.querySelector(".news-tag");
+        var quando=card.querySelector(".when");
+        var tituloEl=card.querySelector("h3");
+        var a=document.createElement("a");
+        a.className="news-ed-card";
+        a.href="/noticias/"+slug+"/";
+        var html="";
+        if(img&&img.getAttribute("src"))
+          html+='<img src="'+img.getAttribute("src")+'" alt="" loading="lazy" decoding="async">';
+        html+='<span class="news-ed-info">';
+        if(tag) html+='<span class="news-ed-tag">'+tag.textContent+'</span>';
+        if(quando) html+='<span class="news-ed-data">📅 '+quando.textContent+'</span>';
+        html+='<span class="news-ed-titulo">'+(tituloEl?tituloEl.textContent:"")+"</span></span>";
+        a.innerHTML=html;
+        latestGrid.appendChild(a);
       });
+      var secao=document.getElementById("ultimas-noticias");
+      if(secao) secao.style.display=recentes.length?"":"none";
     }
     document.querySelectorAll("[data-news-area-grid]").forEach(function(grid){
       var area=grid.getAttribute("data-news-area-grid"), total=0;
@@ -8358,6 +8415,19 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
     var parteInicial=document.getElementById(currentId);
     if(parteInicial) parteInicial.scrollIntoView();
   }else if(currentView()!=="inicio") window.scrollTo(0,0);
+})();
+</script>
+
+<script>
+(function(){
+  var grid=document.getElementById("launchHomeGrid");
+  if(!grid) return;
+  var cards=document.querySelectorAll("#lancamentos .grid-launch .card.launch");
+  Array.prototype.slice.call(cards,0,6).forEach(function(card){
+    var copy=card.cloneNode(true);
+    copy.classList.remove("searchable");
+    grid.appendChild(copy);
+  });
 })();
 </script>
 </body>
