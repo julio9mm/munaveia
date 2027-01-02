@@ -1157,6 +1157,9 @@ footer{border-top:1px solid var(--line);margin-top:60px;padding:28px 0 40px;colo
 .footer-in{display:flex;gap:14px;flex-wrap:wrap;align-items:center;justify-content:space-between}
 .footer-note{flex-basis:100%;color:var(--faint);font-size:13px;line-height:1.55}
 footer .sig{color:var(--muted);font-weight:600}
+footer .sig{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+footer .sig .brand{margin-right:0}
+footer .sig-texto{display:block}
 /* o MU NA VEIA lá de baixo (rodapé) com a mesma arte do esboço */
 footer .sig .brand{display:inline-block;width:112px;line-height:0;
   vertical-align:-4px;margin-right:6px}
@@ -1339,7 +1342,7 @@ html[data-view="mu-online"] .signup,html[data-view="mu-online"] section{display:
 html[data-view="mu-online"] .mu-section{margin-top:0;padding-top:30px}
 /* contagem regressiva mora no topo da página de lançamentos.
    Publicidade: um espaço só, na página principal — espaço novo em
-   outra página só depois de consultar o Julio. */
+   outra página só depois de consultar o dono do site. */
 html[data-view="lancamentos"] .countdown{display:block}
 .back-home{display:inline-flex;align-items:center;gap:8px;text-decoration:none;font-weight:700;
   color:var(--muted);background:var(--panel);border:1px solid var(--line);border-radius:999px;
@@ -2085,7 +2088,7 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
          data-area="animes", "mangas" ou "games" (pode ter dois,
          ex.: data-area="games animes" pra jogo que virou anime) e aparece
          automaticamente na aba separada do assunto. Não precisa mexer nas abas.
-         TRAILER É OBRIGATÓRIO em toda notícia nova (pedido do Julio):
+         TRAILER É OBRIGATÓRIO em toda notícia nova (pedido do dono do site):
          acrescenta no card data-news-trailer="ID-do-YouTube" e
          data-news-trailer-title="Nome — trailer oficial" (opcional:
          data-news-trailer-note="texto curto"). Se a temporada anunciada
@@ -3191,7 +3194,7 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
           <form id="signupForm" novalidate>
             <div class="field" id="fieldName">
               <label for="signupName">Seu nome</label>
-              <input id="signupName" type="text" autocomplete="name" placeholder="Ex.: Julio Oliveira">
+              <input id="signupName" type="text" autocomplete="name" placeholder="Ex.: Seu nome">
               <span class="err">Escreve seu nome pra gente te conhecer. 🙂</span>
             </div>
             <div class="field" id="fieldEmail">
@@ -3567,7 +3570,7 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
       <p>Ao acessar o <b>Mu na Veia</b>, você concorda com estes termos. Se não concordar com algum ponto, o ideal é não usar o site.</p>
 
       <h3>1. O que é o Mu na Veia</h3>
-      <p>Um site de fã, feito por <b>Julio Oliveira</b>, com informações sobre animes — rankings, catálogo para pesquisa, lançamentos, notícias, curiosidades, votação e quiz — e um espaço em preparação para um futuro servidor de Mu Online. O conteúdo é <b>informativo e de entretenimento</b>.</p>
+      <p>Um site de fã, feito pela <b>equipe do Mu na Veia</b>, com informações sobre animes — rankings, catálogo para pesquisa, lançamentos, notícias, curiosidades, votação e quiz — e um espaço em preparação para um futuro servidor de Mu Online. O conteúdo é <b>informativo e de entretenimento</b>.</p>
 
       <h3>2. Sem afiliação oficial</h3>
       <p>O Mu na Veia <b>não é afiliado</b> ao MyAnimeList, à Crunchyroll, à Netflix, à Webzen nem aos estúdios e editoras citados. Nomes de animes, pôsteres e marcas pertencem aos seus respectivos donos e aparecem aqui apenas para identificação e divulgação das obras. Nenhum episódio ou arquivo de anime/jogo é hospedado ou distribuído neste site.</p>
@@ -3618,7 +3621,7 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
 
 <footer>
   <div class="wrap footer-in">
-    <span class="sig"><span class="brand"><img src="/assets/mu-na-veia-logo.webp" alt="Mu na Veia" width="355" height="56" loading="lazy" decoding="async"></span> munaveia.com.br · Animes 🎌 + Mu Online ⚔️</span>
+    <span class="sig"><span class="brand"><img src="/assets/mu-na-veia-logo.webp" alt="Mu na Veia" width="355" height="56" loading="lazy" decoding="async"></span><span class="sig-texto">munaveia.com.br · Animes 🎌 + Mu Online ⚔️</span></span>
     <nav class="footer-links" aria-label="Links do Mu na Veia">
       <a class="footer-insta" href="https://www.instagram.com/portal.munaveia/" target="_blank" rel="noopener">📸 Instagram @portal.munaveia</a>
       <a href="https://www.facebook.com/share/1Nu1c7u8D4/" target="_blank" rel="noopener">👍 Facebook Mu na Veia</a>
@@ -5786,7 +5789,7 @@ a.ep-plat:hover{background:var(--cyan);color:#04222b}
     whenEl.textContent=when?when.textContent.trim():"";
     /* notícia com trailer não mostra a imagem grande solta: a capa do
        trailer já é a mesma foto do card, então repetir as duas parecia
-       imagem duplicada (pedido do Julio). Sem trailer, a imagem fica. */
+       imagem duplicada (pedido do dono do site). Sem trailer, a imagem fica. */
     var trailerId=card.getAttribute("data-news-trailer");
     var hasTrailer=!!(trailerId&&/^[A-Za-z0-9_-]{6,20}$/.test(trailerId));
     if(!hasTrailer){
