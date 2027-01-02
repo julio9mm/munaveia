@@ -22,6 +22,55 @@
 <header><a href="https://munaveia.com.br/">MU NA VEIA</a><nav><a href="https://munaveia.com.br/top-animes/">Top Animes</a><a href="https://munaveia.com.br/catalogo/">Catálogo</a><a href="https://munaveia.com.br/noticias/">Notícias</a><a href="https://munaveia.com.br/lancamentos/">Lançamentos</a><a href="https://munaveia.com.br/mu-online/">Mu Online</a></nav></header>
 <main>
 <h1>Turn A Gundam</h1><p class="meta">1999 · acao aventura ficcao</p><p><img class="capa" src="https://media.kitsu.app/anime/poster_images/74/medium.jpg" alt="Capa de Turn A Gundam"></p><p>É o século correto, dois milênios depois de um conflito devastador que deixou o mundo quebrado. A Terra é agora, na sua maioria, inabitável, e assim um remanescente da humanidade residiu na Lua enquanto a Terra e os seus poucos sobreviventes se recuperam. Durante anos, o &quot;Moonrace&quot;, povo da Lua, continuou a verificar se a Terra está apta para reassentamento. Um rapaz chamado Rolan Cehack e outros dois são enviados para a Terra para uma missão de reconhecimento. Rolan acaba passando um ano no planeta trabalhando para a Família Heim, aristocratas vivendo em uma sociedade vitoriana. Esta família, como outras de status de riqueza semelhante, celebra a chegada da idade com uma cerimônia envolvendo uma estátua de pedra gigante conhecida como &quot;A Boneca Branca&quot;. Para surpresa de Rolan, a Luarace de repente toca na Terra com a intenção de levá-la à força. Durante o ataque, a Boneca Branca é quebrada, revelando um terno móvel chamado &quot;Vire A Gundam&quot; dentro. Com Rolan em sua cabine, o Turn A provoca um impasse entre as forças da Terra e da Lua. O jovem piloto, juntamente com o povo de ambos os lados, deve manter a paz e evitar outra guerra catastrófica. [Escrito por MAL Reescrever]</p><p><a href="https://munaveia.com.br/#catalogo">Ver no catálogo do Mu na Veia</a></p>
+<!-- ficha-completa-v1 -->
+<div class="ficha-extra" style="margin:22px 0;display:flex;flex-wrap:wrap;gap:10px">
+  <button type="button" id="fichaTrailerBtn" style="background:#e63946;color:#fff;border:0;border-radius:12px;padding:13px 20px;font:inherit;font-weight:800;cursor:pointer">▶ Ver trailer oficial</button>
+  <a href="/catalogo/" style="background:#141824;color:#fff;border:1px solid #2a2f45;border-radius:12px;padding:13px 20px;font-weight:800;text-decoration:none">Abrir ficha completa no Mu na Veia</a>
+  <button type="button" id="fichaShareBtn" style="background:#141824;color:#fff;border:1px solid #2a2f45;border-radius:12px;padding:13px 20px;font:inherit;font-weight:800;cursor:pointer">🔗 Compartilhar</button>
+</div>
+<div id="fichaTrailerBox"></div>
+<script>
+(function(){
+  var titulo=(document.querySelector("h1")||{}).textContent||document.title;
+  var share=document.getElementById("fichaShareBtn");
+  if(share) share.addEventListener("click",function(){
+    var url=location.href;
+    if(navigator.share){ navigator.share({title:titulo+" — Mu na Veia",url:url}).catch(function(){}); }
+    else if(navigator.clipboard){ navigator.clipboard.writeText(url).then(function(){
+      share.textContent="✓ Link copiado";
+      setTimeout(function(){ share.textContent="🔗 Compartilhar"; },2500);
+    }).catch(function(){}); }
+  });
+  var btn=document.getElementById("fichaTrailerBtn");
+  var box=document.getElementById("fichaTrailerBox");
+  if(!btn||!box) return;
+  btn.addEventListener("click",function(){
+    btn.disabled=true; btn.textContent="⏳ Buscando trailer…";
+    var query="query($s:String){Media(search:$s,type:ANIME){trailer{id site}}}";
+    fetch("https://graphql.anilist.co",{method:"POST",
+      headers:{"Content-Type":"application/json","Accept":"application/json"},
+      body:JSON.stringify({query:query,variables:{s:titulo}})})
+    .then(function(r){ return r.json(); })
+    .then(function(j){
+      var t=j&&j.data&&j.data.Media&&j.data.Media.trailer;
+      if(t&&t.id&&t.site==="youtube"){
+        box.innerHTML='<div style="position:relative;aspect-ratio:16/9;margin:14px 0;border-radius:14px;overflow:hidden;background:#000">'+
+          '<iframe src="https://www.youtube-nocookie.com/embed/'+t.id+'?autoplay=1&rel=0" title="Trailer oficial" '+
+          'style="position:absolute;inset:0;width:100%;height:100%;border:0" '+
+          'allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>';
+        btn.style.display="none";
+      }else{
+        box.innerHTML='<p>Sem trailer oficial cadastrado pra este anime.</p>';
+        btn.style.display="none";
+      }
+    })
+    .catch(function(){
+      box.innerHTML='<p>Não consegui buscar o trailer agora. Tenta de novo em instantes.</p>';
+      btn.disabled=false; btn.textContent="▶ Ver trailer oficial";
+    });
+  });
+})();
+</script>
 </main>
 <footer>
 <style>

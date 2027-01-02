@@ -22,6 +22,55 @@
 <header><a href="https://munaveia.com.br/">MU NA VEIA</a><nav><a href="https://munaveia.com.br/top-animes/">Top Animes</a><a href="https://munaveia.com.br/catalogo/">Catálogo</a><a href="https://munaveia.com.br/noticias/">Notícias</a><a href="https://munaveia.com.br/lancamentos/">Lançamentos</a><a href="https://munaveia.com.br/mu-online/">Mu Online</a></nav></header>
 <main>
 <h1>Pokemon: The Origin</h1><p class="meta">2013 · acao aventura comedia · especial</p><p><img class="capa" src="https://media.kitsu.app/anime/poster_images/7922/medium.jpg" alt="Capa de Pokemon: The Origin"></p><p>Pokémon são criaturas maravilhosas que vêm em uma variedade de tipos e tamanhos, com habilidades, poderes e personalidades tão diversas quanto são numerosas. O Doutor Yukinari Ookido dedicou sua vida a estudar esses seres fascinantes, que podem ser capturados, treinados, negociados e batalhados uns contra os outros. Mas ele não pode fazer muita coisa do laboratório. Com isso em mente, Ookido confia dois jovens com um Pokémon e uma enciclopédia computadorizada para catalogá-los. Um deles, Green, é corajoso, apaixonado, um pouco arrogante, e sobrinho do Dr. Ookido. O outro menino, Vermelho, é igualmente apaixonado, e cheio de um olhar largo, levemente ingênuo senso de admiração.Pokémon: A Origem segue Red em sua jornada pela região de Kanto em sua tentativa de completar seu &quot;Pokédex&quot; capturando e catalogando todos os Pokémon que existem. Ao longo do caminho, ele descobrirá que há mais a ele e aos seus objectivos do que pensava originalmente. Red terá que colocar tanto ele mesmo quanto seu Pokémon à prova em Ginásticas especiais cujos líderes estão a passos ao longo do caminho para a Liga Pokémon, a fim de desafiar o Quatro Elite e se tornar um Campeão da Liga Pokémon. Além de seus objetivos para se tornar um campeão, Red tem outros problemas de produção. Há outros que capturam e treinam Pokémon por razões mais sinistras, sendo a infame organização criminosa Team Rocket uma delas. Se Red pode derrotá-los, companheiros treinadores, seu rival Verde, e Pokémon selvagem por todo Kanto, ele pode apenas realizar seu próprio sonho, e o do Dr. Ookido também.</p><p><a href="https://munaveia.com.br/#catalogo">Ver no catálogo do Mu na Veia</a></p>
+<!-- ficha-completa-v1 -->
+<div class="ficha-extra" style="margin:22px 0;display:flex;flex-wrap:wrap;gap:10px">
+  <button type="button" id="fichaTrailerBtn" style="background:#e63946;color:#fff;border:0;border-radius:12px;padding:13px 20px;font:inherit;font-weight:800;cursor:pointer">▶ Ver trailer oficial</button>
+  <a href="/catalogo/" style="background:#141824;color:#fff;border:1px solid #2a2f45;border-radius:12px;padding:13px 20px;font-weight:800;text-decoration:none">Abrir ficha completa no Mu na Veia</a>
+  <button type="button" id="fichaShareBtn" style="background:#141824;color:#fff;border:1px solid #2a2f45;border-radius:12px;padding:13px 20px;font:inherit;font-weight:800;cursor:pointer">🔗 Compartilhar</button>
+</div>
+<div id="fichaTrailerBox"></div>
+<script>
+(function(){
+  var titulo=(document.querySelector("h1")||{}).textContent||document.title;
+  var share=document.getElementById("fichaShareBtn");
+  if(share) share.addEventListener("click",function(){
+    var url=location.href;
+    if(navigator.share){ navigator.share({title:titulo+" — Mu na Veia",url:url}).catch(function(){}); }
+    else if(navigator.clipboard){ navigator.clipboard.writeText(url).then(function(){
+      share.textContent="✓ Link copiado";
+      setTimeout(function(){ share.textContent="🔗 Compartilhar"; },2500);
+    }).catch(function(){}); }
+  });
+  var btn=document.getElementById("fichaTrailerBtn");
+  var box=document.getElementById("fichaTrailerBox");
+  if(!btn||!box) return;
+  btn.addEventListener("click",function(){
+    btn.disabled=true; btn.textContent="⏳ Buscando trailer…";
+    var query="query($s:String){Media(search:$s,type:ANIME){trailer{id site}}}";
+    fetch("https://graphql.anilist.co",{method:"POST",
+      headers:{"Content-Type":"application/json","Accept":"application/json"},
+      body:JSON.stringify({query:query,variables:{s:titulo}})})
+    .then(function(r){ return r.json(); })
+    .then(function(j){
+      var t=j&&j.data&&j.data.Media&&j.data.Media.trailer;
+      if(t&&t.id&&t.site==="youtube"){
+        box.innerHTML='<div style="position:relative;aspect-ratio:16/9;margin:14px 0;border-radius:14px;overflow:hidden;background:#000">'+
+          '<iframe src="https://www.youtube-nocookie.com/embed/'+t.id+'?autoplay=1&rel=0" title="Trailer oficial" '+
+          'style="position:absolute;inset:0;width:100%;height:100%;border:0" '+
+          'allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>';
+        btn.style.display="none";
+      }else{
+        box.innerHTML='<p>Sem trailer oficial cadastrado pra este anime.</p>';
+        btn.style.display="none";
+      }
+    })
+    .catch(function(){
+      box.innerHTML='<p>Não consegui buscar o trailer agora. Tenta de novo em instantes.</p>';
+      btn.disabled=false; btn.textContent="▶ Ver trailer oficial";
+    });
+  });
+})();
+</script>
 </main>
 <footer>
 <style>

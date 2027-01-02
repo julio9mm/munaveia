@@ -22,6 +22,55 @@
 <header><a href="https://munaveia.com.br/">MU NA VEIA</a><nav><a href="https://munaveia.com.br/top-animes/">Top Animes</a><a href="https://munaveia.com.br/catalogo/">Catálogo</a><a href="https://munaveia.com.br/noticias/">Notícias</a><a href="https://munaveia.com.br/lancamentos/">Lançamentos</a><a href="https://munaveia.com.br/mu-online/">Mu Online</a></nav></header>
 <main>
 <h1>Kono Subarashii Sekai ni Shukufuku wo! 3: -BONUS STAGE-</h1><p class="meta">2025 · aventura comedia fantasia · ova</p><p><img class="capa" src="https://media.kitsu.app/anime/49203/poster_image/medium-e86a9ea8e06612c791fef44fb03eabac.jpeg" alt="Capa de Kono Subarashii Sekai ni Shukufuku wo! 3: -BONUS STAGE-"></p><p>Anunciou durante o especial de gravação pública da Rádio Konosuba: episódios de OVA para a terceira temporada de Kono Subarashii Sekai ni Shukufuku wo! Episódios: 1) Explosão de Redstream! Enquanto Kazuma e seus companheiros jantam na guilda, Luna, recepcionista, lhes traz um pedido. Precisam do feitiço de explosão da Megumin para enfrentar um tufão que se aproxima da cidade de Axel. Yunyun e Wiz também decidem participar, e a moral dos aventureiros voa! No dia da batalha decisiva, Kazuma vê os aventureiros se preparando para a batalha e se surpreende ao descobrir que todos eles foram... 2) Nisemono Chuui! Um dia de inverno. Enquanto Kazuma estava desfrutando de um espeto grelhado em uma barraca de comida na cidade de Axel, um aventureiro aproximou-se dele. O homem disse que estava procurando um aventureiro chamado “Kazuma Satou”. Em troca do jantar, Kazuma contou-lhes a lenda de “Kazuma Satou”, que moveu o homem e sua festa de três aventureiras mulheres para lágrimas... Nota: O anime foi pré-selecionado no Japão por 2 semanas, começando em 14 de março de 2025, antes de ser lançado via Blu-ray/DVD.</p><p><strong>Onde assistir:</strong> <a href="https://www.crunchyroll.com/series/GYE5K3GQR/konosuba--gods-blessing-on-this-wonderful-world" rel="noopener" target="_blank">Crunchyroll</a><br><small>A disponibilidade pode variar por região.</small></p><p><a href="https://munaveia.com.br/#catalogo">Ver no catálogo do Mu na Veia</a></p>
+<!-- ficha-completa-v1 -->
+<div class="ficha-extra" style="margin:22px 0;display:flex;flex-wrap:wrap;gap:10px">
+  <button type="button" id="fichaTrailerBtn" style="background:#e63946;color:#fff;border:0;border-radius:12px;padding:13px 20px;font:inherit;font-weight:800;cursor:pointer">▶ Ver trailer oficial</button>
+  <a href="/catalogo/" style="background:#141824;color:#fff;border:1px solid #2a2f45;border-radius:12px;padding:13px 20px;font-weight:800;text-decoration:none">Abrir ficha completa no Mu na Veia</a>
+  <button type="button" id="fichaShareBtn" style="background:#141824;color:#fff;border:1px solid #2a2f45;border-radius:12px;padding:13px 20px;font:inherit;font-weight:800;cursor:pointer">🔗 Compartilhar</button>
+</div>
+<div id="fichaTrailerBox"></div>
+<script>
+(function(){
+  var titulo=(document.querySelector("h1")||{}).textContent||document.title;
+  var share=document.getElementById("fichaShareBtn");
+  if(share) share.addEventListener("click",function(){
+    var url=location.href;
+    if(navigator.share){ navigator.share({title:titulo+" — Mu na Veia",url:url}).catch(function(){}); }
+    else if(navigator.clipboard){ navigator.clipboard.writeText(url).then(function(){
+      share.textContent="✓ Link copiado";
+      setTimeout(function(){ share.textContent="🔗 Compartilhar"; },2500);
+    }).catch(function(){}); }
+  });
+  var btn=document.getElementById("fichaTrailerBtn");
+  var box=document.getElementById("fichaTrailerBox");
+  if(!btn||!box) return;
+  btn.addEventListener("click",function(){
+    btn.disabled=true; btn.textContent="⏳ Buscando trailer…";
+    var query="query($s:String){Media(search:$s,type:ANIME){trailer{id site}}}";
+    fetch("https://graphql.anilist.co",{method:"POST",
+      headers:{"Content-Type":"application/json","Accept":"application/json"},
+      body:JSON.stringify({query:query,variables:{s:titulo}})})
+    .then(function(r){ return r.json(); })
+    .then(function(j){
+      var t=j&&j.data&&j.data.Media&&j.data.Media.trailer;
+      if(t&&t.id&&t.site==="youtube"){
+        box.innerHTML='<div style="position:relative;aspect-ratio:16/9;margin:14px 0;border-radius:14px;overflow:hidden;background:#000">'+
+          '<iframe src="https://www.youtube-nocookie.com/embed/'+t.id+'?autoplay=1&rel=0" title="Trailer oficial" '+
+          'style="position:absolute;inset:0;width:100%;height:100%;border:0" '+
+          'allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>';
+        btn.style.display="none";
+      }else{
+        box.innerHTML='<p>Sem trailer oficial cadastrado pra este anime.</p>';
+        btn.style.display="none";
+      }
+    })
+    .catch(function(){
+      box.innerHTML='<p>Não consegui buscar o trailer agora. Tenta de novo em instantes.</p>';
+      btn.disabled=false; btn.textContent="▶ Ver trailer oficial";
+    });
+  });
+})();
+</script>
 </main>
 <footer>
 <style>

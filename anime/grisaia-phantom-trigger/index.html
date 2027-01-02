@@ -22,6 +22,55 @@
 <header><a href="https://munaveia.com.br/">MU NA VEIA</a><nav><a href="https://munaveia.com.br/top-animes/">Top Animes</a><a href="https://munaveia.com.br/catalogo/">Catálogo</a><a href="https://munaveia.com.br/noticias/">Notícias</a><a href="https://munaveia.com.br/lancamentos/">Lançamentos</a><a href="https://munaveia.com.br/mu-online/">Mu Online</a></nav></header>
 <main>
 <h1>Grisaia: Phantom Trigger</h1><p class="meta">2019 · acao cotidiano · filme</p><p><img class="capa" src="https://media.kitsu.app/anime/poster_images/13685/medium.jpg" alt="Capa de Grisaia: Phantom Trigger"></p><p>Após o incidente de Heath Oslo, a existência da organização antiterrorismo norte-japonesa CIRS tornou-se uma questão de conhecimento público. O CIRS foi reconstruído do zero e as suas funções mais secretas foram transferidas para uma nova agência: SORD (Social Ops, Research &amp;amp; Development). O objetivo da SORD é treinar uma nova geração de agentes para defender o país contra ameaças futuras. Para isso, a organização estabeleceu uma série de escolas para o país. A Academia Mihama, mais ou menos deixada para apodrecer após o seu encerramento abrupto, recebeu um novo propósito como uma dessas &quot;escolas de formação especializada&quot;. Esta nova encarnação da Academia Mihama é o lar de um grupo diversificado de estudantes, que todos os dias trabalham para polir suas habilidades incomuns - às vezes no trabalho. Mihama confia agora às raparigas desajustadas que assistem com armas e munições vivas. Não prestando atenção à sua própria segurança, estes estudantes estão de novo mergulhados em perigosas missões extrajudiciais - tudo para o bem do reino.</p><p><a href="https://munaveia.com.br/#catalogo">Ver no catálogo do Mu na Veia</a></p>
+<!-- ficha-completa-v1 -->
+<div class="ficha-extra" style="margin:22px 0;display:flex;flex-wrap:wrap;gap:10px">
+  <button type="button" id="fichaTrailerBtn" style="background:#e63946;color:#fff;border:0;border-radius:12px;padding:13px 20px;font:inherit;font-weight:800;cursor:pointer">▶ Ver trailer oficial</button>
+  <a href="/catalogo/" style="background:#141824;color:#fff;border:1px solid #2a2f45;border-radius:12px;padding:13px 20px;font-weight:800;text-decoration:none">Abrir ficha completa no Mu na Veia</a>
+  <button type="button" id="fichaShareBtn" style="background:#141824;color:#fff;border:1px solid #2a2f45;border-radius:12px;padding:13px 20px;font:inherit;font-weight:800;cursor:pointer">🔗 Compartilhar</button>
+</div>
+<div id="fichaTrailerBox"></div>
+<script>
+(function(){
+  var titulo=(document.querySelector("h1")||{}).textContent||document.title;
+  var share=document.getElementById("fichaShareBtn");
+  if(share) share.addEventListener("click",function(){
+    var url=location.href;
+    if(navigator.share){ navigator.share({title:titulo+" — Mu na Veia",url:url}).catch(function(){}); }
+    else if(navigator.clipboard){ navigator.clipboard.writeText(url).then(function(){
+      share.textContent="✓ Link copiado";
+      setTimeout(function(){ share.textContent="🔗 Compartilhar"; },2500);
+    }).catch(function(){}); }
+  });
+  var btn=document.getElementById("fichaTrailerBtn");
+  var box=document.getElementById("fichaTrailerBox");
+  if(!btn||!box) return;
+  btn.addEventListener("click",function(){
+    btn.disabled=true; btn.textContent="⏳ Buscando trailer…";
+    var query="query($s:String){Media(search:$s,type:ANIME){trailer{id site}}}";
+    fetch("https://graphql.anilist.co",{method:"POST",
+      headers:{"Content-Type":"application/json","Accept":"application/json"},
+      body:JSON.stringify({query:query,variables:{s:titulo}})})
+    .then(function(r){ return r.json(); })
+    .then(function(j){
+      var t=j&&j.data&&j.data.Media&&j.data.Media.trailer;
+      if(t&&t.id&&t.site==="youtube"){
+        box.innerHTML='<div style="position:relative;aspect-ratio:16/9;margin:14px 0;border-radius:14px;overflow:hidden;background:#000">'+
+          '<iframe src="https://www.youtube-nocookie.com/embed/'+t.id+'?autoplay=1&rel=0" title="Trailer oficial" '+
+          'style="position:absolute;inset:0;width:100%;height:100%;border:0" '+
+          'allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>';
+        btn.style.display="none";
+      }else{
+        box.innerHTML='<p>Sem trailer oficial cadastrado pra este anime.</p>';
+        btn.style.display="none";
+      }
+    })
+    .catch(function(){
+      box.innerHTML='<p>Não consegui buscar o trailer agora. Tenta de novo em instantes.</p>';
+      btn.disabled=false; btn.textContent="▶ Ver trailer oficial";
+    });
+  });
+})();
+</script>
 </main>
 <footer>
 <style>

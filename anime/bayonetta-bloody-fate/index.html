@@ -22,6 +22,55 @@
 <header><a href="https://munaveia.com.br/">MU NA VEIA</a><nav><a href="https://munaveia.com.br/top-animes/">Top Animes</a><a href="https://munaveia.com.br/catalogo/">Catálogo</a><a href="https://munaveia.com.br/noticias/">Notícias</a><a href="https://munaveia.com.br/lancamentos/">Lançamentos</a><a href="https://munaveia.com.br/mu-online/">Mu Online</a></nav></header>
 <main>
 <h1>Bayonetta: Bloody Fate</h1><p class="meta">2013 · acao fantasia · filme</p><p><img class="capa" src="https://media.kitsu.app/anime/poster_images/8024/medium.jpg" alt="Capa de Bayonetta: Bloody Fate"></p><p>Dirigida para recuperar suas memórias após acordar em um caixão no fundo de um lago há 20 anos, Bayonetta caça as forças do Céu dia e noite em busca de pistas para o seu passado esquecido, e para manter seu pacto com as forças demoníacas que ela atrai seus poderes de como uma bruxa Umbra. Ela está armada e guiada pelo misterioso bartender e armeiro, Rodin, e seguindo-a cada passo é o intrépido jornalista, Luka Redgrave, que acredita que ela tem algo a ver com a morte de seu pai e não vai parar em nada para obter a verdade. Sua busca toma um rumo promissor quando ela encontra uma menina chamada Cereza, mas ficar no caminho dela é uma bruxa rival Umbra chamada Jeanne, que trabalha para as forças que ela deve estar se opondo.Bayonetta: Bloody Fate é um filme de anime repleto de ação que explora a conexão entre todos os personagens e trabalha para desvendar exatamente como eles são aparentemente entrelaçados em uma conspiração que eclipsa todos eles.</p><p><strong>Onde assistir:</strong> <a href="https://www.crunchyroll.com/bayonetta-bloody-fate" rel="noopener" target="_blank">Crunchyroll</a><br><small>A disponibilidade pode variar por região.</small></p><p><a href="https://munaveia.com.br/#catalogo">Ver no catálogo do Mu na Veia</a></p>
+<!-- ficha-completa-v1 -->
+<div class="ficha-extra" style="margin:22px 0;display:flex;flex-wrap:wrap;gap:10px">
+  <button type="button" id="fichaTrailerBtn" style="background:#e63946;color:#fff;border:0;border-radius:12px;padding:13px 20px;font:inherit;font-weight:800;cursor:pointer">▶ Ver trailer oficial</button>
+  <a href="/catalogo/" style="background:#141824;color:#fff;border:1px solid #2a2f45;border-radius:12px;padding:13px 20px;font-weight:800;text-decoration:none">Abrir ficha completa no Mu na Veia</a>
+  <button type="button" id="fichaShareBtn" style="background:#141824;color:#fff;border:1px solid #2a2f45;border-radius:12px;padding:13px 20px;font:inherit;font-weight:800;cursor:pointer">🔗 Compartilhar</button>
+</div>
+<div id="fichaTrailerBox"></div>
+<script>
+(function(){
+  var titulo=(document.querySelector("h1")||{}).textContent||document.title;
+  var share=document.getElementById("fichaShareBtn");
+  if(share) share.addEventListener("click",function(){
+    var url=location.href;
+    if(navigator.share){ navigator.share({title:titulo+" — Mu na Veia",url:url}).catch(function(){}); }
+    else if(navigator.clipboard){ navigator.clipboard.writeText(url).then(function(){
+      share.textContent="✓ Link copiado";
+      setTimeout(function(){ share.textContent="🔗 Compartilhar"; },2500);
+    }).catch(function(){}); }
+  });
+  var btn=document.getElementById("fichaTrailerBtn");
+  var box=document.getElementById("fichaTrailerBox");
+  if(!btn||!box) return;
+  btn.addEventListener("click",function(){
+    btn.disabled=true; btn.textContent="⏳ Buscando trailer…";
+    var query="query($s:String){Media(search:$s,type:ANIME){trailer{id site}}}";
+    fetch("https://graphql.anilist.co",{method:"POST",
+      headers:{"Content-Type":"application/json","Accept":"application/json"},
+      body:JSON.stringify({query:query,variables:{s:titulo}})})
+    .then(function(r){ return r.json(); })
+    .then(function(j){
+      var t=j&&j.data&&j.data.Media&&j.data.Media.trailer;
+      if(t&&t.id&&t.site==="youtube"){
+        box.innerHTML='<div style="position:relative;aspect-ratio:16/9;margin:14px 0;border-radius:14px;overflow:hidden;background:#000">'+
+          '<iframe src="https://www.youtube-nocookie.com/embed/'+t.id+'?autoplay=1&rel=0" title="Trailer oficial" '+
+          'style="position:absolute;inset:0;width:100%;height:100%;border:0" '+
+          'allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>';
+        btn.style.display="none";
+      }else{
+        box.innerHTML='<p>Sem trailer oficial cadastrado pra este anime.</p>';
+        btn.style.display="none";
+      }
+    })
+    .catch(function(){
+      box.innerHTML='<p>Não consegui buscar o trailer agora. Tenta de novo em instantes.</p>';
+      btn.disabled=false; btn.textContent="▶ Ver trailer oficial";
+    });
+  });
+})();
+</script>
 </main>
 <footer>
 <style>

@@ -22,6 +22,55 @@
 <header><a href="https://munaveia.com.br/">MU NA VEIA</a><nav><a href="https://munaveia.com.br/top-animes/">Top Animes</a><a href="https://munaveia.com.br/catalogo/">Catálogo</a><a href="https://munaveia.com.br/noticias/">Notícias</a><a href="https://munaveia.com.br/lancamentos/">Lançamentos</a><a href="https://munaveia.com.br/mu-online/">Mu Online</a></nav></header>
 <main>
 <h1>Layton Kyouju to Eien no Utahime</h1><p class="meta">2009 · aventura misterio · filme</p><p><img class="capa" src="https://media.kitsu.app/anime/poster_images/4459/medium.jpg" alt="Capa de Layton Kyouju to Eien no Utahime"></p><p>Layton recebe uma carta da famosa cantora de ópera, Jenis Quatlane, convidando-os para ver sua nova performance. Ela também pede ajuda a Layton, Luke e Remi em um mistério, dizendo que sua amiga Melina morreu há um ano, mas voltou mais tarde como uma menina de sete anos dizendo que tinha encontrado o segredo da vida eterna, e ela também sabia todos os segredos que apenas a verdadeira Melina poderia saber. Naturalmente, o caso fascina Layton e seu aprendiz, então eles vão para a casa de ópera Crown Petone, mas Remi fica em Londres, à procura de algumas garotas que desapareceram lá dentro. A ópera era sobre um reino perdido, O Reino dos Imortais; uma vez, havia uma bela rainha que amava a música. Ela era amada por todos no reino. Mas um dia, a rainha ficou muito doente. O povo do reino trabalhou para encontrar uma cura, mas a medicina não podia ajudar. A rainha finalmente faleceu, e logo depois, a cura foi concluída: Uma poção para a imortalidade. O povo do reino lamentou profundamente pela morte de sua rainha. Para o encontro reincarnado rainha novamente, eles decidiram se tornar imortais, usando o naufrago da imortalidade. O Reino de Abrosia ainda está algures neste mundo, à espera que a sua rainha regresse, e depois, ela cantará para sempre. Depois que o espetáculo termina, um homem mascarado aparece, e propõe algo para o público: &quot;Vamos jogar um jogo&quot; - diz ele - &quot;O vencedor, terá vida eterna. Os perdedores terão de morrer.&quot; Cabe a Layton e Luke entrar no jogo, e descobrir o segredo da Vida Eterna.</p><p><a href="https://munaveia.com.br/#catalogo">Ver no catálogo do Mu na Veia</a></p>
+<!-- ficha-completa-v1 -->
+<div class="ficha-extra" style="margin:22px 0;display:flex;flex-wrap:wrap;gap:10px">
+  <button type="button" id="fichaTrailerBtn" style="background:#e63946;color:#fff;border:0;border-radius:12px;padding:13px 20px;font:inherit;font-weight:800;cursor:pointer">▶ Ver trailer oficial</button>
+  <a href="/catalogo/" style="background:#141824;color:#fff;border:1px solid #2a2f45;border-radius:12px;padding:13px 20px;font-weight:800;text-decoration:none">Abrir ficha completa no Mu na Veia</a>
+  <button type="button" id="fichaShareBtn" style="background:#141824;color:#fff;border:1px solid #2a2f45;border-radius:12px;padding:13px 20px;font:inherit;font-weight:800;cursor:pointer">🔗 Compartilhar</button>
+</div>
+<div id="fichaTrailerBox"></div>
+<script>
+(function(){
+  var titulo=(document.querySelector("h1")||{}).textContent||document.title;
+  var share=document.getElementById("fichaShareBtn");
+  if(share) share.addEventListener("click",function(){
+    var url=location.href;
+    if(navigator.share){ navigator.share({title:titulo+" — Mu na Veia",url:url}).catch(function(){}); }
+    else if(navigator.clipboard){ navigator.clipboard.writeText(url).then(function(){
+      share.textContent="✓ Link copiado";
+      setTimeout(function(){ share.textContent="🔗 Compartilhar"; },2500);
+    }).catch(function(){}); }
+  });
+  var btn=document.getElementById("fichaTrailerBtn");
+  var box=document.getElementById("fichaTrailerBox");
+  if(!btn||!box) return;
+  btn.addEventListener("click",function(){
+    btn.disabled=true; btn.textContent="⏳ Buscando trailer…";
+    var query="query($s:String){Media(search:$s,type:ANIME){trailer{id site}}}";
+    fetch("https://graphql.anilist.co",{method:"POST",
+      headers:{"Content-Type":"application/json","Accept":"application/json"},
+      body:JSON.stringify({query:query,variables:{s:titulo}})})
+    .then(function(r){ return r.json(); })
+    .then(function(j){
+      var t=j&&j.data&&j.data.Media&&j.data.Media.trailer;
+      if(t&&t.id&&t.site==="youtube"){
+        box.innerHTML='<div style="position:relative;aspect-ratio:16/9;margin:14px 0;border-radius:14px;overflow:hidden;background:#000">'+
+          '<iframe src="https://www.youtube-nocookie.com/embed/'+t.id+'?autoplay=1&rel=0" title="Trailer oficial" '+
+          'style="position:absolute;inset:0;width:100%;height:100%;border:0" '+
+          'allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>';
+        btn.style.display="none";
+      }else{
+        box.innerHTML='<p>Sem trailer oficial cadastrado pra este anime.</p>';
+        btn.style.display="none";
+      }
+    })
+    .catch(function(){
+      box.innerHTML='<p>Não consegui buscar o trailer agora. Tenta de novo em instantes.</p>';
+      btn.disabled=false; btn.textContent="▶ Ver trailer oficial";
+    });
+  });
+})();
+</script>
 </main>
 <footer>
 <style>

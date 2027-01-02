@@ -22,6 +22,55 @@
 <header><a href="https://munaveia.com.br/">MU NA VEIA</a><nav><a href="https://munaveia.com.br/top-animes/">Top Animes</a><a href="https://munaveia.com.br/catalogo/">Catálogo</a><a href="https://munaveia.com.br/noticias/">Notícias</a><a href="https://munaveia.com.br/lancamentos/">Lançamentos</a><a href="https://munaveia.com.br/mu-online/">Mu Online</a></nav></header>
 <main>
 <h1>Fate/Grand Order CMs</h1><p class="meta">2014 · acao fantasia ficcao · especial</p><p><img class="capa" src="https://media.kitsu.app/anime/13874/poster_image/medium-3d6d6ef44319ea75f74cc18a524ec4a3.jpeg" alt="Capa de Fate/Grand Order CMs"></p><p>Anúncios variados para o destino / grande ordem RPG móvel. Estas animações curtas são exibidas na TV e postadas no canal oficial do YouTube da Type-Moon, e anunciam o jogo em si ou promovem um novo evento no jogo. A animação é única para estes comerciais e não está presente no jogo nem na série Destino / Grande Ordem. A lista dos comerciais é a seguinte (note que CMs sem animação não estão presentes e, para aqueles com versões longas e curtas, a versão mais longa é levada em consideração) Ano 2026 84) . (1 Julho 2026) 83) ???? (3 de junho de 2026) 82) Fada do destino/estrangeiro × Destino/Grande Ordem (1 Maio 2026) 81) Destino/Grande Ordem TVCM (Dez 2026) 80) Destino/Grande Ordem TVCM (Dez 2026) 80) Destino/Grande Ordem TVCM (Dez 2026) 78) Fate/Grande Ordem (31 Dez 2025) 77) Fate/Grand Ordem (Dez 2025) 30CCM (Dez 2026) (18 Dez 2025) 76) Destino/Grande Ordem (2 Dez 2025) 75) 2025 Revenge of MAKOTO . (24 de setembro de 2025) 73) . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . (30 Abr 2025) 66) Fate/Grand Order (25 de março de 2025) lumination (35) pata-de-o-toca (35) pata-de-o-toca (35) pata-de-o-toca (35) pata-de-o-toca (35) pata-de-o-toca (35) pata-de-o-toca (35) pata-de-o-toca (35) pata-de-o-to-toca (35) pata-de-o-to-de-o-to-toca-o-de-o-to-toca-o-toca-o-to-to-to-toca-to-to-to-to-o-to-to-to-to-to-to-to-to-to-to-to-to-to-to-to-to-to-to-to-to-to-to-to-to-to-to-to-to-to-to-to-to-to-to-to-to- (9 de novembro de 2020) 38) . (Ago 2020) (Ago 2020) (Ago 2020) (Ago 2020) (A) (A) (A) (A) (A) (A) (A) (A) (A) (A) (A) (A) (A) (A) (A) (A) (A) (A) (A) (A) (A) (A) (A) (A) (A) (A) (A) (A) (A) (A) (A) (A) (A) (A) (A) (A) (A) (A) (A) (A) (A) (A) (A) (A) (A) (A) (A) (A) (A) (A) (A) (A) (A) (A) (A) (A) (A) (A) (A) (A) (A) (A) (A) (A) (A) (A) (A) (A) (A) (A) (A) (A) (A) (A) (A) (A) (A) (A) (A</p><p><strong>Onde assistir:</strong> <a href="https://www.youtube.com/channel/UCXBgKqFxSjKADEuMLkc1Bpg" rel="noopener" target="_blank">YouTube</a><br><small>A disponibilidade pode variar por região.</small></p><p><a href="https://munaveia.com.br/#catalogo">Ver no catálogo do Mu na Veia</a></p>
+<!-- ficha-completa-v1 -->
+<div class="ficha-extra" style="margin:22px 0;display:flex;flex-wrap:wrap;gap:10px">
+  <button type="button" id="fichaTrailerBtn" style="background:#e63946;color:#fff;border:0;border-radius:12px;padding:13px 20px;font:inherit;font-weight:800;cursor:pointer">▶ Ver trailer oficial</button>
+  <a href="/catalogo/" style="background:#141824;color:#fff;border:1px solid #2a2f45;border-radius:12px;padding:13px 20px;font-weight:800;text-decoration:none">Abrir ficha completa no Mu na Veia</a>
+  <button type="button" id="fichaShareBtn" style="background:#141824;color:#fff;border:1px solid #2a2f45;border-radius:12px;padding:13px 20px;font:inherit;font-weight:800;cursor:pointer">🔗 Compartilhar</button>
+</div>
+<div id="fichaTrailerBox"></div>
+<script>
+(function(){
+  var titulo=(document.querySelector("h1")||{}).textContent||document.title;
+  var share=document.getElementById("fichaShareBtn");
+  if(share) share.addEventListener("click",function(){
+    var url=location.href;
+    if(navigator.share){ navigator.share({title:titulo+" — Mu na Veia",url:url}).catch(function(){}); }
+    else if(navigator.clipboard){ navigator.clipboard.writeText(url).then(function(){
+      share.textContent="✓ Link copiado";
+      setTimeout(function(){ share.textContent="🔗 Compartilhar"; },2500);
+    }).catch(function(){}); }
+  });
+  var btn=document.getElementById("fichaTrailerBtn");
+  var box=document.getElementById("fichaTrailerBox");
+  if(!btn||!box) return;
+  btn.addEventListener("click",function(){
+    btn.disabled=true; btn.textContent="⏳ Buscando trailer…";
+    var query="query($s:String){Media(search:$s,type:ANIME){trailer{id site}}}";
+    fetch("https://graphql.anilist.co",{method:"POST",
+      headers:{"Content-Type":"application/json","Accept":"application/json"},
+      body:JSON.stringify({query:query,variables:{s:titulo}})})
+    .then(function(r){ return r.json(); })
+    .then(function(j){
+      var t=j&&j.data&&j.data.Media&&j.data.Media.trailer;
+      if(t&&t.id&&t.site==="youtube"){
+        box.innerHTML='<div style="position:relative;aspect-ratio:16/9;margin:14px 0;border-radius:14px;overflow:hidden;background:#000">'+
+          '<iframe src="https://www.youtube-nocookie.com/embed/'+t.id+'?autoplay=1&rel=0" title="Trailer oficial" '+
+          'style="position:absolute;inset:0;width:100%;height:100%;border:0" '+
+          'allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>';
+        btn.style.display="none";
+      }else{
+        box.innerHTML='<p>Sem trailer oficial cadastrado pra este anime.</p>';
+        btn.style.display="none";
+      }
+    })
+    .catch(function(){
+      box.innerHTML='<p>Não consegui buscar o trailer agora. Tenta de novo em instantes.</p>';
+      btn.disabled=false; btn.textContent="▶ Ver trailer oficial";
+    });
+  });
+})();
+</script>
 </main>
 <footer>
 <style>

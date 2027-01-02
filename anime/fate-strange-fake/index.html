@@ -22,6 +22,55 @@
 <header><a href="https://munaveia.com.br/">MU NA VEIA</a><nav><a href="https://munaveia.com.br/top-animes/">Top Animes</a><a href="https://munaveia.com.br/catalogo/">Catálogo</a><a href="https://munaveia.com.br/noticias/">Notícias</a><a href="https://munaveia.com.br/lancamentos/">Lançamentos</a><a href="https://munaveia.com.br/mu-online/">Mu Online</a></nav></header>
 <main>
 <h1>Fate/strange Fake</h1><p class="meta">2026 · acao aventura fantasia</p><p><img class="capa" src="https://media.kitsu.app/anime/47682/poster_image/medium-80cbbd4074b507925d41a4cd236bf1ee.jpeg" alt="Capa de Fate/strange Fake"></p><p>Em uma Guerra do Santo Graal, Magos (Mestres) e seus Espíritos Heroicos (Serventes) lutam pelo controle do Santo Graal – um dispositivo onipotente de concessão de desejos disse para cumprir qualquer desejo. Passaram-se anos desde o fim da Quinta Guerra do Santo Graal no Japão. Agora, os sinais mostram o surgimento de um novo Santo Graal na cidade ocidental americana de Snowfield. Com certeza, Mestres e Servos começam a reunir-se... Uma aula de Servo desaparecida... Invocações de Servo Impossível... Uma nação envolta em segredo... E uma cidade criada como campo de batalha. Diante de tais irregularidades, a Guerra do Santo Graal é distorcida e levada à profundidade da loucura. Deixe a cortina se levantar em uma máscara de humanos e heróis, feito para dançar no palco de um falso Santo Graal. Esta é uma Guerra do Santo Graal coberta de mentiras. Notas: • Estreia especial do Episódio 1 em seu Dub Inglês ocorreu em Los Angeles no evento Showcase 20o Aniversário do Destino e também através do Canal YouTube de Crunchyroll em 23 de novembro de 2024 antes da estréia da televisão japonesa. • A estreia avançada japonesa ocorreu durante o &quot;Fate New Year&#x27;s Eve TV Special 2024&quot; em 31 de dezembro de 2024.</p><p><strong>Onde assistir:</strong> <a href="https://www.crunchyroll.com/series/G4PH0WJQZ/fatestrange-fake" rel="noopener" target="_blank">Crunchyroll</a><br><small>A disponibilidade pode variar por região.</small></p><p><a href="https://munaveia.com.br/#catalogo">Ver no catálogo do Mu na Veia</a></p>
+<!-- ficha-completa-v1 -->
+<div class="ficha-extra" style="margin:22px 0;display:flex;flex-wrap:wrap;gap:10px">
+  <button type="button" id="fichaTrailerBtn" style="background:#e63946;color:#fff;border:0;border-radius:12px;padding:13px 20px;font:inherit;font-weight:800;cursor:pointer">▶ Ver trailer oficial</button>
+  <a href="/catalogo/" style="background:#141824;color:#fff;border:1px solid #2a2f45;border-radius:12px;padding:13px 20px;font-weight:800;text-decoration:none">Abrir ficha completa no Mu na Veia</a>
+  <button type="button" id="fichaShareBtn" style="background:#141824;color:#fff;border:1px solid #2a2f45;border-radius:12px;padding:13px 20px;font:inherit;font-weight:800;cursor:pointer">🔗 Compartilhar</button>
+</div>
+<div id="fichaTrailerBox"></div>
+<script>
+(function(){
+  var titulo=(document.querySelector("h1")||{}).textContent||document.title;
+  var share=document.getElementById("fichaShareBtn");
+  if(share) share.addEventListener("click",function(){
+    var url=location.href;
+    if(navigator.share){ navigator.share({title:titulo+" — Mu na Veia",url:url}).catch(function(){}); }
+    else if(navigator.clipboard){ navigator.clipboard.writeText(url).then(function(){
+      share.textContent="✓ Link copiado";
+      setTimeout(function(){ share.textContent="🔗 Compartilhar"; },2500);
+    }).catch(function(){}); }
+  });
+  var btn=document.getElementById("fichaTrailerBtn");
+  var box=document.getElementById("fichaTrailerBox");
+  if(!btn||!box) return;
+  btn.addEventListener("click",function(){
+    btn.disabled=true; btn.textContent="⏳ Buscando trailer…";
+    var query="query($s:String){Media(search:$s,type:ANIME){trailer{id site}}}";
+    fetch("https://graphql.anilist.co",{method:"POST",
+      headers:{"Content-Type":"application/json","Accept":"application/json"},
+      body:JSON.stringify({query:query,variables:{s:titulo}})})
+    .then(function(r){ return r.json(); })
+    .then(function(j){
+      var t=j&&j.data&&j.data.Media&&j.data.Media.trailer;
+      if(t&&t.id&&t.site==="youtube"){
+        box.innerHTML='<div style="position:relative;aspect-ratio:16/9;margin:14px 0;border-radius:14px;overflow:hidden;background:#000">'+
+          '<iframe src="https://www.youtube-nocookie.com/embed/'+t.id+'?autoplay=1&rel=0" title="Trailer oficial" '+
+          'style="position:absolute;inset:0;width:100%;height:100%;border:0" '+
+          'allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>';
+        btn.style.display="none";
+      }else{
+        box.innerHTML='<p>Sem trailer oficial cadastrado pra este anime.</p>';
+        btn.style.display="none";
+      }
+    })
+    .catch(function(){
+      box.innerHTML='<p>Não consegui buscar o trailer agora. Tenta de novo em instantes.</p>';
+      btn.disabled=false; btn.textContent="▶ Ver trailer oficial";
+    });
+  });
+})();
+</script>
 </main>
 <footer>
 <style>

@@ -22,6 +22,55 @@
 <header><a href="https://munaveia.com.br/">MU NA VEIA</a><nav><a href="https://munaveia.com.br/top-animes/">Top Animes</a><a href="https://munaveia.com.br/catalogo/">Catálogo</a><a href="https://munaveia.com.br/noticias/">Notícias</a><a href="https://munaveia.com.br/lancamentos/">Lançamentos</a><a href="https://munaveia.com.br/mu-online/">Mu Online</a></nav></header>
 <main>
 <h1>Kikou Souseiki Mospeada</h1><p class="meta">1983 · acao ficcao</p><p><img class="capa" src="https://media.kitsu.app/anime/poster_images/3182/medium.jpg" alt="Capa de Kikou Souseiki Mospeada"></p><p>A história acontece no século XXI. Devido ao fato de que a poluição estava se tornando um grande problema, os cientistas desenvolveram o uso de combustível de hidrogênio chamado &quot;HBT&quot; como uma alternativa aos combustíveis fósseis. Neste momento, os humanos colonizaram Marte em busca de um novo lugar para chamar de lar, como resultado da superpopulação. No ano de 2050, uma misteriosa raça alienígena chamada &quot;Inbit&quot; invadiu a Terra. Incapaz de combater os Inbits, a Terra ficou desolada com apenas alguns bolsos de seres humanos espalhados pelo planeta. Muitos dos refugiados escapam a bordo de alguns ônibus que ainda estão procurando abrigo na Lua. O Inbit estabelece sua principal base de operações na área dos Grandes Lagos da América do Norte chamada &quot;Ponto Reflexo&quot;. No entanto, a colônia de Marte, apelidada de Base de Marte, não se esqueceu da situação da Terra. Tropas foram enviadas para lutar contra as Profundidades da Lua, apenas para falhar miseravelmente. Os Inbits não atacaram Marte, e não mostraram interesse pelos outros planetas. Surpreendentemente, o Inbit não mostra hostilidade contra os humanos, a menos que sejam provocados diretamente. O Inbit também pode sentir a presença de HBT, e o uso do combustível é limitado sob sua supervisão, uma vez que HBT é um componente comum na tecnologia de armas. Durante a noite, a base de Marte torna-se uma gigantesca máquina militar, produzindo vastas quantidades de armamento avançado e tropas treinadas. Em 2080, a Base de Marte enviou a próxima onda de tropas. Embora equipada com equipamentos mais avançados tecnologicamente e mechas transformaveis, a tentativa de recapturar o mundo natal foi, no entanto, um fracasso. Três anos depois, a Base de Marte lançou outro ataque chamado Segunda Força de Recaptura da Terra. Uma das tropas foi o tenente Stick Bernard (também chamado Stig Bernard por alguns, o dub original inglês antes de Robotec usado Stick). A missão provou não ter sucesso, como aconteceu há três anos, e a noiva do Stick, Marlene, foi morta. Após perdê-la, Stick foi forçado a bater na Terra, aterrissando na América do Sul. No início, ele estava triste e deprimido com a morte de sua amada Marlene. Após ver a gravação holográfica de seu falecido noivo, Stick fez um juramento de vingança. Em sua busca para alcançar o Ponto Reflexo na América do Norte, o &quot;Obselha&quot; do Inbit, ele encontra outros personagens do show, formando um grupo de lutadores de liberdade ragtag em um objetivo para livrar o planeta dos Inbits. À medida que o enredo se desvenda, o propósito da invasão dos Inbits é revelado. O único propósito de vir ao planeta foi porque a Terra lhes fornece um lugar adequado para evoluirem para seres mais complexos. No entanto, pouco sabiam os Inbits que seu esforço realmente ameaça causar a extinção de humanos e de insetos. E assim, cabe a Stick e seu grupo, com a ajuda de Inbits semelhantes ao humano (Aisha e Solzie), convencer o governante supremo da Inbit, os Refles, a fugir da Terra. MOSPEADA significa Operação Militar Soldado Proteger Emergência Aviation Dive Auto, um dos moto-armadores transformaveis que a série apresenta. O outro mecha principal apresentado no show é o lutador transformador de três formas chamado Armo-Fighter AFC-01 Legioss, que é muito semelhante ao caça variável Valquíria VF-1 no The Super Dimension Fortress Macross.</p><p><a href="https://munaveia.com.br/#catalogo">Ver no catálogo do Mu na Veia</a></p>
+<!-- ficha-completa-v1 -->
+<div class="ficha-extra" style="margin:22px 0;display:flex;flex-wrap:wrap;gap:10px">
+  <button type="button" id="fichaTrailerBtn" style="background:#e63946;color:#fff;border:0;border-radius:12px;padding:13px 20px;font:inherit;font-weight:800;cursor:pointer">▶ Ver trailer oficial</button>
+  <a href="/catalogo/" style="background:#141824;color:#fff;border:1px solid #2a2f45;border-radius:12px;padding:13px 20px;font-weight:800;text-decoration:none">Abrir ficha completa no Mu na Veia</a>
+  <button type="button" id="fichaShareBtn" style="background:#141824;color:#fff;border:1px solid #2a2f45;border-radius:12px;padding:13px 20px;font:inherit;font-weight:800;cursor:pointer">🔗 Compartilhar</button>
+</div>
+<div id="fichaTrailerBox"></div>
+<script>
+(function(){
+  var titulo=(document.querySelector("h1")||{}).textContent||document.title;
+  var share=document.getElementById("fichaShareBtn");
+  if(share) share.addEventListener("click",function(){
+    var url=location.href;
+    if(navigator.share){ navigator.share({title:titulo+" — Mu na Veia",url:url}).catch(function(){}); }
+    else if(navigator.clipboard){ navigator.clipboard.writeText(url).then(function(){
+      share.textContent="✓ Link copiado";
+      setTimeout(function(){ share.textContent="🔗 Compartilhar"; },2500);
+    }).catch(function(){}); }
+  });
+  var btn=document.getElementById("fichaTrailerBtn");
+  var box=document.getElementById("fichaTrailerBox");
+  if(!btn||!box) return;
+  btn.addEventListener("click",function(){
+    btn.disabled=true; btn.textContent="⏳ Buscando trailer…";
+    var query="query($s:String){Media(search:$s,type:ANIME){trailer{id site}}}";
+    fetch("https://graphql.anilist.co",{method:"POST",
+      headers:{"Content-Type":"application/json","Accept":"application/json"},
+      body:JSON.stringify({query:query,variables:{s:titulo}})})
+    .then(function(r){ return r.json(); })
+    .then(function(j){
+      var t=j&&j.data&&j.data.Media&&j.data.Media.trailer;
+      if(t&&t.id&&t.site==="youtube"){
+        box.innerHTML='<div style="position:relative;aspect-ratio:16/9;margin:14px 0;border-radius:14px;overflow:hidden;background:#000">'+
+          '<iframe src="https://www.youtube-nocookie.com/embed/'+t.id+'?autoplay=1&rel=0" title="Trailer oficial" '+
+          'style="position:absolute;inset:0;width:100%;height:100%;border:0" '+
+          'allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>';
+        btn.style.display="none";
+      }else{
+        box.innerHTML='<p>Sem trailer oficial cadastrado pra este anime.</p>';
+        btn.style.display="none";
+      }
+    })
+    .catch(function(){
+      box.innerHTML='<p>Não consegui buscar o trailer agora. Tenta de novo em instantes.</p>';
+      btn.disabled=false; btn.textContent="▶ Ver trailer oficial";
+    });
+  });
+})();
+</script>
 </main>
 <footer>
 <style>

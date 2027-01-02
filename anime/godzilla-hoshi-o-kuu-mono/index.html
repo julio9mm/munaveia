@@ -22,6 +22,55 @@
 <header><a href="https://munaveia.com.br/">MU NA VEIA</a><nav><a href="https://munaveia.com.br/top-animes/">Top Animes</a><a href="https://munaveia.com.br/catalogo/">Catálogo</a><a href="https://munaveia.com.br/noticias/">Notícias</a><a href="https://munaveia.com.br/lancamentos/">Lançamentos</a><a href="https://munaveia.com.br/mu-online/">Mu Online</a></nav></header>
 <main>
 <h1>Godzilla: Hoshi o Kuu Mono</h1><p class="meta">2018 · acao aventura fantasia · filme</p><p><img class="capa" src="https://media.kitsu.app/anime/poster_images/13298/medium.jpg" alt="Capa de Godzilla: Hoshi o Kuu Mono"></p><p>Uma porta abre-se e uma foca dourada quebra uma estrela. Estamos no início do século 21. A humanidade perdeu a batalha pelo planeta Terra para Godzilla, e levou para as estrelas em busca de um novo lar. Mas a busca termina em vão, forçando-os e seus aliados alienígenas a voltarem para a Terra. Mas 20.000 anos se passaram na sua ausência, e a Terra é um lugar completamente diferente. A flora e fauna do planeta agora encarnam e servem Godzilla. A Terra é um planeta de monstros, governado pelo maior Godzilla de sempre a 300 metros de altura. Godzilla Earth. O protagonista humano, Capitão Haruo, anseia derrotar Godzilla e retomar o planeta para a humanidade. Lá, ele encontra descendentes aborígenes da raça humana, a tribo Houtua. As irmãs gêmeas Houtua, Maina e Miana, levam-no aos restos esqueléticos de Mecha-Godzilla, uma velha arma anti-Godzilla, que para surpresa de todos ainda está viva na forma de nanometal autogerante. Tirados da carcaça de Mecha-Godzilla, os nanometais têm vindo gradualmente a reconstruir uma &quot;Cidade de Mecha-Godzilla&quot;, uma arma em potencial capaz de destruir a Terra de Godzilla. À medida que a estratégia se desenvolve, uma fenda se forma entre os humanos e os Bilusaludos, uma das várias raças alienígenas que se juntaram aos humanos em seu êxodo da Terra. O líder deles, Galu-gu, acredita que o segredo para derrotar Godzilla está no uso de poderes sobre-humanos – ou seja, a integração nanometal – mas Haruo resiste, temendo que na derrota de monstros, eles mesmos não se tornem monstros. Haruo usa seus meios para derrotar Godzilla Earth para destruir a cidade de Mecha-Godzilla, de modo a evitar a assimilação nanometal, matando Galu-gu. No entanto, seu amigo de infância, Yuuko, foi absorvido pela integração nanometal e caiu em um coma cerebral morto. A raça humana, mais uma vez, está perdida. Metphies, comandante da raça sacerdotal alienígena, Exif, maravilha-se com a sobrevivência milagrosa de Haruo, ele começa a atrair um seguinte. O Exif secretamente abriga este resultado como seu &quot;último objetivo&quot;. Miana e Maina emitir avisos contra Metphies, enquanto Haruo começa a questionar o próximo movimento da humanidade. Sem meios para derrotar Godzilla Terra, a humanidade observa como o Rei Ghidorah, vestido de luz dourada, desce no planeta. A terra treme mais uma vez com a guerra se movendo para uma dimensão mais elevada. O que é Godzilla exatamente? Será que a humanidade tem alguma chance? Há uma visão futura nos olhos do Haruo? Descubram no final.</p><p><a href="https://munaveia.com.br/#catalogo">Ver no catálogo do Mu na Veia</a></p>
+<!-- ficha-completa-v1 -->
+<div class="ficha-extra" style="margin:22px 0;display:flex;flex-wrap:wrap;gap:10px">
+  <button type="button" id="fichaTrailerBtn" style="background:#e63946;color:#fff;border:0;border-radius:12px;padding:13px 20px;font:inherit;font-weight:800;cursor:pointer">▶ Ver trailer oficial</button>
+  <a href="/catalogo/" style="background:#141824;color:#fff;border:1px solid #2a2f45;border-radius:12px;padding:13px 20px;font-weight:800;text-decoration:none">Abrir ficha completa no Mu na Veia</a>
+  <button type="button" id="fichaShareBtn" style="background:#141824;color:#fff;border:1px solid #2a2f45;border-radius:12px;padding:13px 20px;font:inherit;font-weight:800;cursor:pointer">🔗 Compartilhar</button>
+</div>
+<div id="fichaTrailerBox"></div>
+<script>
+(function(){
+  var titulo=(document.querySelector("h1")||{}).textContent||document.title;
+  var share=document.getElementById("fichaShareBtn");
+  if(share) share.addEventListener("click",function(){
+    var url=location.href;
+    if(navigator.share){ navigator.share({title:titulo+" — Mu na Veia",url:url}).catch(function(){}); }
+    else if(navigator.clipboard){ navigator.clipboard.writeText(url).then(function(){
+      share.textContent="✓ Link copiado";
+      setTimeout(function(){ share.textContent="🔗 Compartilhar"; },2500);
+    }).catch(function(){}); }
+  });
+  var btn=document.getElementById("fichaTrailerBtn");
+  var box=document.getElementById("fichaTrailerBox");
+  if(!btn||!box) return;
+  btn.addEventListener("click",function(){
+    btn.disabled=true; btn.textContent="⏳ Buscando trailer…";
+    var query="query($s:String){Media(search:$s,type:ANIME){trailer{id site}}}";
+    fetch("https://graphql.anilist.co",{method:"POST",
+      headers:{"Content-Type":"application/json","Accept":"application/json"},
+      body:JSON.stringify({query:query,variables:{s:titulo}})})
+    .then(function(r){ return r.json(); })
+    .then(function(j){
+      var t=j&&j.data&&j.data.Media&&j.data.Media.trailer;
+      if(t&&t.id&&t.site==="youtube"){
+        box.innerHTML='<div style="position:relative;aspect-ratio:16/9;margin:14px 0;border-radius:14px;overflow:hidden;background:#000">'+
+          '<iframe src="https://www.youtube-nocookie.com/embed/'+t.id+'?autoplay=1&rel=0" title="Trailer oficial" '+
+          'style="position:absolute;inset:0;width:100%;height:100%;border:0" '+
+          'allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>';
+        btn.style.display="none";
+      }else{
+        box.innerHTML='<p>Sem trailer oficial cadastrado pra este anime.</p>';
+        btn.style.display="none";
+      }
+    })
+    .catch(function(){
+      box.innerHTML='<p>Não consegui buscar o trailer agora. Tenta de novo em instantes.</p>';
+      btn.disabled=false; btn.textContent="▶ Ver trailer oficial";
+    });
+  });
+})();
+</script>
 </main>
 <footer>
 <style>

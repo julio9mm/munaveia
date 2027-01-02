@@ -22,6 +22,55 @@
 <header><a href="https://munaveia.com.br/">MU NA VEIA</a><nav><a href="https://munaveia.com.br/top-animes/">Top Animes</a><a href="https://munaveia.com.br/catalogo/">Catálogo</a><a href="https://munaveia.com.br/noticias/">Notícias</a><a href="https://munaveia.com.br/lancamentos/">Lançamentos</a><a href="https://munaveia.com.br/mu-online/">Mu Online</a></nav></header>
 <main>
 <h1>Kimetsu no Yaiba: Mugenjou-hen Movie 1 - Akaza Sairai</h1><p class="meta">2025 · acao drama fantasia · filme</p><p><img class="capa" src="https://media.kitsu.app/anime/49001/poster_image/medium-de7a8ee4a8a0da1f9ebd5860436c2e8d.jpeg" alt="Capa de Kimetsu no Yaiba: Mugenjou-hen Movie 1 - Akaza Sairai"></p><p>Tanjiro Kamado – um garoto que se juntou a uma organização dedicada à caça de demônios chamado Corpo de Caça-Vampiros Demônios depois que sua irmã Nezuko, foi transformada em um demônio. Enquanto se fortalece e aprofunda suas amizades e laços com companheiros de corpo, Tanjiro combateu muitos demônios com seus companheiros, Zenitsu Agatsuma e Inosuke Hashibira. Ao longo do caminho, sua jornada o levou a lutar ao lado dos espadachins de maior patente do Corpo de Caça-Vampiros Demônio, os Hashira, incluindo Flame Hashira Kyojuro Rengoku a bordo do trem Mugen, Sound Hashira Tengen Uzui dentro do Distrito de Entretenimento, bem como Mist Hashira Muichiro Tokito e Love Hashira Mitsuri Kanroji na Vila Swordsmith. Enquanto os membros do Corpo de Caça-Vampiros e Hashira se engajavam em um programa de treinamento de força em grupo, o Treinamento de Hashira, em preparação para a próxima batalha contra os demônios, Muzan Kibutsuji apareceu na Mansão Ubuyashiki. Com o chefe do Corpo de Demônios em perigo, Tanjiro e os Hashira correm para o quartel-general, mas são mergulhados em uma descida profunda para um espaço misterioso pelas mãos de Muzan Kibutsuji. O destino onde Tanjiro e o Corpo de Caça-Vampiros demoníacos caíram é a fortaleza dos demônios – o Castelo do Infinito. E assim, o campo de batalha é definido como a batalha final entre o Corpo de Caça-Demónios e os demónios inflamam-se.</p><p><strong>Onde assistir:</strong> <a href="https://www.crunchyroll.com/series/G8DHV7809/demon-slayer-kimetsu-no-yaiba-infinity-castle-i" rel="noopener" target="_blank">Crunchyroll</a><br><small>A disponibilidade pode variar por região.</small></p><p><a href="https://munaveia.com.br/#catalogo">Ver no catálogo do Mu na Veia</a></p>
+<!-- ficha-completa-v1 -->
+<div class="ficha-extra" style="margin:22px 0;display:flex;flex-wrap:wrap;gap:10px">
+  <button type="button" id="fichaTrailerBtn" style="background:#e63946;color:#fff;border:0;border-radius:12px;padding:13px 20px;font:inherit;font-weight:800;cursor:pointer">▶ Ver trailer oficial</button>
+  <a href="/catalogo/" style="background:#141824;color:#fff;border:1px solid #2a2f45;border-radius:12px;padding:13px 20px;font-weight:800;text-decoration:none">Abrir ficha completa no Mu na Veia</a>
+  <button type="button" id="fichaShareBtn" style="background:#141824;color:#fff;border:1px solid #2a2f45;border-radius:12px;padding:13px 20px;font:inherit;font-weight:800;cursor:pointer">🔗 Compartilhar</button>
+</div>
+<div id="fichaTrailerBox"></div>
+<script>
+(function(){
+  var titulo=(document.querySelector("h1")||{}).textContent||document.title;
+  var share=document.getElementById("fichaShareBtn");
+  if(share) share.addEventListener("click",function(){
+    var url=location.href;
+    if(navigator.share){ navigator.share({title:titulo+" — Mu na Veia",url:url}).catch(function(){}); }
+    else if(navigator.clipboard){ navigator.clipboard.writeText(url).then(function(){
+      share.textContent="✓ Link copiado";
+      setTimeout(function(){ share.textContent="🔗 Compartilhar"; },2500);
+    }).catch(function(){}); }
+  });
+  var btn=document.getElementById("fichaTrailerBtn");
+  var box=document.getElementById("fichaTrailerBox");
+  if(!btn||!box) return;
+  btn.addEventListener("click",function(){
+    btn.disabled=true; btn.textContent="⏳ Buscando trailer…";
+    var query="query($s:String){Media(search:$s,type:ANIME){trailer{id site}}}";
+    fetch("https://graphql.anilist.co",{method:"POST",
+      headers:{"Content-Type":"application/json","Accept":"application/json"},
+      body:JSON.stringify({query:query,variables:{s:titulo}})})
+    .then(function(r){ return r.json(); })
+    .then(function(j){
+      var t=j&&j.data&&j.data.Media&&j.data.Media.trailer;
+      if(t&&t.id&&t.site==="youtube"){
+        box.innerHTML='<div style="position:relative;aspect-ratio:16/9;margin:14px 0;border-radius:14px;overflow:hidden;background:#000">'+
+          '<iframe src="https://www.youtube-nocookie.com/embed/'+t.id+'?autoplay=1&rel=0" title="Trailer oficial" '+
+          'style="position:absolute;inset:0;width:100%;height:100%;border:0" '+
+          'allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>';
+        btn.style.display="none";
+      }else{
+        box.innerHTML='<p>Sem trailer oficial cadastrado pra este anime.</p>';
+        btn.style.display="none";
+      }
+    })
+    .catch(function(){
+      box.innerHTML='<p>Não consegui buscar o trailer agora. Tenta de novo em instantes.</p>';
+      btn.disabled=false; btn.textContent="▶ Ver trailer oficial";
+    });
+  });
+})();
+</script>
 </main>
 <footer>
 <style>

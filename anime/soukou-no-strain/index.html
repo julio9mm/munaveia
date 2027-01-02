@@ -22,6 +22,55 @@
 <header><a href="https://munaveia.com.br/">MU NA VEIA</a><nav><a href="https://munaveia.com.br/top-animes/">Top Animes</a><a href="https://munaveia.com.br/catalogo/">Catálogo</a><a href="https://munaveia.com.br/noticias/">Notícias</a><a href="https://munaveia.com.br/lancamentos/">Lançamentos</a><a href="https://munaveia.com.br/mu-online/">Mu Online</a></nav></header>
 <main>
 <h1>Soukou no Strain</h1><p class="meta">2006 · acao comedia ficcao</p><p><img class="capa" src="https://media.kitsu.app/anime/poster_images/1442/medium.jpg" alt="Capa de Soukou no Strain"></p><p>No futuro distante, a humanidade está dividida em duas facções: União e Déagé. Eles travaram uma guerra uns contra os outros por tanto tempo que ninguém se lembra quando começou. A espinha dorsal do exército da União é o sistema de armas tripuladas Strain, enquanto o Deague usa uma versão não tripulada, o Tumoru. Sara Werec, filha de uma família respeitável, é uma menina de 16 anos que frequenta Grapera Space Armed Soldier Academy, localizada no Sistema Solar Crânio, onde está treinando para se tornar uma Reasoner completa (um piloto de Strain). Seu irmão, Ralph Werec, havia sido enviado para a linha de frente a 130 anos-luz de distância para realizar uma missão especial quando ela tinha 11 anos, uma distância que requer 400 anos de tempo objetivo para atravessar até mesmo a nave espacial Union mais rápida. No entanto, de acordo com a teoria da relatividade, isso corresponde a apenas dois anos subjetivos (tempo como experimentado por aqueles dentro da nave espacial). Os dois perderam os pais quando eram jovens e o vínculo entre os dois é muito próximo. É o desejo mais querido de Sara de se reunir com seu irmão. Para isso, ela tem de viajar para o campo de batalha onde ele está. Certo dia, o planeta de Sara é subitamente agredido pelas forças de Deague. Para surpresa dela, seu irmão Ralph, acaba sendo um dos assaltantes que seqüestraram uma garota misteriosa dormindo em uma cápsula. Para encontrar a verdade, Sara entra em uma Strain e persegue-o. No entanto, ela é atacada por Ralph, e o Mimic, uma cópia do cérebro do piloto, que é essencial para controlar o Strain, está danificado.</p><p><strong>Onde assistir:</strong> <a href="https://www.crunchyroll.com/series/GDKHZEP75/strain-strategic-armored-infantry" rel="noopener" target="_blank">Crunchyroll</a><br><small>A disponibilidade pode variar por região.</small></p><p><a href="https://munaveia.com.br/#catalogo">Ver no catálogo do Mu na Veia</a></p>
+<!-- ficha-completa-v1 -->
+<div class="ficha-extra" style="margin:22px 0;display:flex;flex-wrap:wrap;gap:10px">
+  <button type="button" id="fichaTrailerBtn" style="background:#e63946;color:#fff;border:0;border-radius:12px;padding:13px 20px;font:inherit;font-weight:800;cursor:pointer">▶ Ver trailer oficial</button>
+  <a href="/catalogo/" style="background:#141824;color:#fff;border:1px solid #2a2f45;border-radius:12px;padding:13px 20px;font-weight:800;text-decoration:none">Abrir ficha completa no Mu na Veia</a>
+  <button type="button" id="fichaShareBtn" style="background:#141824;color:#fff;border:1px solid #2a2f45;border-radius:12px;padding:13px 20px;font:inherit;font-weight:800;cursor:pointer">🔗 Compartilhar</button>
+</div>
+<div id="fichaTrailerBox"></div>
+<script>
+(function(){
+  var titulo=(document.querySelector("h1")||{}).textContent||document.title;
+  var share=document.getElementById("fichaShareBtn");
+  if(share) share.addEventListener("click",function(){
+    var url=location.href;
+    if(navigator.share){ navigator.share({title:titulo+" — Mu na Veia",url:url}).catch(function(){}); }
+    else if(navigator.clipboard){ navigator.clipboard.writeText(url).then(function(){
+      share.textContent="✓ Link copiado";
+      setTimeout(function(){ share.textContent="🔗 Compartilhar"; },2500);
+    }).catch(function(){}); }
+  });
+  var btn=document.getElementById("fichaTrailerBtn");
+  var box=document.getElementById("fichaTrailerBox");
+  if(!btn||!box) return;
+  btn.addEventListener("click",function(){
+    btn.disabled=true; btn.textContent="⏳ Buscando trailer…";
+    var query="query($s:String){Media(search:$s,type:ANIME){trailer{id site}}}";
+    fetch("https://graphql.anilist.co",{method:"POST",
+      headers:{"Content-Type":"application/json","Accept":"application/json"},
+      body:JSON.stringify({query:query,variables:{s:titulo}})})
+    .then(function(r){ return r.json(); })
+    .then(function(j){
+      var t=j&&j.data&&j.data.Media&&j.data.Media.trailer;
+      if(t&&t.id&&t.site==="youtube"){
+        box.innerHTML='<div style="position:relative;aspect-ratio:16/9;margin:14px 0;border-radius:14px;overflow:hidden;background:#000">'+
+          '<iframe src="https://www.youtube-nocookie.com/embed/'+t.id+'?autoplay=1&rel=0" title="Trailer oficial" '+
+          'style="position:absolute;inset:0;width:100%;height:100%;border:0" '+
+          'allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>';
+        btn.style.display="none";
+      }else{
+        box.innerHTML='<p>Sem trailer oficial cadastrado pra este anime.</p>';
+        btn.style.display="none";
+      }
+    })
+    .catch(function(){
+      box.innerHTML='<p>Não consegui buscar o trailer agora. Tenta de novo em instantes.</p>';
+      btn.disabled=false; btn.textContent="▶ Ver trailer oficial";
+    });
+  });
+})();
+</script>
 </main>
 <footer>
 <style>

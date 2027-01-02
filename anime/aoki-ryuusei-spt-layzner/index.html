@@ -22,6 +22,55 @@
 <header><a href="https://munaveia.com.br/">MU NA VEIA</a><nav><a href="https://munaveia.com.br/top-animes/">Top Animes</a><a href="https://munaveia.com.br/catalogo/">Catálogo</a><a href="https://munaveia.com.br/noticias/">Notícias</a><a href="https://munaveia.com.br/lancamentos/">Lançamentos</a><a href="https://munaveia.com.br/mu-online/">Mu Online</a></nav></header>
 <main>
 <h1>Aoki Ryuusei SPT Layzner</h1><p class="meta">1985 · acao ficcao</p><p><img class="capa" src="https://media.kitsu.app/anime/poster_images/7983/medium.jpg" alt="Capa de Aoki Ryuusei SPT Layzner"></p><p>A História acontece em uma realidade alternativa baseada no ano de 1996, onde a humanidade é avançada o suficiente para desenvolver viagens espaciais de longo alcance, bem como bases tanto na Lua quanto em Marte. No entanto, as tensões da Guerra Fria entre os Estados Unidos e a União Soviética não terminaram; em vez disso, eles aumentaram à medida que ambos os lados constroem instalações militares no espaço, e a sombra do conflito nuclear se aproxima sobre a humanidade, tanto na Terra como fora dela. Enquanto isso, no Planeta Vermelho, um programa de intercâmbio criado pelas Nações Unidas para promover a paz e compreensão está prestes a começar; o &quot;Clube da Cultura Cósmica&quot;, composto por 16 meninos e meninas, bem como sua instrutora Elizabeth, chega à base de Marte da ONU, e estão sendo recebidos pela equipe. Entre os passageiros está Anna, uma menina de 14 anos que serve como narradora da história. De repente, quatro robôs humanóides não identificados classificados como Super Powered Tracers são detectados, envolvidos em combate feroz uns com os outros. A base da ONU é capturada no fogo cruzado e rapidamente destruída, matando todos, exceto seis membros do &quot;Clube de Cultura Cósmica&quot; - Elizabeth, Arthur, Roan, David, Simone e Anna, e deixando-os presos em um planeta inóspito que se tornou um campo de batalha. Quando a batalha termina, o solitário SPT pousa ao lado do grupo aterrorizado e abre-se revelando um piloto, que simplesmente anuncia a eles, &quot;A Terra está em jogo&quot;. Os robôs que destruíram a base da ONU foram a criação do Grados, uma raça alienígena, do sistema Udoria, que veio ao sistema Sol com o propósito de conquistar, vendo uma vitória fácil, uma vez que as duas superpotências se enfureciam uma contra a outra para exaustion -- no entanto, isso também poderia ser descrito como um ato de autodefesa preventiva; os supercomputadores Gradosianos determinaram que a humanidade acabará eventualmente por cessar suas lutas internas e se tornar poderosa o suficiente para se espalhar pela galáxia, representando uma ameaça destrutiva até mesmo para os distantes Grados. No entanto, havia dois Grados opostos ao plano: o astronauta humano Ken Asuka, assumido perdido durante uma missão espacial profunda, mas descoberto pelos Grados, e seu filho Null Albarto (seu nome &quot;humano&quot; sendo Eiji). Enquanto os Grados preparavam sua frota de invasão, Eiji se alojou a bordo de uma das naves e rouba sua arma mais poderosa e avançada, o SPT-LZ-00X Layzner antes de fugir, procurando avisar a humanidade sobre sua iminente invasão. Foi aqui que ele foi atacado. Além dos Layzner, os humanos sobreviventes tornaram-se agora muito importantes para os Grados; como as únicas testemunhas oculares humanas para os alienígenas e seu poder, os seis são os únicos que podem convencer os poderes de guerra a se afastarem de destruir uns aos outros, e concentrar-se na maior ameaça.</p><p><a href="https://munaveia.com.br/#catalogo">Ver no catálogo do Mu na Veia</a></p>
+<!-- ficha-completa-v1 -->
+<div class="ficha-extra" style="margin:22px 0;display:flex;flex-wrap:wrap;gap:10px">
+  <button type="button" id="fichaTrailerBtn" style="background:#e63946;color:#fff;border:0;border-radius:12px;padding:13px 20px;font:inherit;font-weight:800;cursor:pointer">▶ Ver trailer oficial</button>
+  <a href="/catalogo/" style="background:#141824;color:#fff;border:1px solid #2a2f45;border-radius:12px;padding:13px 20px;font-weight:800;text-decoration:none">Abrir ficha completa no Mu na Veia</a>
+  <button type="button" id="fichaShareBtn" style="background:#141824;color:#fff;border:1px solid #2a2f45;border-radius:12px;padding:13px 20px;font:inherit;font-weight:800;cursor:pointer">🔗 Compartilhar</button>
+</div>
+<div id="fichaTrailerBox"></div>
+<script>
+(function(){
+  var titulo=(document.querySelector("h1")||{}).textContent||document.title;
+  var share=document.getElementById("fichaShareBtn");
+  if(share) share.addEventListener("click",function(){
+    var url=location.href;
+    if(navigator.share){ navigator.share({title:titulo+" — Mu na Veia",url:url}).catch(function(){}); }
+    else if(navigator.clipboard){ navigator.clipboard.writeText(url).then(function(){
+      share.textContent="✓ Link copiado";
+      setTimeout(function(){ share.textContent="🔗 Compartilhar"; },2500);
+    }).catch(function(){}); }
+  });
+  var btn=document.getElementById("fichaTrailerBtn");
+  var box=document.getElementById("fichaTrailerBox");
+  if(!btn||!box) return;
+  btn.addEventListener("click",function(){
+    btn.disabled=true; btn.textContent="⏳ Buscando trailer…";
+    var query="query($s:String){Media(search:$s,type:ANIME){trailer{id site}}}";
+    fetch("https://graphql.anilist.co",{method:"POST",
+      headers:{"Content-Type":"application/json","Accept":"application/json"},
+      body:JSON.stringify({query:query,variables:{s:titulo}})})
+    .then(function(r){ return r.json(); })
+    .then(function(j){
+      var t=j&&j.data&&j.data.Media&&j.data.Media.trailer;
+      if(t&&t.id&&t.site==="youtube"){
+        box.innerHTML='<div style="position:relative;aspect-ratio:16/9;margin:14px 0;border-radius:14px;overflow:hidden;background:#000">'+
+          '<iframe src="https://www.youtube-nocookie.com/embed/'+t.id+'?autoplay=1&rel=0" title="Trailer oficial" '+
+          'style="position:absolute;inset:0;width:100%;height:100%;border:0" '+
+          'allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>';
+        btn.style.display="none";
+      }else{
+        box.innerHTML='<p>Sem trailer oficial cadastrado pra este anime.</p>';
+        btn.style.display="none";
+      }
+    })
+    .catch(function(){
+      box.innerHTML='<p>Não consegui buscar o trailer agora. Tenta de novo em instantes.</p>';
+      btn.disabled=false; btn.textContent="▶ Ver trailer oficial";
+    });
+  });
+})();
+</script>
 </main>
 <footer>
 <style>
